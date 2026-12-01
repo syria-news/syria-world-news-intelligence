@@ -458,6 +458,11 @@ body{background:#071426;color:#eaf1f8}
 /* Unified social and newsroom stream */
 .trending-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 16px;padding:10px 12px;border:1px solid #29465e;border-radius:12px;background:#10243a}
 .trending-filter-row{display:flex;gap:7px;flex-wrap:wrap}
+.trending-region-row{display:flex;gap:7px;flex-wrap:wrap;width:100%;padding-bottom:9px;border-bottom:1px solid #29465e}
+.trending-region{border:1px solid #3a566d;background:#0b1b2d;color:#d5e2ec;border-radius:9px;padding:9px 15px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.trending-region.active{background:#174a54;border-color:#4bc6b6;color:#effffb;box-shadow:inset 0 0 0 1px #4bc6b644}
+.media-fallback{display:none;color:#a9bdcc;font-size:11px;padding:14px;text-align:center}
+.media-unavailable .media-fallback{display:block}
 .trending-filter{border:1px solid #31536b;background:#0c1d30;color:#b9cad8;border-radius:8px;padding:8px 13px;font:inherit;font-size:11px;cursor:pointer}
 .trending-filter.active{background:#14504e;border-color:#36a99e;color:#e1fffa}
 .trending-count{font-size:10px;color:#91aabd;white-space:nowrap}
@@ -472,4 +477,4 @@ body{background:#071426;color:#eaf1f8}
 .trend-media{display:flex;position:relative;min-height:150px;max-height:220px;background:#091827;align-items:center;justify-content:center;overflow:hidden}
 .trend-media img{display:block;width:100%;height:100%;min-height:150px;max-height:220px;object-fit:cover}
 .trend-video span{position:absolute;bottom:10px;right:10px;background:#071426e8;color:#fff;border:1px solid #ffffff35;border-radius:7px;padding:7px 10px;font-size:10px}
-@media(max-width:680px){.trending-card{grid-template-columns:1fr}.trend-media{max-height:230px}.trend-media img{max-height:230px}.trending-card-body{padding:12px}.trending-toolbar{align-items:flex-start}.trending-filter-row{width:100%}.trending-filter{flex:1;padding:8px 7px}}
+@media(max-width:680px){.trending-region-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.trending-region{padding:9px 7px}.trending-card{grid-template-columns:1fr}.trend-media{max-height:230px}.trend-media img{max-height:230px}.trending-card-body{padding:12px}.trending-toolbar{align-items:flex-start}.trending-filter-row{width:100%}.trending-filter{flex:1;padding:8px 7px}}
