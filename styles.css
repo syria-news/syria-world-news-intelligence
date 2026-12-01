@@ -454,3 +454,22 @@ body{background:#071426;color:#eaf1f8}
 .country-btn{justify-content:center;min-width:0;white-space:nowrap;padding:7px 5px;font-size:10px}
 @media(max-width:1050px){.country-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px){.country-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.country-btn{font-size:10px;padding:7px 3px}}
+
+/* Unified social and newsroom stream */
+.trending-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 16px;padding:10px 12px;border:1px solid #29465e;border-radius:12px;background:#10243a}
+.trending-filter-row{display:flex;gap:7px;flex-wrap:wrap}
+.trending-filter{border:1px solid #31536b;background:#0c1d30;color:#b9cad8;border-radius:8px;padding:8px 13px;font:inherit;font-size:11px;cursor:pointer}
+.trending-filter.active{background:#14504e;border-color:#36a99e;color:#e1fffa}
+.trending-count{font-size:10px;color:#91aabd;white-space:nowrap}
+.trending-card{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:0;overflow:hidden;border:1px solid #29465e;border-radius:13px;background:linear-gradient(145deg,#142d45,#0e2034);margin-bottom:12px;min-width:0}
+.trending-card-body{padding:14px 16px;min-width:0}
+.trending-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#91aabd;font-size:10px}
+.trending-kind{color:#82e1d3;background:#12413f;border:1px solid #286c65;border-radius:6px;padding:4px 7px;font-weight:700}
+.trending-card h3{font-size:14px;line-height:1.8;margin:10px 0 6px;color:#edf5fb}
+.trending-card p{font-size:11px;line-height:1.9;color:#b2c3d1;margin:0}
+.trending-card-foot{display:flex;justify-content:flex-start;margin-top:12px;padding-top:9px;border-top:1px solid #29445b}
+.trending-card-foot a{font-size:10px;color:#63d6c8;text-decoration:none}
+.trend-media{display:flex;position:relative;min-height:150px;max-height:220px;background:#091827;align-items:center;justify-content:center;overflow:hidden}
+.trend-media img{display:block;width:100%;height:100%;min-height:150px;max-height:220px;object-fit:cover}
+.trend-video span{position:absolute;bottom:10px;right:10px;background:#071426e8;color:#fff;border:1px solid #ffffff35;border-radius:7px;padding:7px 10px;font-size:10px}
+@media(max-width:680px){.trending-card{grid-template-columns:1fr}.trend-media{max-height:230px}.trend-media img{max-height:230px}.trending-card-body{padding:12px}.trending-toolbar{align-items:flex-start}.trending-filter-row{width:100%}.trending-filter{flex:1;padding:8px 7px}}
