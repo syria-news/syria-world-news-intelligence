@@ -130,21 +130,18 @@ function cleanHtml(value = '') {
 }
 
 function extractArticleMedia(item) {
-  const candidates = [
-    item?.enclosure?.url,
-    item?.['media:content']?.$?.url,
-    item?.['media:thumbnail']?.$?.url,
-    typeof item?.itunes?.image === 'string' ? item.itunes.image : item?.itunes?.image?.href,
-  ];
   const html = String(item?.content || item?.['content:encoded'] || item?.summary || '');
   const imageTag = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  if (imageTag) candidates.push(imageTag[1]);
-  const raw = candidates.find(value => typeof value === 'string' && /^https?:\/\//i.test(value));
-  if (!raw) return { media: [], mediaType: 'text' };
-  const isImage = /\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(raw) || /image/i.test(item?.enclosure?.type || '') || candidates.indexOf(raw) > 0;
-  return isImage ? { media: [{ type: 'image', url: raw }], mediaType: 'image' } : { media: [], mediaType: 'text' };
+  const candidates = [
+    { url: item?.enclosure?.url, type: item?.enclosure?.type, medium: 'image' },
+    { url: item?.['media:content']?.$?.url, type: item?.['media:content']?.$?.type, medium: item?.['media:content']?.$?.medium },
+    { url: item?.['media:thumbnail']?.$?.url, type: 'image/jpeg', medium: 'image' },
+    { url: typeof item?.itunes?.image === 'string' ? item.itunes.image : item?.itunes?.image?.href, type: 'image', medium: 'image' },
+    { url: imageTag?.[1], type: 'image', medium: 'image' }
+  ];
+  const candidate = candidates.find(value => typeof value.url === 'string' && /^https?:\/\//i.test(value.url) && (/^image\//i.test(value.type || '') || value.medium === 'image' || /\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(value.url)));
+  return candidate ? { media: [{ type: 'image', url: candidate.url }], mediaType: 'image' } : { media: [], mediaType: 'text' };
 }
-
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
