@@ -269,11 +269,12 @@ async function loadSources() {
 
 
 function renderTrending() {
+  const recentCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
   let items = [
     ...(state.sourcePosts || []).map(p => ({...p, kind:'social'})),
     ...(state.sourceArticles || []).map(p => ({...p, kind:'news'})),
     ...(state.articles || []).map(p => ({...p, kind:'news'}))
-  ];
+  ].filter(p => { const d = new Date(p.publishedAt || p.observedAt || 0).getTime(); return Number.isFinite(d) && d >= recentCutoff; });
   const seen = new Set();
   items = items.filter(p => { const k=p.url || ((p.title||'')+(p.publishedAt||'')); if (!k || seen.has(k)) return false; seen.add(k); return true; });
   if (state.selectedCountry !== 'all') items = items.filter(p => p.country === state.selectedCountry || (state.selectedCountry === 'syria' && /سوريا|السوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|الرقة|الحسكة/i.test((p.title||'')+' '+(p.description||''))));
