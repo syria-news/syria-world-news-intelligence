@@ -29,10 +29,12 @@ async function latestFromChannel(source, platform) {
     const messageMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     const description = plainText(messageMatch ? messageMatch[1] : '');
     const imageMatch = block.match(/<img[^>]+src="([^"]+)"[^>]*class="tgme_widget_message_photo"/);
-    const videoMatch = /tgme_widget_message_video_thumb/.test(block);
-    const photoUrl = imageMatch ? imageMatch[1] : null;
-    const mediaType = videoMatch ? 'video' : photoUrl ? 'image' : 'text';
-    const media = videoMatch ? [{type:'video',thumbnail:photoUrl,url:postId ? 'https://t.me/' + postId : platform.url}] : photoUrl ? [{type:'image',url:photoUrl}] : [];
+    const backgroundMatch = block.match(/background-image:\\s*url\\(['\"]?([^'\")]+)['\"]?\\)/i);
+    const videoMatch = /tgme_widget_message_video_thumb|tgme_widget_message_video/.test(block);
+    const mediaUrl = (backgroundMatch && backgroundMatch[1]) || (imageMatch && imageMatch[1]) || null;
+    const photoPresent = /tgme_widget_message_photo_wrap|tgme_widget_message_photo/.test(block);
+    const mediaType = videoMatch ? 'video' : (photoPresent && mediaUrl) ? 'image' : 'text';
+    const media = videoMatch ? [{type:'video',thumbnail:mediaUrl,url:postId ? 'https://t.me/' + postId : platform.url}] : mediaType === 'image' ? [{type:'image',url:mediaUrl}] : [];
     const title = description ? description.split('\n')[0].slice(0, 180) : 'منشور من قناة ' + source.name;
     if (!postId && !date && !description) return null;
     return { sourceId:source.id, sourceName:source.name, platform:'Telegram', title, description, media, mediaType,
