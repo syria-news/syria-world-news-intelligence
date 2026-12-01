@@ -157,7 +157,8 @@ module.exports = async (req, res) => {
           country: country.id,
           countryName: country.name,
           category: classify(combined),
-          importance: importance(combined)
+          importance: importance(combined),
+          ...extractArticleMedia(item)
         };
       });
     }));
@@ -190,7 +191,8 @@ module.exports = async (req, res) => {
           country: feed.country,
           countryName: feed.countryName,
           category: classify(`${originalTitle} ${originalDescription} ${title} ${description}`),
-          importance: importance(`${originalTitle} ${originalDescription} ${title} ${description}`)
+          importance: importance(`${originalTitle} ${originalDescription} ${title} ${description}`),
+          ...extractArticleMedia(item)
         };
       }));
     }));
