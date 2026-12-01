@@ -84,7 +84,9 @@ function isEconomicNews(item) {
   return /اقتصاد|اقتصادي|اقتصادية|مال|مالي|مالية|مصرف|بنك|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|ليرة|دولار|عملة|عملات|ذهب|نفط|غاز|طاقة|وقود|بورصة|أسهم|سندات|تضخم|فائدة|نمو اقتصادي|economy|economic|finance|financial|market|markets|oil|gold|currency|currencies|banking|trade|investment|inflation|interest rate/.test(text);
 }
 function newsCardMarkup(a) {
-  return `<article class="news-card"><div class="news-main"><div class="meta-row"><span class="pill">${escapeHtml(a.countryName)}</span><span class="pill relevance">${a.country==='syria'?'أولوية سورية':a.country==='international'?'دولي':'عربي/إقليمي'}</span><span class="pill category">${escapeHtml(a.category)}</span><span class="pill ${a.importance==='عاجل'?'urgent':a.importance==='مهم'?'important':''}">${escapeHtml(a.importance)}</span></div><h4>${escapeHtml(a.title)}</h4>${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}<div class="news-foot news-foot-enhanced"><div class="publication-meta">${publicationMeta(a.publishedAt)}</div><span class="source-name">المصدر: ${escapeHtml(a.source || 'غير محدد')}</span></div></div><div class="news-actions"><button class="save-btn ${state.saved.has(a.id)?'saved':''}" data-save="${escapeHtml(a.id)}" title="حفظ الخبر">${state.saved.has(a.id)?'★':'☆'}</button>${a.url?`<a class="source-link" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">المصدر الأصلي ↗</a>`:''}</div></article>`;
+  const image = (a.media || []).find(item => item.type === 'image' && item.url)?.url;
+  const imageHtml = image ? `<a class="news-card-thumb" href="${escapeHtml(image)}" target="_blank" rel="noopener noreferrer" aria-label="فتح صورة الخبر"><img loading="lazy" decoding="async" src="${escapeHtml(image)}" alt="صورة مرتبطة بالخبر" onerror="this.closest('.news-card-thumb').remove()"></a>` : '';
+  return `<article class="news-card ${image ? 'has-news-image' : ''}">${imageHtml}<div class="news-main"><div class="meta-row"><span class="pill">${escapeHtml(a.countryName)}</span><span class="pill relevance">${a.country==='syria'?'أولوية سورية':a.country==='international'?'دولي':'عربي/إقليمي'}</span><span class="pill category">${escapeHtml(a.category)}</span><span class="pill ${a.importance==='عاجل'?'urgent':a.importance==='مهم'?'important':''}">${escapeHtml(a.importance)}</span></div><h4>${escapeHtml(a.title)}</h4>${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}<div class="news-foot news-foot-enhanced"><div class="publication-meta">${publicationMeta(a.publishedAt)}</div><span class="source-name">المصدر: ${escapeHtml(a.source || 'غير محدد')}</span></div></div><div class="news-actions"><button class="save-btn ${state.saved.has(a.id)?'saved':''}" data-save="${escapeHtml(a.id)}" title="حفظ الخبر">${state.saved.has(a.id)?'★':'☆'}</button>${a.url?`<a class="source-link" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">المصدر الأصلي ↗</a>`:''}</div></article>`;
 }
 function render() {
   if (state.view === 'sources') { renderSources(); return; }
@@ -268,6 +270,43 @@ async function loadSources() {
 }
 
 
+
+function renderPhotos() {
+  const fromNews = (state.articles || []).filter(item => item.mediaType === 'image' && (item.media || []).some(media => media.type === 'image' && media.url)).map(item => ({...item, photoKind: item.importance === 'عاجل' ? 'صورة عاجلة' : 'صورة خبرية'}));
+  const fromSocial = (state.sourcePosts || []).filter(item => item.mediaType === 'image' && (item.media || []).some(media => media.type === 'image' && media.url)).map(item => ({...item, photoKind: 'صورة متداولة', source: item.sourceName || item.source}));
+  const unique = new Map();
+  [...fromNews, ...fromSocial].forEach(item => {
+    const media = (item.media || []).find(value => value.type === 'image' && value.url);
+    if (!media) return;
+    const key = media.url;
+    if (!unique.has(key)) unique.set(key, {...item, imageUrl: media.url});
+  });
+  let items = [...unique.values()].sort((a,b) => new Date(b.publishedAt || b.observedAt || 0) - new Date(a.publishedAt || a.observedAt || 0));
+  if (state.selectedCountry !== 'all') items = items.filter(item => item.country === state.selectedCountry || (state.selectedCountry === 'syria' && getTrendingRegion(item) === 'syria'));
+  const q = $('search').value.trim().toLowerCase();
+  if (q) items = items.filter(item => ((item.title||'')+' '+(item.description||'')+' '+(item.sourceName||item.source||'')).toLowerCase().includes(q));
+  const lanes = [
+    {key:'syria',title:'صور من سوريا',hint:'الأولوية السورية'},
+    {key:'regional',title:'صور عربية وإقليمية',hint:'المنطقة والجوار'},
+    {key:'international',title:'صور دولية',hint:'العالم'}
+  ];
+  const card = item => {
+    const published = item.publishedAt || item.observedAt;
+    const label = item.photoKind || (item.importance === 'عاجل' ? 'صورة عاجلة' : 'صورة خبرية');
+    return '<article class="photo-card"><a class="photo-card-image" href="'+escapeHtml(item.imageUrl)+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="'+escapeHtml(item.imageUrl)+'" alt="'+escapeHtml(item.title || 'صورة خبرية')+'" onerror="this.closest(\'.photo-card\').remove()"><span>'+escapeHtml(label)+'</span></a><div class="photo-card-copy"><h3>'+escapeHtml(item.title || 'صورة من مصدر إخباري')+'</h3><div class="photo-card-meta"><span>'+escapeHtml(item.sourceName || item.source || 'مصدر غير محدد')+'</span><time>'+escapeHtml(relativeAge(published) || 'وقت النشر غير متاح')+'</time></div>'+(item.url ? '<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">الخبر أو المنشور الأصلي ↗</a>' : '')+'</div></article>';
+  };
+  $('results-title').textContent = 'الصور والمشاهد';
+  $('results-subtitle').textContent = 'صور مرتبطة بالأخبار والعواجل والمنشورات المتداولة، مع إسنادها إلى مصادرها الأصلية';
+  $('results-count').textContent = items.length + ' صورة';
+  $('stat-total').textContent = items.length; $('stat-urgent').textContent = items.filter(item => item.importance === 'عاجل').length; $('stat-important').textContent = '—';
+  $('status').className = 'status-message';
+  $('status').textContent = 'نعرض الصور التي توفرها خلاصات الأخبار والمنشورات العامة. قد لا تتوفر صورة لكل خبر، وفتح الصورة أو المادة يعيدك إلى رابط المصدر الأصلي.';
+  $('news-list').innerHTML = '<div class="photo-lanes">'+lanes.map(lane => {
+    const group = items.filter(item => getTrendingRegion(item) === lane.key);
+    return '<section class="photo-lane"><header class="photo-lane-head"><div><span>'+lane.hint+'</span><h2>'+lane.title+'</h2></div><b>'+group.length+'</b></header><div class="photo-grid">'+(group.length ? group.map(card).join('') : '<div class="lane-empty">لا تتوفر صور في هذا المسار حالياً</div>')+'</div></section>';
+  }).join('')+'</div>';
+}
+
 function getTrendingRegion(p) {
   const country = String(p.country || p.countryCode || '').toLowerCase();
   const text = [p.title, p.description, p.sourceName, p.source, p.location].filter(Boolean).join(' ');
@@ -346,10 +385,10 @@ async function loadNews() {
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
   state.view = btn.dataset.view; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
   $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':state.view==='trending'?'متداول':'موجز الأخبار';
-  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else render();
+  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else render();
 }));
-['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():render()));
-$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending')?loadSources():loadNews());
+['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():render()));
+$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos')?loadSources():loadNews());
 updateClock();
 setInterval(updateClock, 1000);
 loadMarkets();
