@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null };
+const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [] };
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 let lastSuccessfulLoad = 0;
 let isLoading = false;
@@ -8,12 +8,59 @@ function escapeHtml(value = '') { return String(value).replace(/[&<>"']/g, c => 
 function relativeDate(value) {
   if (!value) return 'تاريخ غير متاح';
   const date = new Date(value); if (Number.isNaN(date.getTime())) return 'تاريخ غير متاح';
-  return new Intl.DateTimeFormat('ar', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return new Intl.DateTimeFormat('ar', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Damascus' }).format(date);
+}
+function relativeAge(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  if (minutes < 1) return 'نُشر الآن';
+  if (minutes < 60) return 'منذ ' + minutes + ' ' + (minutes === 1 ? 'دقيقة' : minutes === 2 ? 'دقيقتين' : 'دقائق');
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return 'منذ ' + (hours === 1 ? 'ساعة' : hours === 2 ? 'ساعتين' : hours + ' ساعات');
+  const days = Math.floor(hours / 24);
+  if (days < 30) return 'منذ ' + (days === 1 ? 'يوم' : days === 2 ? 'يومين' : days + ' أيام');
+  const months = Math.floor(days / 30);
+  if (months < 12) return 'منذ ' + (months === 1 ? 'شهر' : months === 2 ? 'شهرين' : months + ' أشهر');
+  const years = Math.floor(months / 12);
+  return 'منذ ' + (years === 1 ? 'سنة' : years === 2 ? 'سنتين' : years + ' سنوات');
+}
+function publicationMeta(value) {
+  if (!value) return '<span class="publication-date unavailable">تاريخ النشر غير متاح</span>';
+  const date = new Date(value); if (Number.isNaN(date.getTime())) return '<span class="publication-date unavailable">تاريخ النشر غير متاح</span>';
+  const dateText = new Intl.DateTimeFormat('ar', { day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Damascus' }).format(date);
+  const timeText = new Intl.DateTimeFormat('ar', { hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Damascus' }).format(date);
+  return '<span class="relative-age">'+relativeAge(value)+'</span><span class="publication-date"><b>تاريخ النشر</b><strong>'+dateText+'</strong></span><span class="publication-time"><b>الوقت</b><strong>'+timeText+'</strong><small>توقيت دمشق</small></span>';
+}
+async function loadMarkets() {
+  const host = $('market-strip');
+  if (!host) return;
+  host.innerHTML = '<span class="market-loading">جاري تحديث الأسواق…</span>';
+  try {
+    const response = await fetch('/api/markets');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر جلب الأسواق');
+    const items = data.items || [];
+    host.innerHTML = items.map(item => `<div class="market-item"><span class="market-label">${escapeHtml(item.label)}</span><strong>${escapeHtml(item.value)}</strong><small>${escapeHtml(item.unit || '')}</small><small class="market-quote-age">${item.timestamp ? relativeAge(item.timestamp) : 'وقت التسعير غير متاح'}</small></div>`).join('') + `<span class="market-updated">بيانات إرشادية · ${data.failed ? 'بعض الأسعار غير متاحة' : 'المصادر متصلة'}</span>`;
+    host.title = 'وقت آخر جلب للبيانات: ' + relativeDate(data.updatedAt);
+  } catch (error) {
+    host.innerHTML = '<span class="market-loading">تعذر تحديث مؤشرات الأسواق</span>';
+  }
+}
+function updateClock() {
+  const now = new Date();
+  $('clock-label').textContent = new Intl.DateTimeFormat('ar', { hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23', timeZone:'Asia/Damascus' }).format(now);
+  $('today-label').textContent = new Intl.DateTimeFormat('ar', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Damascus' }).format(now);
 }
 function renderCountries() {
   const allButton = `<button class="country-btn ${state.selectedCountry === 'all' ? 'selected' : ''}" data-country="all"><i></i>الجميع</button>`;
   $('country-list').innerHTML = allButton + state.countries.map(c => `<button class="country-btn ${state.selectedCountry === c.id ? 'selected' : ''}" data-country="${c.id}"><i></i>${escapeHtml(c.name)}</button>`).join('');
-  document.querySelectorAll('[data-country]').forEach(btn => btn.addEventListener('click', () => { state.selectedCountry = btn.dataset.country; renderCountries(); loadNews(); }));
+  document.querySelectorAll('[data-country]').forEach(btn => btn.addEventListener('click', () => {
+    state.selectedCountry = btn.dataset.country;
+    renderCountries();
+    if (state.view === 'articles') renderArticles(); else loadNews();
+  }));
 }
 function getFiltered() {
   let list = [...state.articles];
@@ -24,22 +71,191 @@ function getFiltered() {
   if (q) list = list.filter(a => `${a.title} ${a.description} ${a.source} ${a.countryName}`.toLowerCase().includes(q));
   if ($('category-filter').value !== 'all') list = list.filter(a => a.category === $('category-filter').value);
   if ($('importance-filter').value !== 'all') list = list.filter(a => a.importance === $('importance-filter').value);
-  if ($('sort-filter').value === 'priority') list.sort((a,b) => ({'عاجل':0,'مهم':1,'عادي':2}[a.importance] - {'عاجل':0,'مهم':1,'عادي':2}[b.importance]) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+  if ($('sort-filter').value === 'priority') list.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'عاجل':0,'مهم':1,'عادي':2}[a.importance] - {'عاجل':0,'مهم':1,'عادي':2}[b.importance]) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
   return list;
 }
+function isEconomicNews(item) {
+  const text = ((item.category||'')+' '+(item.title||'')+' '+(item.description||'')+' '+(item.source||'')).toLowerCase();
+  return /اقتصاد|اقتصادي|اقتصادية|مال|مالي|مالية|مصرف|بنك|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|ليرة|دولار|عملة|عملات|ذهب|نفط|غاز|طاقة|وقود|بورصة|أسهم|سندات|تضخم|فائدة|نمو اقتصادي|economy|economic|finance|financial|market|markets|oil|gold|currency|currencies|banking|trade|investment|inflation|interest rate/.test(text);
+}
+function newsCardMarkup(a) {
+  return `<article class="news-card"><div class="news-main"><div class="meta-row"><span class="pill">${escapeHtml(a.countryName)}</span><span class="pill relevance">${a.country==='syria'?'أولوية سورية':a.country==='international'?'دولي':'عربي/إقليمي'}</span><span class="pill category">${escapeHtml(a.category)}</span><span class="pill ${a.importance==='عاجل'?'urgent':a.importance==='مهم'?'important':''}">${escapeHtml(a.importance)}</span></div><h4>${escapeHtml(a.title)}</h4>${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}<div class="news-foot news-foot-enhanced"><div class="publication-meta">${publicationMeta(a.publishedAt)}</div><span class="source-name">المصدر: ${escapeHtml(a.source || 'غير محدد')}</span></div></div><div class="news-actions"><button class="save-btn ${state.saved.has(a.id)?'saved':''}" data-save="${escapeHtml(a.id)}" title="حفظ الخبر">${state.saved.has(a.id)?'★':'☆'}</button>${a.url?`<a class="source-link" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">المصدر الأصلي ↗</a>`:''}</div></article>`;
+}
 function render() {
-  const list = getFiltered();
+  if (state.view === 'sources') { renderSources(); return; }
+  if (state.view === 'articles') { renderArticles(); return; }
+  let list = getFiltered();
+  if (state.view === 'economic') { const q=$('search').value.trim().toLowerCase(); list=state.articles.filter(a=>isEconomicNews(a) && (!q || `${a.title} ${a.description} ${a.source}`.toLowerCase().includes(q)) && ($('importance-filter').value==='all' || a.importance===$('importance-filter').value)); }
   $('stat-total').textContent = state.articles.length;
   $('stat-urgent').textContent = state.articles.filter(a => a.importance === 'عاجل').length;
   $('stat-important').textContent = state.articles.filter(a => a.importance === 'مهم').length;
   $('side-count').textContent = state.articles.length;
   $('results-count').textContent = `${list.length} مادة`;
-  $('results-title').textContent = state.view === 'urgent' ? 'العاجل والأخبار المهمة' : state.view === 'saved' ? 'المواد المحفوظة' : 'آخر التطورات';
-  $('results-subtitle').textContent = state.selectedCountry === 'all' ? 'الأخبار الواردة من نطاق الرصد' : `الأخبار المتعلقة بـ ${state.countries.find(c=>c.id===state.selectedCountry)?.name || ''}`;
-  if (!list.length) { $('news-list').innerHTML = '<div class="empty-state">لا توجد مواد مطابقة للفلاتر الحالية.</div>'; return; }
-  $('news-list').innerHTML = list.map(a => `<article class="news-card"><div class="news-main"><div class="meta-row"><span class="pill">${escapeHtml(a.countryName)}</span><span class="pill category">${escapeHtml(a.category)}</span><span class="pill ${a.importance==='عاجل'?'urgent':a.importance==='مهم'?'important':''}">${escapeHtml(a.importance)}</span></div><h4>${escapeHtml(a.title)}</h4>${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}<div class="news-foot"><span>◷ ${escapeHtml(relativeDate(a.publishedAt))}</span><span>المصدر: ${escapeHtml(a.source || 'غير محدد')}</span></div></div><div class="news-actions"><button class="save-btn ${state.saved.has(a.id)?'saved':''}" data-save="${escapeHtml(a.id)}" title="حفظ الخبر">${state.saved.has(a.id)?'★':'☆'}</button>${a.url?`<a class="source-link" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">المصدر الأصلي ↗</a>`:''}</div></article>`).join('');
+  $('results-title').textContent = state.view === 'urgent' ? 'العاجل والأخبار المهمة' : state.view === 'saved' ? 'المحفوظات' : state.view === 'economic' ? 'الرصد الاقتصادي' : 'آخر التطورات';
+  $('results-subtitle').textContent = state.selectedCountry === 'all' ? 'توزيع الأخبار على ثلاثة مسارات تحريرية متزامنة' : `الأخبار المتعلقة بـ ${state.countries.find(c=>c.id===state.selectedCountry)?.name || ''}`;
+  if (state.view === 'urgent') {
+    const urgentLanes = [
+      {id:'syria',title:'عواجل سوريا',hint:'التطورات السورية',items:list.filter(a=>a.country==='syria' && a.importance!=='عادي')},
+      {id:'arab',title:'عواجل عربي وإقليمي',hint:'المنطقة والجوار',items:list.filter(a=>a.country!=='syria' && a.country!=='international' && a.importance!=='عادي')},
+      {id:'international',title:'عواجل دولية',hint:'التطورات الدولية',items:list.filter(a=>a.country==='international' && a.importance!=='عادي')}
+    ];
+    const urgentTotal = urgentLanes.reduce((sum,lane)=>sum+lane.items.length,0);
+    $('results-count').textContent = urgentTotal + ' مادة';
+    $('results-subtitle').textContent = 'العواجل والأخبار المهمة موزعة حسب النطاق الجغرافي';
+    $('news-list').innerHTML = '<div class="news-lanes urgent-lanes">'+urgentLanes.map(lane=>'<section class="news-lane lane-'+lane.id+'"><header class="news-lane-head"><div><span class="lane-kicker">'+lane.hint+'</span><h3>'+lane.title+'</h3></div><b>'+lane.items.length+'</b></header><div class="news-lane-scroll">'+(lane.items.length?lane.items.map(newsCardMarkup).join(''):'<div class="lane-empty">لا توجد مواد عاجلة ضمن هذا المسار حالياً</div>')+'</div></section>').join('')+'</div>';
+    document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => { const id=btn.dataset.save; state.saved.has(id)?state.saved.delete(id):state.saved.add(id); localStorage.setItem('syria-saved',JSON.stringify([...state.saved])); render(); }));
+    return;
+  }
+  const lanes = [
+    {id:'syria',title:'سوريا',hint:'الأولوية التحريرية',items:list.filter(a=>a.country==='syria')},
+    {id:'arab',title:'عربي وإقليمي',hint:'المنطقة والجوار',items:list.filter(a=>a.country!=='syria' && a.country!=='international')},
+    {id:'international',title:'دولي',hint:'التطورات الدولية',items:list.filter(a=>a.country==='international')}
+  ];
+  $('news-list').innerHTML = `<div class="news-lanes">${lanes.map(lane=>`<section class="news-lane lane-${lane.id}"><header class="news-lane-head"><div><span class="lane-kicker">${lane.hint}</span><h3>${lane.title}</h3></div><b>${lane.items.length}</b></header><div class="news-lane-scroll">${lane.items.length?lane.items.map(newsCardMarkup).join(''):'<div class="lane-empty">لا توجد مواد ضمن هذا المسار حالياً</div>'}</div></section>`).join('')}</div>`;
   document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => { const id=btn.dataset.save; state.saved.has(id)?state.saved.delete(id):state.saved.add(id); localStorage.setItem('syria-saved',JSON.stringify([...state.saved])); render(); }));
 }
+
+function renderArticles() {
+  let items = [...state.editorialItems];
+  if (state.selectedCountry !== 'all') items = items.filter(item => item.country === state.selectedCountry);
+  const q = $('search').value.trim().toLowerCase();
+  if (q) items = items.filter(item => `${item.title} ${item.description} ${item.source} ${item.author || ''}`.toLowerCase().includes(q));
+  if ($('importance-filter').value !== 'all') items = items.filter(item => item.importance === $('importance-filter').value);
+  items.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'مهم':0,'عادي':1}[a.importance] ?? 2) - ({'مهم':0,'عادي':1}[b.importance] ?? 2) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+  const europeAmerica = item => /أوروبا|أوروبي|بريطانيا|فرنسا|ألمانيا|إيطاليا|إسبانيا|الاتحاد الأوروبي|واشنطن|الولايات المتحدة|أميركا|أمريكا|كندا|البيت الأبيض|الكونغرس|الناتو|europe|european|britain|uk\b|france|germany|italy|spain|european union|washington|united states|u\.s\.|america|canada|white house|congress|nato/i.test((item.title||'')+' '+(item.description||'')+' '+(item.source||''));
+  const lanes = [
+    {id:'syria',title:'سوريا',hint:'مقالات وتحليلات سورية',items:items.filter(item=>item.country==='syria')},
+    {id:'arab',title:'الشرق الأوسط',hint:'المنطقة والجوار',items:items.filter(item=>item.country==='arab')},
+    {id:'europe-america',title:'أوروبا وأميركا',hint:'أخبار وقراءات غربية',items:items.filter(item=>item.country==='international' && europeAmerica(item))},
+    {id:'international',title:'دولي وإقليمي',hint:'ملفات العالم والتطورات الدولية',items:items.filter(item=>item.country==='international' && !europeAmerica(item))}
+  ];
+  $('results-title').textContent = 'المقالات والتحليلات';
+  $('results-subtitle').textContent = 'أربع نوافذ تحريرية: سوريا، الشرق الأوسط، أوروبا وأميركا، ودولي وإقليمي';
+  $('results-count').textContent = items.length + ' مادة';
+  $('stat-total').textContent = items.length;
+  $('stat-urgent').textContent = '—';
+  $('stat-important').textContent = items.filter(item => item.importance === 'مهم').length;
+  $('status').className = 'status-message';
+  $('status').textContent = 'مواد المقالات تُجمع آلياً من خلاصات ومصادر منشورة. التصنيف الجغرافي آلي وأولي ويحتاج مراجعة تحريرية.';
+  const card = item => `<article class="news-card editorial-card"><div class="news-main"><div class="meta-row"><span class="pill">${escapeHtml(item.countryName || 'دولي')}</span><span class="pill category">${escapeHtml(item.kind || 'مقال وتحليل')}</span><span class="pill ${item.importance==='مهم'?'important':''}">${escapeHtml(item.importance || 'عادي')}</span></div><h4>${escapeHtml(item.title)}</h4>${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}<div class="news-foot news-foot-enhanced"><div class="publication-meta">${publicationMeta(item.publishedAt)}</div><span>الكاتب: ${escapeHtml(item.author || 'غير محدد')}</span><span>الناشر: ${escapeHtml(item.source || 'غير محدد')}</span></div></div><div class="news-actions">${item.url ? `<a class="source-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">قراءة المقال الأصلي ↗</a>` : ''}</div></article>`;
+  $('news-list').innerHTML = '<div class="news-lanes editorial-lanes">'+lanes.map(lane=>'<section class="news-lane lane-'+lane.id+'"><header class="news-lane-head"><div><span class="lane-kicker">'+lane.hint+'</span><h3>'+lane.title+'</h3></div><b>'+lane.items.length+'</b></header><div class="news-lane-scroll">'+(lane.items.length?lane.items.map(card).join(''):'<div class="lane-empty">لا توجد مقالات ضمن هذا المسار حالياً</div>')+'</div></section>').join('')+'</div>';
+}
+async function loadArticles() {
+  $('status').className = 'status-message';
+  $('status').textContent = 'جارٍ جمع المقالات والتحليلات...';
+  try {
+    const response = await fetch('/api/articles');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر جلب المقالات');
+    state.editorialItems = data.articles || [];
+    $('updated-label').textContent = `آخر تحديث للمقالات: ${relativeDate(data.updatedAt)}`;
+    renderArticles();
+  } catch (error) {
+    $('status').className = 'status-message error';
+    $('status').textContent = `${error.message}. يمكن إعادة المحاولة من زر تحديث الرصد.`;
+  }
+}
+
+function sourceMatchesArticle(source, article) {
+  const aliases = {'aawsat':['الشرق الأوسط','aawsat.com'],'afp':['فرانس برس','وكالة فرانس برس','AFP','afp.com'],'guardian':['الغارديان','The Guardian','theguardian.com'],'enab-baladi':['عنب بلدي','enabbaladi.net'],'alaraby-newspaper':['العربي الجديد','alaraby.co.uk'],'ultra-syria':['ألترا سوريا','ultrasyria.ultrasawt.com'],'syria-tv':['تلفزيون سوريا','syria.tv'],'almodon':['المدن','almodon.com'],'reuters':['رويترز','reuters.com'],'ap':['أسوشيتد برس','apnews.com'],'bbc':['بي بي سي','bbc.com'],'skynewsarabia':['سكاي نيوز عربية','skynewsarabia.com'],'aljazeera-arabic':['الجزيرة','aljazeera.net'],'syrian-now-platform':['سوريا الآن','syria now']};
+  const haystack = ((article.source || '')+' '+(article.url || '')+' '+(article.title || '')).toLowerCase();
+  const terms = aliases[source.id] || [source.name];
+  if (terms.some(term => haystack.includes(term.toLowerCase()))) return true;
+  const website = (source.platforms || []).find(p => !['Telegram','X','Facebook','Instagram','YouTube','TikTok','WhatsApp'].includes(p.name));
+  if (website?.url && article.url) {
+    try { const host = new URL(website.url).hostname.replace(/^www\./,''); const articleHost = new URL(article.url).hostname.replace(/^www\./,''); if (host && (articleHost === host || articleHost.endsWith('.'+host))) return true; } catch {}
+  }
+  return false;
+}
+function sourceHasPlatform(source, type) {
+  return (source.platforms || []).some(platform => type === 'website'
+    ? !['Telegram','X'].includes(platform.name)
+    : platform.name === type);
+}
+function recentForSource(source) {
+  const telegram = state.sourcePosts.filter(post => post.sourceId === source.id || (post.sourceName && post.sourceName === source.name)).map(post => ({...post, materialType:'Telegram'}));
+  const searched = (state.sourceFeedPosts||[]).filter(post => post.sourceId === source.id).map(post => ({...post,materialType:'خبر من المصدر'}));
+  const articles = state.sourceArticles.filter(item => sourceMatchesArticle(source, item)).map(item => ({...item, materialType:'خبر من موجز الرصد'}));
+  const seen = new Set();
+  return [...telegram,...searched,...articles].filter(item => { const key=item.url || (item.title||'')+(item.publishedAt||''); if(seen.has(key)) return false; seen.add(key); return true; })
+    .sort((a,b)=>new Date(b.publishedAt||b.observedAt||0)-new Date(a.publishedAt||a.observedAt||0)).slice(0,5);
+}
+function latestForSource(source) { return recentForSource(source)[0] || null; }
+function renderSources() {
+  const filtered = state.sources.filter(source => state.sourceFilter === 'all' || sourceHasPlatform(source, state.sourceFilter));
+  const activityTime = source => {
+    const latest = latestForSource(source);
+    const value = latest?.observedAt || latest?.publishedAt;
+    const timestamp = value ? new Date(value).getTime() : 0;
+    return Number.isFinite(timestamp) ? timestamp : 0;
+  };
+  filtered.sort((a,b) => state.sourceSort === 'oldest' ? activityTime(a)-activityTime(b) : state.sourceSort === 'name' ? a.name.localeCompare(b.name,'ar') : activityTime(b)-activityTime(a));
+  const groups = [...new Set(filtered.map(source => source.group))];
+  $('results-title').textContent = 'دليل المصادر';
+  $('results-subtitle').textContent = 'آخر مادة متاحة من المصادر، دون استبعاد المواد لمجرد قِدم تاريخها';
+  $('results-count').textContent = filtered.length+' جهة';
+  $('status').textContent = 'نعرض آخر 5 مواد خلال 3 أيام، ونعود إلى آخر أسبوع عند قلة المنشورات. منشورات Telegram العامة تُجلب مباشرة عند نجاح الوصول؛ أما X فيظهر كرابط حساب إلى حين تفعيل موصل موثوق لجلب منشوراته.';
+  $('status').className = 'status-message';
+  $('stat-total').textContent = filtered.length; $('stat-urgent').textContent = '—'; $('stat-important').textContent = '—';
+  const tabs = [
+    ['all','كل المصادر'],['Telegram','Telegram'],['X','X / تويتر'],['website','المواقع']
+  ];
+  const tabHtml = '<div class="source-workspace"><div class="source-filter-bar">'+tabs.map(([key,label]) =>
+    '<button type="button" class="source-filter '+(state.sourceFilter===key?'active':'')+'" data-source-filter="'+key+'">'+label+'</button>'
+  ).join('')+'<label class="source-sort-wrap">ترتيب المصادر <select id="source-sort"><option value="latest" '+(state.sourceSort==='latest'?'selected':'')+'>الأحدث نشاطاً</option><option value="oldest" '+(state.sourceSort==='oldest'?'selected':'')+'>الأقدم نشاطاً</option><option value="name" '+(state.sourceSort==='name'?'selected':'')+'>حسب الاسم</option></select></label></div><div class="source-filter-caption">الترتيب حسب أحدث مادة. نعتمد آخر 3 أيام، مع الرجوع إلى أسبوع عند الحاجة.</div></div>';
+  const groupsHtml = groups.map(group => {
+    const items = filtered.filter(source => source.group === group);
+    if (!items.length) return '';
+    return '<section class="source-group"><div class="source-group-heading"><h3>'+escapeHtml(group)+'</h3><span>'+items.length+' جهات</span></div><div class="source-grid">'+items.map(source => {
+      const recent = recentForSource(source);
+      const postCard = item => '<article class="source-post"><div class="source-post-meta"><span>'+escapeHtml(item.materialType||'مادة مرصودة')+'</span><time>'+escapeHtml(relativeAge(item.publishedAt)||relativeDate(item.publishedAt))+'</time></div><strong>'+escapeHtml(item.title||'منشور دون عنوان')+'</strong>'+(item.description?'<p>'+escapeHtml(item.description.slice(0,240))+'</p>':'')+(item.url?'<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">فتح المادة الأصلية ↗</a>':'')+'</article>';
+      const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">أحدث مادة مرصودة</div>'+postCard(recent[0])+(recent.length>1?'<details class="source-more"><summary>عرض '+(recent.length-1)+' مواد أخرى</summary><div class="source-recent-list">'+recent.slice(1).map(postCard).join('')+'</div></details>':'')+'</div>' : '<div class="source-latest-empty">لم تصل مواد من هذا المصدر بعد. تظهر هنا عند نجاح التقاطها من القناة أو الموقع.</div>';
+      const subsection = source.subsection ? '<div class="source-subsection"><strong>'+escapeHtml(source.subsection.name)+'</strong><span>'+escapeHtml(source.subsection.description)+'</span></div>' : '';
+      const platforms = source.platforms.length ? source.platforms.map(platform => '<a href="'+escapeHtml(platform.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(platform.name)+' ↗</a>').join('') : '<span class="source-pending">روابط الحسابات قيد التحقق</span>';
+      return '<article class="source-card source-card-compact"><div class="source-card-top"><span class="source-kind">'+escapeHtml(source.kind)+'</span><span class="source-status">'+escapeHtml(source.status)+'</span></div><h4>'+escapeHtml(source.name)+'</h4><div class="source-platforms">'+platforms+'</div>'+postsHtml+subsection+'</article>';
+    }).join('')+'</div></section>';
+  }).join('');
+  $('news-list').innerHTML = tabHtml + groupsHtml;
+  document.querySelectorAll('[data-source-filter]').forEach(button => button.addEventListener('click', () => {
+    state.sourceFilter = button.dataset.sourceFilter;
+    renderSources();
+  }));
+  const sortSelect = $('source-sort');
+  if (sortSelect) sortSelect.addEventListener('change', () => { state.sourceSort = sortSelect.value; renderSources(); });
+}
+async function loadSources() {
+  try {
+    const [directoryResponse, olderFeedResponse, socialResponse, sourceFeedResponse] = await Promise.all([
+      fetch('/data/sources.json'),
+      fetch('/api/news?mode=sources'),
+      fetch('/api/social-latest'),
+      fetch('/api/source-latest')
+    ]);
+    if (!directoryResponse.ok) throw new Error('تعذر تحميل دليل المصادر');
+    const directory = await directoryResponse.json();
+    state.sources = directory.sources || [];
+    if (olderFeedResponse.ok) {
+      const feed = await olderFeedResponse.json();
+      state.sourceArticles = feed.articles || [];
+    }
+    if (socialResponse.ok) {
+      const social = await socialResponse.json();
+      state.sourcePosts = social.posts || [];
+    }
+    if (sourceFeedResponse.ok) {
+      const sourceFeed = await sourceFeedResponse.json();
+      state.sourceFeedPosts = sourceFeed.posts || [];
+    }
+    if (state.view === 'sources') renderSources();
+  } catch (error) {
+    console.error(error);
+    if (state.view === 'sources') {
+      $('status').className = 'status-message error';
+      $('status').textContent = 'تعذر تحديث أحدث مواد المصادر الآن. يمكنك إعادة المحاولة من زر تحديث الرصد.';
+    }
+  }
+}
+
 async function loadNews() {
   if (isLoading) return;
   isLoading = true;
@@ -67,19 +283,24 @@ async function loadNews() {
 
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
   state.view = btn.dataset.view; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
-  $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':'موجز الأخبار'; render();
+  $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':'موجز الأخبار';
+  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else render();
 }));
-['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',render));
-$('refresh').addEventListener('click',loadNews);
-$('today-label').textContent = new Intl.DateTimeFormat('ar', { dateStyle: 'full' }).format(new Date());
+['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():render()));
+$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():state.view==='sources'?loadSources():loadNews());
+updateClock();
+setInterval(updateClock, 1000);
+loadMarkets();
+setInterval(loadMarkets, 5 * 60 * 1000);
 loadNews();
+loadSources();
 
 // تحديث تلقائي كل خمس دقائق، مع تجنب الطلبات المتداخلة أثناء انشغال التبويب.
 setInterval(() => {
-  if (document.visibilityState === 'visible') loadNews();
+  if (document.visibilityState === 'visible') { loadNews(); if (state.view === 'sources') loadSources(); }
 }, REFRESH_INTERVAL);
 
 // عند العودة إلى التبويب، حدّث فوراً إذا مضت خمس دقائق على آخر جلب ناجح.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && Date.now() - lastSuccessfulLoad >= REFRESH_INTERVAL) loadNews();
+  if (document.visibilityState === 'visible' && Date.now() - lastSuccessfulLoad >= REFRESH_INTERVAL) { loadNews(); if (state.view === 'sources') loadSources(); }
 });

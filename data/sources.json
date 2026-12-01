@@ -1,0 +1,1043 @@
+{
+  "title": "المصادر الرسمية",
+  "updatedAt": "2026-11-28T14:30:00+03:00",
+  "groups": [
+    "مؤسسات الدولة",
+    "المحافظات السورية",
+    "الوزارات والهيئات",
+    "الإعلام الرسمي",
+    "الإعلام السوري",
+    "القنوات العربية والدولية",
+    "المواقع والوكالات الدولية",
+    "المصادر العربية والإقليمية"
+  ],
+  "sources": [
+    {
+      "id": "presidency",
+      "name": "رئاسة الجمهورية العربية السورية",
+      "group": "مؤسسات الدولة",
+      "kind": "جهة رسمية",
+      "description": "البيانات والتصريحات الرسمية الصادرة عن مؤسسة رئاسة الجمهورية.",
+      "status": "موثق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyPresidency"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/SyPresidency"
+        }
+      ]
+    },
+    {
+      "id": "parliament",
+      "name": "مجلس الشعب",
+      "group": "مؤسسات الدولة",
+      "kind": "مؤسسة تشريعية",
+      "description": "أخبار المجلس والجلسات والقرارات، مع مساحة مستقلة لمتابعة حسابات الأعضاء بعد التحقق منها.",
+      "status": "قيد استكمال الحسابات",
+      "platforms": [],
+      "subsection": {
+        "name": "أعضاء مجلس الشعب",
+        "description": "تُضاف الحسابات الشخصية التي يمكن توثيق صلتها بالعضوية، وتبقى منشوراتها منسوبة لأصحابها لا للمجلس."
+      }
+    },
+    {
+      "id": "central-bank",
+      "name": "مصرف سورية المركزي",
+      "group": "الوزارات والهيئات",
+      "kind": "مؤسسة مالية رسمية",
+      "description": "القرارات النقدية والبيانات المصرفية.",
+      "status": "موثق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyCBOS"
+        },
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://cb.gov.sy"
+        }
+      ]
+    },
+    {
+      "id": "spc",
+      "name": "الشركة السورية للبترول",
+      "group": "الوزارات والهيئات",
+      "kind": "شركة عامة",
+      "description": "بيانات الشركة وأخبار قطاع النفط والغاز.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/spc_syr"
+        }
+      ]
+    },
+    {
+      "id": "sana",
+      "name": "وكالة سانا",
+      "group": "الإعلام الرسمي",
+      "kind": "وكالة أنباء",
+      "description": "الأخبار والبيانات والتغطيات المنشورة عبر الوكالة.",
+      "status": "موثق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/sana_gov"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/Sana__gov"
+        },
+        {
+          "name": "الموقع",
+          "url": "https://sana.sy"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/SanaNews"
+        }
+      ]
+    },
+    {
+      "id": "thawra",
+      "name": "صحيفة الثورة السورية",
+      "group": "الإعلام الرسمي",
+      "kind": "وسيلة إعلام",
+      "description": "الأخبار والتقارير المنشورة في الصحيفة.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/thawra_sy"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/althawra_sy"
+        }
+      ]
+    },
+    {
+      "id": "syrian-ministry-info",
+      "name": "وزارة الإعلام السورية",
+      "group": "الإعلام السوري",
+      "kind": "جهة حكومية",
+      "description": "البيانات والتوضيحات والأنشطة الصادرة عن وزارة الإعلام.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyMOIGov"
+        }
+      ]
+    },
+    {
+      "id": "syrian-radio-tv",
+      "name": "الهيئة العامة للإذاعة والتلفزيون",
+      "group": "الإعلام السوري",
+      "kind": "مؤسسة إعلامية رسمية",
+      "description": "متابعة أخبار ومحتوى مؤسسات البث الرسمي.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/GARTSyria"
+        }
+      ]
+    },
+    {
+      "id": "syrian-tv",
+      "name": "قناة السورية",
+      "group": "الإعلام السوري",
+      "kind": "قناة تلفزيونية رسمية",
+      "description": "الأخبار والتغطيات المنشورة عبر قناة السورية.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/Syrian_Tv"
+        }
+      ]
+    },
+    {
+      "id": "alikhbariah-syria",
+      "name": "الإخبارية السورية",
+      "group": "الإعلام السوري",
+      "kind": "قناة إخبارية رسمية",
+      "description": "الأخبار والتغطيات المنشورة عبر الإخبارية السورية.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/AlekhbariahSY"
+        }
+      ]
+    },
+    {
+      "id": "aljazeera-arabic",
+      "name": "قناة الجزيرة",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة إخبارية عربية",
+      "description": "متابعة التغطيات العربية والدولية، مع التقاط المواد المتعلقة بسوريا.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/ajanews"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/AJArabic"
+        }
+      ]
+    },
+    {
+      "id": "aljazeera-syria",
+      "name": "الجزيرة سوريا",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة/مسار متخصص بسوريا",
+      "description": "مصدر متخصص بمتابعة أخبار سوريا؛ يلزم استكمال التحقق من تبعيته الرسمية للجزيرة قبل اعتماد صفته الرسمية.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/ajasyr"
+        }
+      ]
+    },
+    {
+      "id": "alarabiya",
+      "name": "العربية",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة إخبارية عربية",
+      "description": "متابعة التغطيات العربية والدولية ذات الصلة بسوريا والمنطقة.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/alarabiya"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/AlArabiya"
+        }
+      ]
+    },
+    {
+      "id": "alhadath",
+      "name": "العربية الحدث",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة إخبارية عربية",
+      "description": "متابعة الأخبار العاجلة والتغطيات السياسية والميدانية ذات الصلة بسوريا والمنطقة.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/alarabiya_alhadath1"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/alhadath"
+        }
+      ]
+    },
+    {
+      "id": "almashhad",
+      "name": "المشهد",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة ومنصة إخبارية عربية",
+      "description": "متابعة التغطيات والبرامج والمواد المتعلقة بالشأن العربي والسوري.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/almashhadmedia"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/almashhadmedia"
+        }
+      ]
+    },
+    {
+      "id": "skynewsarabia",
+      "name": "سكاي نيوز عربية",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة إخبارية عربية",
+      "description": "متابعة التغطيات العربية والدولية، مع تصفية الأخبار المرتبطة بسوريا.",
+      "status": "موثق جزئياً",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/skynewsarabia"
+        }
+      ]
+    },
+    {
+      "id": "reuters",
+      "name": "رويترز",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "وكالة أنباء دولية",
+      "description": "التغطية الدولية والسياسية والاقتصادية. تُلتقط المواد عبر بحث Google News لأن رويترز لا توفر حالياً RSS عاماً موثوقاً.",
+      "status": "مرتبط عبر Google News",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.reuters.com/"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/Reuters"
+        }
+      ]
+    },
+    {
+      "id": "ap",
+      "name": "أسوشيتد برس (AP)",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "وكالة أنباء دولية",
+      "description": "تغطيات الوكالة للأحداث الدولية. يعتمد الالتقاط على بحث Google News بدلاً من RSS مباشر غير مستقر.",
+      "status": "مرتبط عبر Google News",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://apnews.com/"
+        }
+      ]
+    },
+    {
+      "id": "afp",
+      "name": "وكالة فرانس برس (AFP)",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "وكالة أنباء دولية",
+      "description": "الأخبار والتقارير الدولية؛ يجري التقاط المواد المفهرسة عبر Google News.",
+      "status": "مرتبط عبر Google News",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.afp.com/"
+        },
+        {
+          "name": "AFP News (بوابة الدخول)",
+          "url": "https://news.afp.com/#/u/login"
+        }
+      ]
+    },
+    {
+      "id": "bbc",
+      "name": "BBC News",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "مؤسسة إعلامية دولية",
+      "description": "متابعة الأخبار العالمية من خلاصة RSS مباشرة.",
+      "status": "مرتبط بخلاصة RSS",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.bbc.com/news"
+        }
+      ]
+    },
+    {
+      "id": "dw",
+      "name": "دويتشه فيله (DW)",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "مؤسسة إعلامية دولية",
+      "description": "متابعة الأخبار الدولية من خلاصة RSS مباشرة.",
+      "status": "مرتبط بخلاصة RSS",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.dw.com/"
+        }
+      ]
+    },
+    {
+      "id": "france24",
+      "name": "فرانس 24",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "قناة إخبارية دولية",
+      "description": "متابعة التغطيات الدولية من خلاصة RSS مباشرة.",
+      "status": "مرتبط بخلاصة RSS",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.france24.com/"
+        }
+      ]
+    },
+    {
+      "id": "guardian",
+      "name": "الغارديان",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "صحيفة دولية",
+      "description": "متابعة الأخبار الدولية من خلاصة RSS مباشرة.",
+      "status": "مرتبط بخلاصة RSS",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.theguardian.com/"
+        }
+      ]
+    },
+    {
+      "id": "cnn",
+      "name": "CNN",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "شبكة إخبارية دولية",
+      "description": "التقاط أخبار الشبكة عبر بحث Google News.",
+      "status": "مرتبط عبر Google News",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.cnn.com/"
+        }
+      ]
+    },
+    {
+      "id": "nytimes",
+      "name": "نيويورك تايمز",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "صحيفة دولية",
+      "description": "متابعة التقارير والتحليلات الدولية؛ الربط الأولي عبر بحث Google News.",
+      "status": "مرتبط عبر Google News",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.nytimes.com/"
+        }
+      ]
+    },
+    {
+      "id": "asharq",
+      "name": "الشرق للأخبار",
+      "group": "المصادر العربية والإقليمية",
+      "kind": "منصة إخبارية عربية",
+      "description": "متابعة الأخبار العربية والإقليمية والدولية.",
+      "status": "قيد استكمال الربط",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://asharq.com/"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/asharqnews"
+        }
+      ]
+    },
+    {
+      "id": "aawsat",
+      "name": "الشرق الأوسط",
+      "group": "المصادر العربية والإقليمية",
+      "kind": "صحيفة عربية دولية",
+      "description": "متابعة الأخبار والتقارير العربية والدولية.",
+      "status": "قيد استكمال الربط",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://aawsat.com/"
+        }
+      ]
+    },
+    {
+      "id": "bbc-arabic",
+      "name": "بي بي سي عربي",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "خدمة إخبارية عربية",
+      "description": "متابعة الأخبار العربية والدولية ذات الصلة بسوريا والمنطقة.",
+      "status": "قيد استكمال الربط",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.bbc.com/arabic"
+        }
+      ]
+    },
+    {
+      "id": "dw-arabic",
+      "name": "DW عربية",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "خدمة إخبارية عربية",
+      "description": "متابعة التغطيات العربية والدولية.",
+      "status": "قيد استكمال الربط",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.dw.com/ar/"
+        }
+      ]
+    },
+    {
+      "id": "france24-ar",
+      "name": "فرانس 24 عربي",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "خدمة إخبارية عربية",
+      "description": "متابعة الأخبار العربية والإقليمية.",
+      "status": "قيد استكمال الربط",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.france24.com/ar/"
+        }
+      ]
+    },
+    {
+      "id": "aljazeera-en",
+      "name": "الجزيرة الإنجليزية",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "قناة إخبارية دولية",
+      "description": "متابعة التغطية الدولية من خلاصة RSS مباشرة.",
+      "status": "مرتبط بخلاصة RSS",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.aljazeera.com/"
+        }
+      ]
+    },
+    {
+      "id": "skynews",
+      "name": "Sky News",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "قناة إخبارية دولية",
+      "description": "متابعة الأخبار الدولية من خلاصة RSS مباشرة.",
+      "status": "مرتبط بخلاصة RSS",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://news.sky.com/"
+        }
+      ]
+    },
+    {
+      "id": "syria-tv",
+      "name": "تلفزيون سوريا",
+      "group": "الإعلام السوري",
+      "kind": "مؤسسة إعلامية سورية",
+      "description": "الموقع الرسمي وقنوات تلفزيون سوريا على Telegram وX وFacebook وInstagram وYouTube وTikTok وWhatsApp.",
+      "status": "موثق عبر صفحات المؤسسة وروابطها المنشورة",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.syria.tv/"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://t.me/TelevisionSyria"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/syr_television"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/syrtelevision/"
+        },
+        {
+          "name": "Instagram",
+          "url": "https://www.instagram.com/syr_television/"
+        },
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/channel/UCJsZ22yL1IW0R2u0jnnyYog"
+        },
+        {
+          "name": "TikTok",
+          "url": "https://www.tiktok.com/@syriatelevision"
+        },
+        {
+          "name": "WhatsApp",
+          "url": "https://whatsapp.com/channel/0029Va6ZVgLEgGfU659Nkq1R"
+        }
+      ]
+    },
+    {
+      "id": "ultra-syria",
+      "name": "ألترا سوريا",
+      "group": "الإعلام السوري",
+      "kind": "منصة صحفية سورية",
+      "description": "تقارير وتحليلات ومواد صحفية متخصصة بالشأن السوري.",
+      "status": "الموقع الرسمي؛ ربط الرصد قيد الاختبار",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://ultrasyria.ultrasawt.com/"
+        }
+      ]
+    },
+    {
+      "id": "alaraby-syria",
+      "name": "العربي سوريا",
+      "group": "القنوات العربية والدولية",
+      "kind": "قناة/منصة إخبارية",
+      "description": "مصدر لمتابعة التغطيات المتعلقة بالشأن السوري؛ يجري تثبيت الحساب الرسمي المقصود قبل اعتماد رابط للرصد.",
+      "status": "قيد التحقق من الحساب الرسمي",
+      "platforms": []
+    },
+    {
+      "id": "enab-baladi",
+      "name": "عنب بلدي",
+      "group": "الإعلام السوري",
+      "kind": "مؤسسة إعلامية سورية مستقلة",
+      "description": "منصة صحفية سورية مستقلة تقدم الأخبار والتقارير والتحقيقات والتحليلات المتعلقة بالشأن السوري.",
+      "status": "الموقع الرسمي؛ خلاصة RSS قيد الاختبار",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://www.enabbaladi.net/"
+        },
+        {
+          "name": "RSS",
+          "url": "https://www.enabbaladi.net/feed/"
+        }
+      ]
+    },
+    {
+      "id": "alaraby-newspaper",
+      "name": "العربي الجديد – أخبار سورية",
+      "group": "المصادر العربية والإقليمية",
+      "kind": "صحيفة ومنصة إخبارية عربية",
+      "description": "قسم أخبار سورية في موقع العربي الجديد؛ مصدر لتغطية التطورات السياسية والميدانية والاقتصادية والاجتماعية السورية.",
+      "status": "الموقع الرسمي؛ التقاط الأخبار عبر بحث الناشر",
+      "platforms": [
+        {
+          "name": "أخبار سورية",
+          "url": "https://www.alaraby.co.uk/news/syria"
+        },
+        {
+          "name": "الموقع",
+          "url": "https://www.alaraby.co.uk/"
+        }
+      ]
+    },
+    {
+      "id": "almodon",
+      "name": "جريدة المدن",
+      "group": "المصادر العربية والإقليمية",
+      "kind": "صحيفة إلكترونية عربية",
+      "description": "جريدة المدن الإلكترونية؛ تغطي الشأن اللبناني والسوري والعربي، مع خلاصة RSS ومتابعة قناة المدن سوريا على Telegram.",
+      "status": "الموقع وRSS موثقان؛ قناة Telegram متاحة",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.almodon.com/"
+        },
+        {
+          "name": "RSS",
+          "url": "https://www.almodon.com/rss"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://t.me/almodon1"
+        }
+      ]
+    },
+    {
+      "id": "syria-now-media",
+      "name": "سوريا الآن",
+      "group": "الإعلام السوري",
+      "kind": "منصة إعلامية سورية",
+      "description": "منصة سوريا الآن؛ متابعة الأخبار والتغطيات والبرامج والمواد المرئية عبر حساباتها الاجتماعية الرسمية.",
+      "status": "روابط الحسابات مجمعة من صفحة المنصة الرسمية",
+      "platforms": [
+        {
+          "name": "الصفحة الجامعة",
+          "url": "https://linktr.ee/AJSyriaNow"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://t.me/AJSyriaNow"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/AJSyriaNowN"
+        },
+        {
+          "name": "Instagram",
+          "url": "https://www.instagram.com/syrianown/"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/share/19icuHaZLu/"
+        },
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/@ajsyrianow"
+        },
+        {
+          "name": "TikTok",
+          "url": "https://www.tiktok.com/@ajsyrianow"
+        }
+      ]
+    },
+    {
+      "id": "president-ahmad-alsharaa",
+      "name": "رئيس الجمهورية – أحمد الشرع",
+      "group": "مؤسسات الدولة",
+      "kind": "حساب رسمي",
+      "description": "الحساب الرسمي لرئيس الجمهورية أحمد الشرع، وأكدت قناة الرئاسة الرسمية رابط الحساب.",
+      "status": "موثق عبر قناة الرئاسة الرسمية",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/AH_AlSharaa"
+        }
+      ]
+    },
+    {
+      "id": "presidency-general-secretariat",
+      "name": "الأمانة العامة لرئاسة الجمهورية العربية السورية",
+      "group": "مؤسسات الدولة",
+      "kind": "جهة رسمية",
+      "description": "الحساب الرسمي للأمانة العامة لرئاسة الجمهورية – شؤون مجلس الوزراء، مع قناتها على Telegram.",
+      "status": "موثق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/SyGSPRCA"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyGSOTPOTSARCA"
+        }
+      ]
+    },
+    {
+      "id": "foreign-ministry-syria",
+      "name": "وزارة الخارجية والمغتربين السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة",
+      "description": "الحسابات الرسمية لوزارة الخارجية والمغتربين السورية.",
+      "status": "موثق",
+      "platforms": [
+        {
+          "name": "Telegram – القناة الرسمية",
+          "url": "https://t.me/syrianmofaex1"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/syrianmofaex"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/syrianmofaex"
+        },
+        {
+          "name": "Instagram",
+          "url": "https://www.instagram.com/syrian_mofaex"
+        },
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/@syrian-mofaex"
+        },
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://mofaex.gov.sy"
+        }
+      ]
+    },
+    {
+      "id": "gov-damascus",
+      "name": "محافظة دمشق",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة دمشق، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "موثق – القناة الرسمية",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/DamascusGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-rural-damascus",
+      "name": "محافظة ريف دمشق",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة ريف دمشق، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/RDamascusGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-aleppo",
+      "name": "محافظة حلب",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة حلب، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/AleppoGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-hama",
+      "name": "محافظة حماة",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة حماة، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/HamaGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-latakia",
+      "name": "محافظة اللاذقية",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة اللاذقية، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/LatakiaGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-sweida",
+      "name": "محافظة السويداء",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة السويداء، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SweidaGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-idlib",
+      "name": "محافظة إدلب",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة إدلب، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "بانتظار رابط رسمي مؤكد",
+      "platforms": []
+    },
+    {
+      "id": "gov-tartus",
+      "name": "محافظة طرطوس",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة طرطوس، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/TartusGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-quneitra",
+      "name": "محافظة القنيطرة",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة القنيطرة، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/QuneitraGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-daraa",
+      "name": "محافظة درعا",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة درعا، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/DaraaGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-deir-ezzor",
+      "name": "محافظة دير الزور",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة دير الزور، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/DeirezZorGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-homs",
+      "name": "محافظة حمص",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة حمص، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/HomsGov1"
+        }
+      ]
+    },
+    {
+      "id": "gov-raqqa",
+      "name": "محافظة الرقة",
+      "group": "المحافظات السورية",
+      "kind": "جهة محلية",
+      "description": "قناة Telegram منسوبة إلى محافظة الرقة، بانتظار تأكيد الربط من قناة أو موقع حكومي مباشر.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/raqqaaGov1"
+        }
+      ]
+    },
+    {
+      "id": "min-interior",
+      "name": "وزارة الداخلية السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "موثق عبر القناة الرسمية",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/syrianmoi"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://t.me/syrianmoi"
+        }
+      ]
+    },
+    {
+      "id": "min-health",
+      "name": "وزارة الصحة السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "قيد التحقق من نشاط القناة",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/mohsyria"
+        }
+      ]
+    },
+    {
+      "id": "min-finance",
+      "name": "وزارة المالية السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "موثق عبر القناة الرسمية",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/syrmoff"
+        }
+      ]
+    },
+    {
+      "id": "min-economy",
+      "name": "وزارة الاقتصاد والصناعة السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "موثق عبر القناة الرسمية",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyMOEAI"
+        }
+      ]
+    },
+    {
+      "id": "min-energy",
+      "name": "وزارة الطاقة السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "موثق عبر القناة الرسمية",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyrMOfE"
+        }
+      ]
+    },
+    {
+      "id": "min-transport",
+      "name": "وزارة النقل السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "موثق عبر القناة الرسمية",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyrSMOT"
+        }
+      ]
+    },
+    {
+      "id": "min-admin-development",
+      "name": "وزارة التنمية الإدارية السورية",
+      "group": "الوزارات والهيئات",
+      "kind": "وزارة حكومية",
+      "description": "قناة الوزارة على Telegram؛ يلزم استكمال روابط المنصات الأخرى بعد التحقق.",
+      "status": "قيد التحقق",
+      "platforms": [
+        {
+          "name": "Telegram",
+          "url": "https://t.me/SyMOAD"
+        }
+      ]
+    },
+    {
+      "id": "syrian-now-platform",
+      "name": "سوريا الآن",
+      "group": "القنوات العربية والدولية",
+      "kind": "منصة إخبارية سورية",
+      "description": "الحسابات الرسمية لمنصة سوريا الآن.",
+      "status": "موثق عبر دليل المنصة",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/AJSyriaNow"
+        },
+        {
+          "name": "X – الأخبار",
+          "url": "https://x.com/AJSyriaNowN"
+        },
+        {
+          "name": "كل المنصات",
+          "url": "https://linktr.ee/AJSyriaNow"
+        }
+      ]
+    }
+  ]
+}

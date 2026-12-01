@@ -17,6 +17,9 @@
       <div class="masthead-tools">
         <span class="live-indicator"><i></i> رصد مباشر</span>
         <span class="masthead-caption">غرفة الأخبار · متابعة وتحليل</span>
+        <div class="market-strip" id="market-strip" aria-label="مؤشرات الأسواق">
+          <span class="market-loading">جاري تحميل مؤشرات الأسواق…</span>
+        </div>
       </div>
       <div class="brand brand-main">
         <div class="brand-mark" aria-hidden="true">
@@ -25,7 +28,6 @@
         <div class="brand-copy"><strong>العين <em>الراصدة</em></strong><span>حيث تتقاطع الأخبار وتتكشف الصورة</span></div>
       </div>
       <div class="masthead-actions">
-        <span class="date-chip" id="today-label">اليوم</span>
         <button id="refresh" class="refresh-btn"><span>↻</span> تحديث الرصد</button>
       </div>
     </header>
@@ -35,6 +37,10 @@
         <button class="nav active" data-view="all"><span>▦</span> موجز الأخبار <b id="side-count">—</b></button>
         <button class="nav urgent-nav" data-view="urgent"><span>●</span> عاجل ومهم</button>
         <button class="nav" data-view="saved"><span>☆</span> المحفوظات</button>
+        <button class="nav" data-view="sources"><span>▤</span> دليل المصادر</button>
+        <button class="nav" data-view="articles"><span>✎</span> مقالات</button>
+        <button class="nav trend-nav" data-view="trending"><span>◉</span> متداول <b class="trend-nav-mark">جديد</b></button>
+        <button class="nav economic-nav" data-view="economic"><span>◈</span> اقتصادي</button>
       </div>
       <div class="country-area">
         <span class="country-label">نطاق الرصد</span>
@@ -59,29 +65,36 @@
         <p>عينٌ على الحدث… وصورةٌ تربط التفاصيل</p>
         <div class="banner-tags"><span>سوريا</span><span>المنطقة</span><span>العالم</span></div>
       </div>
-      <div class="banner-flag-wrap">
-        <div class="flag-glow"></div>
-        <svg class="syrian-flag" viewBox="0 0 300 200" role="img" aria-label="علم سوريا الجديد: ثلاثة أشرطة خضراء وبيضاء وسوداء وثلاث نجمات حمراء">
+      <aside class="banner-clock" aria-label="التوقيت والتحديث">
+        <span class="banner-clock-kicker"><i></i> التوقيت المحلي</span>
+        <strong id="clock-label">--:--:--</strong>
+        <span class="banner-clock-zone">توقيت دمشق</span>
+        <span class="banner-clock-date" id="today-label">التاريخ</span>
+        <span class="banner-clock-update"><i class="live-dot"></i><span id="updated-label">بانتظار جلب الأخبار</span></span>
+      </aside>
+      <div class="banner-flag-background" aria-hidden="true">
+        <svg viewBox="0 0 420 240" preserveAspectRatio="xMidYMid meet">
           <defs>
-            <clipPath id="flagClip"><rect x="2" y="2" width="296" height="196" rx="5"/></clipPath>
-            <linearGradient id="flagLight" x1="0" y1="0" x2="1" y2=".15"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".22" stop-color="#fff" stop-opacity=".13"/><stop offset=".52" stop-color="#000" stop-opacity=".04"/><stop offset=".78" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
-            <linearGradient id="flagFold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".13"/></linearGradient>
+            <linearGradient id="flagFabric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".2"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>
+            <filter id="flagWave" x="-10%" y="-15%" width="120%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency=".012 .045" numOctaves="2" seed="8" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="13" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <clipPath id="flagClip"><path d="M22 35 Q105 12 205 35 T398 35 L398 202 Q300 224 205 202 T22 202Z"/></clipPath>
           </defs>
-          <g clip-path="url(#flagClip)">
-            <rect x="2" y="2" width="296" height="65.33" fill="#007A3D"/>
-            <rect x="2" y="67.33" width="296" height="65.34" fill="#fff"/>
-            <rect x="2" y="132.67" width="296" height="65.33" fill="#000"/>
+          <g clip-path="url(#flagClip)" filter="url(#flagWave)">
+            <rect x="20" y="30" width="380" height="58" fill="#007A3D"/>
+            <rect x="20" y="88" width="380" height="58" fill="#fff"/>
+            <rect x="20" y="146" width="380" height="58" fill="#000"/>
             <g fill="#CE1126">
-              <path d="M52 82l5.1 15.7h16.5L60.2 107.4l5.1 15.7L52 113.4l-13.3 9.7 5.1-15.7-13.4-9.7h16.5z"/>
-              <path d="M150 82l5.1 15.7h16.5l-13.4 9.7 5.1 15.7-13.3-9.7-13.3 9.7 5.1-15.7-13.4-9.7h16.5z"/>
-              <path d="M248 82l5.1 15.7h16.5l-13.4 9.7 5.1 15.7-13.3-9.7-13.3 9.7 5.1-15.7-13.4-9.7h16.5z"/>
+              <path d="M132 99l5 14h15l-12 9 4.5 14-12.5-8.5-12.5 8.5 4.5-14-12-9h15z"/>
+              <path d="M210 99l5 14h15l-12 9 4.5 14-12.5-8.5-12.5 8.5 4.5-14-12-9h15z"/>
+              <path d="M288 99l5 14h15l-12 9 4.5 14-12.5-8.5-12.5 8.5 4.5-14-12-9h15z"/>
             </g>
-            <path d="M2 2h296v196H2z" fill="url(#flagLight)"/>
-            <path d="M2 2h296v196H2z" fill="url(#flagFold)" opacity=".42"/>
+            <rect x="20" y="30" width="380" height="174" fill="url(#flagFabric)"/>
           </g>
-          <rect x="2" y="2" width="296" height="196" rx="5" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width="2"/>
+          <path d="M22 35 Q105 12 205 35 T398 35 L398 202 Q300 224 205 202 T22 202Z" fill="none" stroke="#d8edf5" stroke-opacity=".34" stroke-width="2"/>
         </svg>
-        <span class="flag-caption">سوريا في قلب المشهد</span>
       </div>
       <div class="banner-orbit orbit-one"></div><div class="banner-orbit orbit-two"></div>
     </section>
@@ -89,21 +102,21 @@
     <main class="main">
       <section class="welcome-row">
         <div><div class="eyebrow">منصة الرصد الإخباري الذكي</div><h1 id="page-title">موجز الأخبار</h1><p>صورة أوضح للمشهد. تابع التطورات السياسية والميدانية والدبلوماسية والاقتصادية من مكان واحد.</p></div>
-        <div class="last-update"><span class="live-dot"></span><span id="updated-label">بانتظار جلب الأخبار</span></div>
+
       </section>
 
       <section class="stats-grid">
         <article class="stat-card"><span>إجمالي المواد</span><strong id="stat-total">—</strong><small>ضمن نتائج الرصد الحالية</small></article>
         <article class="stat-card urgent-stat"><span>أخبار عاجلة</span><strong id="stat-urgent">—</strong><small>تحتاج مراجعة سريعة</small></article>
         <article class="stat-card"><span>أخبار مهمة</span><strong id="stat-important">—</strong><small>تصريحات وتطورات بارزة</small></article>
-        <article class="stat-card"><span>الدول والجهات</span><strong>08</strong><small>ضمن قائمة المتابعة</small></article>
+        <article class="stat-card"><span>الدول والجهات</span><strong>10</strong><small>نطاقات متابعة</small></article>
       </section>
 
       <section class="toolbar">
         <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="ابحث في العناوين والوصف والمصادر..." /></div>
         <select id="category-filter" aria-label="التصنيف"><option value="all">كل التصنيفات</option><option>سياسي</option><option>عسكري</option><option>أمني</option><option>دبلوماسي</option><option>اقتصادي</option><option>طاقة</option><option>إنساني</option><option>عام</option></select>
         <select id="importance-filter" aria-label="الأهمية"><option value="all">كل مستويات الأهمية</option><option>عاجل</option><option>مهم</option><option>عادي</option></select>
-        <select id="sort-filter" aria-label="الترتيب"><option value="new">الأحدث أولاً</option><option value="priority">الأهمية أولاً</option></select>
+        <select id="sort-filter" aria-label="الترتيب"><option value="priority">الأولوية التحريرية أولاً</option><option value="new">الأحدث أولاً</option></select>
       </section>
 
       <div class="section-heading"><div><h2 id="results-title">آخر التطورات</h2><span id="results-subtitle">الأخبار الواردة من مصادر الرصد</span></div><span id="results-count" class="results-count">— مادة</span></div>
@@ -111,7 +124,7 @@
       <section id="news-list" class="news-list" aria-live="polite"></section>
       <footer class="disclaimer"><strong>تنبيه تحريري:</strong> هذه المنصة تجمع عناوين ومقتطفات من خلاصات RSS. التصنيف وتقدير الأهمية آليان وأوليان، ولا يشكلان تحققاً مستقلاً. يجب فتح الرابط الأصلي والتحقق من الخبر ومصدره قبل استخدامه على الهواء.</footer>
     </main>
-    <footer class="site-footer"><span>العين الراصدة</span><span>منصة الرصد الإخباري الذكي · التحديث كل 5 دقائق تقريباً</span></footer>
+    <footer class="site-footer"><span>العين الراصدة</span><span>منصة الرصد الإخباري الذكي · التحديث كل 5 دقائق تقريباً</span><a class="source-link feedback-link" href="https://github.com/syria-news/syria-world-news-intelligence/issues/new?title=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%B9%D9%8A%D9%86&body=%D8%A7%D9%84%D9%81%D9%83%D8%B1%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%3A%0A%0A%D9%85%D8%A7%20%D8%A7%D9%84%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%D8%A9%20%D8%A7%D9%84%D8%AA%D9%8A%20%D9%8A%D8%B9%D8%A7%D9%84%D8%AC%D9%87%D8%A7%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%D8%9F%0A%0A%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A" target="_blank" rel="noopener noreferrer">عندك فكرة؟ شاركنا اقتراحك ↗</a></footer>
   </div>
   <script src="/app.js" defer></script>
 </body>
