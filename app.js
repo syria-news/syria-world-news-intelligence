@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [] };
+const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 let lastSuccessfulLoad = 0;
 let isLoading = false;
@@ -59,7 +59,7 @@ function renderCountries() {
   document.querySelectorAll('[data-country]').forEach(btn => btn.addEventListener('click', () => {
     state.selectedCountry = btn.dataset.country;
     renderCountries();
-    if (state.view === 'articles') renderArticles(); else loadNews();
+    if (state.view === 'articles') renderArticles(); else if (state.view === 'trending') renderTrending(); else loadNews();
   }));
 }
 function getFiltered() {
@@ -257,7 +257,7 @@ async function loadSources() {
       const sourceFeed = await sourceFeedResponse.json();
       state.sourceFeedPosts = sourceFeed.posts || [];
     }
-    if (state.view === 'sources') renderSources();
+    if (state.view === 'sources') renderSources(); else if (state.view === 'trending') renderTrending();
   } catch (error) {
     console.error(error);
     if (state.view === 'sources') {
@@ -265,6 +265,57 @@ async function loadSources() {
       $('status').textContent = 'تعذر تحديث أحدث مواد المصادر الآن. يمكنك إعادة المحاولة من زر تحديث الرصد.';
     }
   }
+}
+
+
+function getTrendingRegion(p) {
+  const country = String(p.country || p.countryCode || '').toLowerCase();
+  const text = [p.title, p.description, p.sourceName, p.source, p.location].filter(Boolean).join(' ');
+  if (['syria','sy','سوريا'].includes(country) || /سوريا|سورية|السوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|الرقة|الحسكة|القامشلي|دير الزور|طرطوس|اللاذقية|ريف دمشق|سانا|عنب بلدي|ألترا سوريا|تلفزيون سوريا|قناة السورية/.test(text)) return 'syria';
+  if (['arab','regional','middle-east','turkey','tr','lebanon','lb','jordan','jo','iraq','iq','iran','ir','israel','il','palestine','ps','egypt','eg','saudi arabia','sa','uae','ae','qatar','qa','kuwait','kw','bahrain','bh','yemen','ye','oman','om'].includes(country) ||
+      /لبنان|بيروت|الأردن|عمان|العراق|بغداد|تركيا|أنقرة|إسطنبول|إيران|طهران|إسرائيل|فلسطين|غزة|الضفة|مصر|القاهرة|السعودية|الرياض|الإمارات|أبوظبي|قطر|الكويت|اليمن|صنعاء|الخليج|الشرق الأوسط|الجامعة العربية|مجلس التعاون|الجزيرة|العربية|الحدث|المشهد|سكاي نيوز عربية|الإخبارية السورية/.test(text)) return 'regional';
+  return 'international';
+}
+
+function renderTrending() {
+  const recentCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  let items = [
+    ...(state.sourcePosts || []).map(p => ({...p, kind:'social'})),
+    ...(state.sourceArticles || []).map(p => ({...p, kind:'news'})),
+    ...(state.articles || []).map(p => ({...p, kind:'news'}))
+  ].filter(p => { const d = new Date(p.publishedAt || p.observedAt || 0).getTime(); return Number.isFinite(d) && d >= recentCutoff; });
+  const seen = new Set();
+  items = items.filter(p => { const k=p.url || ((p.title||'')+(p.publishedAt||'')); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  if (state.selectedCountry !== 'all') items = items.filter(p => p.country === state.selectedCountry || (state.selectedCountry === 'syria' && getTrendingRegion(p) === 'syria'));
+  if (state.trendingFilter === 'images') items = items.filter(p => p.mediaType === 'image');
+  if (state.trendingFilter === 'videos') items = items.filter(p => p.mediaType === 'video');
+  if (state.trendingFilter === 'updates') items = items.filter(p => p.kind === 'news');
+  const q=$('search').value.trim().toLowerCase();
+  if(q) items=items.filter(p=>((p.title||'')+' '+(p.description||'')+' '+(p.sourceName||p.source||'')).toLowerCase().includes(q));
+  items.sort((a,b)=>new Date(b.publishedAt||b.observedAt||0)-new Date(a.publishedAt||a.observedAt||0));
+  const filters=[['all','الكل'],['images','الصور'],['videos','الفيديو'],['updates','التحديثات']];
+  const bar='<div class="trending-toolbar"><div class="trending-filter-row">'+filters.map(([k,v])=>'<button class="trending-filter '+(state.trendingFilter===k?'active':'')+'" data-trend-filter="'+k+'">'+v+'</button>').join('')+'</div><span class="trending-count">'+items.length+' مادة مرصودة · آخر 7 أيام</span></div>';
+  const lanes=[{key:'syria',title:'سوريا',subtitle:'المشهد السوري وما يرتبط به',icon:'🇸🇾'},{key:'regional',title:'عربي وإقليمي',subtitle:'المنطقة العربية والشرق الأوسط',icon:'🌐'},{key:'international',title:'دولي',subtitle:'التطورات الدولية الأوسع',icon:'🌍'}];
+  const renderCard=p=>{
+    const media=(p.media||[])[0];
+    const mediaHtml=media&&media.type==='image'&&media.url
+      ?'<a class="trend-media" href="'+escapeHtml(media.url)+'" target="_blank" rel="noopener" aria-label="فتح الصورة الأصلية"><img loading="lazy" decoding="async" src="'+escapeHtml(media.url)+'" alt="صورة من المنشور" onerror="this.closest(\'.trend-media\').classList.add(\'media-unavailable\');this.remove()"><span class="media-fallback">معاينة الصورة غير متاحة · افتح المصدر</span></a>'
+      :media&&media.type==='video'?'<a class="trend-media trend-video" href="'+escapeHtml(p.url||media.url||'')+'" target="_blank" rel="noopener">'+(media.thumbnail?'<img loading="lazy" decoding="async" src="'+escapeHtml(media.thumbnail)+'" alt="معاينة الفيديو" onerror="this.remove()">':'')+'<span>▶ مشاهدة الفيديو في المصدر الأصلي</span></a>':'';
+    const label=p.mediaType==='image'?(p.kind==='news'?'صورة خبرية':'صورة من Telegram'):p.mediaType==='video'?'فيديو من Telegram':p.kind==='news'?'تحديث إخباري':'منشور اجتماعي';
+    const published=p.publishedAt||p.observedAt;
+    const age=relativeAge(published)||'تاريخ النشر غير متاح';
+    const exact=published?relativeDate(published):'تاريخ النشر غير متاح';
+    return '<article class="trending-card">'+mediaHtml+'<div class="trending-card-body"><div class="trending-meta"><span class="trending-kind">'+label+'</span><span>'+escapeHtml(p.sourceName||p.source||'مصدر')+'</span><time datetime="'+escapeHtml(published||'')+'" title="تاريخ النشر: '+escapeHtml(exact)+'">◷ '+escapeHtml(age)+'</time></div><h3>'+escapeHtml(p.title||'مادة مرصودة')+'</h3>'+(p.description?'<p>'+escapeHtml(p.description.slice(0,420))+'</p>':'')+'<div class="trending-card-foot">'+(p.url?'<a href="'+escapeHtml(p.url)+'" target="_blank" rel="noopener">فتح المصدر الأصلي ↗</a>':'')+'</div></div></article>';
+  };
+  const laneHtml='<div class="trending-lanes">'+lanes.map(lane=>{
+    const laneItems=items.filter(p=>getTrendingRegion(p)===lane.key), visible=laneItems.slice(0,24);
+    return '<section class="trending-lane trending-lane-'+lane.key+'"><header class="trending-lane-header"><div class="trending-lane-heading"><span class="trending-lane-icon">'+lane.icon+'</span><div><h2>'+lane.title+'</h2><p>'+lane.subtitle+'</p></div></div><span class="trending-lane-count">'+laneItems.length+' مادة</span></header><div class="trending-lane-items">'+(visible.length?visible.map(renderCard).join(''):'<div class="lane-empty">لا توجد مواد مرصودة في هذه النافذة حالياً.</div>')+'</div>'+(laneItems.length>visible.length?'<div class="trending-lane-more">يعرض أحدث 24 مادة من أصل '+laneItems.length+'</div>':'')+'</section>';
+  }).join('')+'</div>';
+  $('results-title').textContent='متداول'; $('results-subtitle').textContent='نوافذ متتابعة لرصد ما يتداول في سوريا والمنطقة والعالم'; $('results-count').textContent=items.length+' مادة';
+  $('stat-total').textContent=items.length; $('stat-urgent').textContent='—'; $('stat-important').textContent='—';
+  $('status').className='status-message'; $('status').textContent='يعرض الموجز المواد المنشورة خلال آخر 7 أيام. توقيت «منذ…» محسوب من وقت النشر، ويمكن تمرير المؤشر فوقه لمعرفة التاريخ والساعة بتوقيت دمشق. التداول لا يعني صحة المعلومة.';
+  $('news-list').innerHTML=bar+laneHtml;
+  document.querySelectorAll('[data-trend-filter]').forEach(b=>b.addEventListener('click',()=>{state.trendingFilter=b.dataset.trendFilter;renderTrending();}));
 }
 
 async function loadNews() {
@@ -294,11 +345,11 @@ async function loadNews() {
 
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
   state.view = btn.dataset.view; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
-  $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':'موجز الأخبار';
-  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else render();
+  $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':state.view==='trending'?'متداول':'موجز الأخبار';
+  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else render();
 }));
-['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():render()));
-$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():state.view==='sources'?loadSources():loadNews());
+['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():render()));
+$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending')?loadSources():loadNews());
 updateClock();
 setInterval(updateClock, 1000);
 loadMarkets();
