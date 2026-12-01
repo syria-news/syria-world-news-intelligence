@@ -29,7 +29,7 @@ async function latestFromChannel(source, platform) {
     const messageMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     const description = plainText(messageMatch ? messageMatch[1] : '');
     const imageMatch = block.match(/<img[^>]+src="([^"]+)"[^>]*class="tgme_widget_message_photo"/);
-    const backgroundMatch = block.match(/background-image:\\s*url\\(['\"]?([^'\")]+)['\"]?\\)/i);
+    const backgroundMatch = block.match(/background-image:\s*url\(['\"]?([^'\")]+)['\"]?\)/i);
     const videoMatch = /tgme_widget_message_video_thumb|tgme_widget_message_video/.test(block);
     const mediaUrl = (backgroundMatch && backgroundMatch[1]) || (imageMatch && imageMatch[1]) || null;
     const photoPresent = /tgme_widget_message_photo_wrap|tgme_widget_message_photo/.test(block);
