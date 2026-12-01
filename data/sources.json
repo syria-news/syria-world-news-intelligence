@@ -1,6 +1,6 @@
 {
   "title": "المصادر الرسمية",
-  "updatedAt": "2026-11-28T14:30:00+03:00",
+  "updatedAt": "2026-12-01T12:49:08.388Z",
   "groups": [
     "مؤسسات الدولة",
     "المحافظات السورية",
@@ -9,7 +9,8 @@
     "الإعلام السوري",
     "القنوات العربية والدولية",
     "المواقع والوكالات الدولية",
-    "المصادر العربية والإقليمية"
+    "المصادر العربية والإقليمية",
+    "المصادر التركية"
   ],
   "sources": [
     {
@@ -1036,6 +1037,134 @@
         {
           "name": "كل المنصات",
           "url": "https://linktr.ee/AJSyriaNow"
+        }
+      ]
+    },
+    {
+      "id": "anadolu-ajansi",
+      "name": "وكالة الأناضول التركية",
+      "group": "المصادر التركية",
+      "kind": "وكالة أنباء رسمية تركية",
+      "description": "وكالة الأناضول؛ متابعة أخبار تركيا والمنطقة والتغطيات المتعلقة بسوريا عبر الموقع وخلاصات RSS.",
+      "status": "مرتبط بخلاصات RSS",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://www.aa.com.tr/ar"
+        },
+        {
+          "name": "RSS – الأخبار العامة",
+          "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel"
+        },
+        {
+          "name": "RSS – العالم",
+          "url": "https://www.aa.com.tr/tr/rss/default?cat=dunya"
+        },
+        {
+          "name": "RSS – السياسة",
+          "url": "https://www.aa.com.tr/tr/rss/default?cat=politika"
+        }
+      ]
+    },
+    {
+      "id": "trt-arabi",
+      "name": "TRT عربي",
+      "group": "المصادر التركية",
+      "kind": "قناة إخبارية تركية رسمية باللغة العربية",
+      "description": "القناة العربية التابعة لمؤسسة الإذاعة والتلفزيون التركية TRT، لمتابعة أخبار تركيا والمنطقة وسوريا.",
+      "status": "مرتبط عبر الموقع والبحث الإخباري",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://www.trt.net.tr/arabic"
+        },
+        {
+          "name": "بوابة TRT الرسمية",
+          "url": "https://www.trt.net.tr/"
+        }
+      ]
+    },
+    {
+      "id": "trt-haber",
+      "name": "TRT Haber",
+      "group": "المصادر التركية",
+      "kind": "قناة إخبارية تركية رسمية",
+      "description": "القناة الإخبارية التابعة لمؤسسة TRT؛ تُلتقط أخبارها من خلاصات RSS الرسمية، بما فيها العاجل والعالم.",
+      "status": "مرتبط بخلاصات RSS الرسمية",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://www.trthaber.com/"
+        },
+        {
+          "name": "RSS – عاجل",
+          "url": "https://www.trthaber.com/sondakika_articles.rss"
+        },
+        {
+          "name": "RSS – العالم",
+          "url": "https://www.trthaber.com/dunya_articles.rss"
+        },
+        {
+          "name": "RSS – العناوين",
+          "url": "https://www.trthaber.com/manset_articles.rss"
+        }
+      ]
+    },
+    {
+      "id": "trt-world",
+      "name": "TRT World",
+      "group": "المصادر التركية",
+      "kind": "قناة إخبارية تركية رسمية دولية",
+      "description": "القناة الدولية الناطقة بالإنجليزية التابعة لمؤسسة TRT؛ تُستخدم لتغطية التطورات الدولية ذات الصلة بتركيا وسوريا.",
+      "status": "مرتبط عبر الموقع والبحث الإخباري",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://www.trtworld.com/"
+        },
+        {
+          "name": "بوابة TRT الرسمية",
+          "url": "https://www.trt.net.tr/"
+        }
+      ]
+    },
+    {
+      "id": "trt-kurumu",
+      "name": "مؤسسة الإذاعة والتلفزيون التركية TRT – القنوات الرسمية",
+      "group": "المصادر التركية",
+      "kind": "مؤسسة بث عام تركية",
+      "description": "دليل القنوات الرسمية التابعة لـTRT، ويشمل TRT 1 وTRT 2 وTRT Haber وTRT World وTRT Arabi وTRT Türk وTRT Kurdî وTRT Avaz وTRT Spor وغيرها. تُعطى الأولوية التحريرية للقنوات الإخبارية.",
+      "status": "موثق عبر البوابة الرسمية",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://www.trt.net.tr/"
+        },
+        {
+          "name": "قائمة القنوات",
+          "url": "https://www.trt.net.tr/english/turkey"
+        },
+        {
+          "name": "القنوات التلفزيونية",
+          "url": "https://www.trt.net.tr/corporate/television"
+        }
+      ]
+    },
+    {
+      "id": "kozal",
+      "name": "منصة كوزال",
+      "group": "الإعلام السوري",
+      "kind": "منصة إخبارية سورية ناطقة بالعربية في تركيا",
+      "description": "منصة إخبارية وخدمية تتابع أخبار السوريين في تركيا وسوريا والعالم، مع قناة Telegram نشطة وموقع إخباري.",
+      "status": "موثق عبر الموقع والقناة الرسمية",
+      "platforms": [
+        {
+          "name": "الموقع الرسمي",
+          "url": "https://guzelo.net/"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://t.me/guzelolalim"
         }
       ]
     }
