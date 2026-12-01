@@ -231,7 +231,8 @@ module.exports = async (req, res) => {
         country: feed.country,
         countryName: feed.countryName,
         category: classify(`${item.title || ''} ${item.contentSnippet || ''}`),
-        importance: importance(`${item.title || ''} ${item.contentSnippet || ''}`)
+        importance: importance(`${item.title || ''} ${item.contentSnippet || ''}`),
+        ...extractArticleMedia(item)
         };
       });
     }));
