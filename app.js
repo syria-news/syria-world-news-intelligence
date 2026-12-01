@@ -271,9 +271,9 @@ async function loadSources() {
 function getTrendingRegion(p) {
   const country = String(p.country || p.countryCode || '').toLowerCase();
   const text = [p.title, p.description, p.sourceName, p.source, p.location].filter(Boolean).join(' ');
-  if (['syria','sy','سوريا'].includes(country) || /سوريا|السوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|الرقة|الحسكة|القامشلي|دير الزور|طرطوس|اللاذقية|ريف دمشق/.test(text)) return 'syria';
+  if (['syria','sy','سوريا'].includes(country) || /سوريا|سورية|السوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|الرقة|الحسكة|القامشلي|دير الزور|طرطوس|اللاذقية|ريف دمشق|سانا|عنب بلدي|ألترا سوريا|تلفزيون سوريا|قناة السورية/.test(text)) return 'syria';
   if (['arab','regional','middle-east','turkey','tr','lebanon','lb','jordan','jo','iraq','iq','iran','ir','israel','il','palestine','ps','egypt','eg','saudi arabia','sa','uae','ae','qatar','qa','kuwait','kw','bahrain','bh','yemen','ye','oman','om'].includes(country) ||
-      /لبنان|بيروت|الأردن|عمان|العراق|بغداد|تركيا|أنقرة|إسطنبول|إيران|طهران|إسرائيل|فلسطين|غزة|الضفة|مصر|القاهرة|السعودية|الرياض|الإمارات|أبوظبي|قطر|الكويت|اليمن|صنعاء|الخليج|الشرق الأوسط|الجامعة العربية|مجلس التعاون|الجزيرة|العربية|الحدث|المشهد|سكاي نيوز عربية|تلفزيون سوريا|سانا|الإخبارية السورية|عنب بلدي|ألترا سوريا/.test(text)) return 'regional';
+      /لبنان|بيروت|الأردن|عمان|العراق|بغداد|تركيا|أنقرة|إسطنبول|إيران|طهران|إسرائيل|فلسطين|غزة|الضفة|مصر|القاهرة|السعودية|الرياض|الإمارات|أبوظبي|قطر|الكويت|اليمن|صنعاء|الخليج|الشرق الأوسط|الجامعة العربية|مجلس التعاون|الجزيرة|العربية|الحدث|المشهد|سكاي نيوز عربية|الإخبارية السورية/.test(text)) return 'regional';
   return 'international';
 }
 
