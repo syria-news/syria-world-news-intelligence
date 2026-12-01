@@ -1,5 +1,6 @@
 const Parser = require('rss-parser');
 const crypto = require('crypto');
+const { arabicFields, needsArabic } = require('./_lib/arabic-translation');
 const parser = new Parser({
   timeout: 12000,
   headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+news monitoring)' }
@@ -98,26 +99,6 @@ function isSyriaRelated(text) {
 }
 
 
-const translationCache = new Map();
-async function translateToArabic(value) {
-  const text = String(value || '').trim();
-  if (!text || /[\u0600-\u06FF]/.test(text)) return text;
-  if (translationCache.has(text)) return translationCache.get(text);
-  try {
-    const url = 'https://translate.googleapis.com/translate_a/single?' + new URLSearchParams({
-      client: 'gtx', sl: 'auto', tl: 'ar', dt: 't', q: text.slice(0, 1400)
-    }).toString();
-    const response = await fetch(url, { signal: AbortSignal.timeout(6500) });
-    if (!response.ok) throw new Error('translation unavailable');
-    const payload = await response.json();
-    const translated = (payload[0] || []).map(part => part[0] || '').join('').trim();
-    const result = translated || text;
-    translationCache.set(text, result);
-    return result;
-  } catch {
-    return text;
-  }
-}
 function arabicPublisher(name) {
   const map = {
     'BBC News':'بي بي سي نيوز',
@@ -195,14 +176,9 @@ module.exports = async (req, res) => {
       return Promise.all(selectedItems.map(async item => {
         const originalTitle = cleanHtml(item.title || '');
         const originalDescription = cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420);
-        let title = originalTitle;
-        let description = originalDescription;
-        if (feed.country === 'international' && !/[\u0600-\u06FF]/.test(originalTitle)) {
-          const translated = await translateToArabic(originalTitle + (originalDescription ? '\n\n' + originalDescription : ''));
-          const pieces = translated.split(/\n\s*\n/);
-          title = pieces[0] || originalTitle;
-          description = (pieces.slice(1).join(' ') || originalDescription).slice(0, 420);
-        }
+        const arabic = await arabicFields(originalTitle, originalDescription, feed.source);
+        const title = arabic.title;
+        const description = arabic.description.slice(0, 420);
         const source = arabicPublisher(feed.source);
         return {
           id: stableId(feed.id, item.link || originalTitle),
@@ -224,13 +200,16 @@ module.exports = async (req, res) => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
       const items = (parsed.items || []).filter(item => req.query.mode === 'sources' || isRecent(item)).filter(item => feed.id !== 'syria-publishers' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
-      return items.map(item => {
-        const title = cleanHtml(item.title || '');
-        const sourceName = item.source?.name || publisherFromTitle(title, feed.source);
+      return Promise.all(items.map(async item => {
+        const originalTitle = cleanHtml(item.title || '');
+        const originalDescription = cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420);
+        const arabic = await arabicFields(originalTitle, originalDescription, feed.source);
+        const title = arabic.title;
+        const sourceName = item.source?.name || publisherFromTitle(originalTitle, feed.source);
         return {
-        id: stableId(feed.id, item.link || title),
+        id: stableId(feed.id, item.link || originalTitle),
         title,
-        description: cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420),
+        description: arabic.description.slice(0, 420),
         url: item.link || '',
         source: sourceName,
         sourceLinks: [{ name: sourceName, url: item.link || '' }],
@@ -241,19 +220,19 @@ module.exports = async (req, res) => {
         importance: importance(`${item.title || ''} ${item.contentSnippet || ''}`),
         ...extractArticleMedia(item)
         };
-      });
+      }));
     }));
     const extraResults = [...directResults, ...publisherResults];
     const articles = [
       ...results.flatMap(r => r.status === 'fulfilled' ? r.value : []),
       ...extraResults.flatMap(r => r.status === 'fulfilled' ? r.value : [])
     ];
-    // Translate every English international headline/summary, including Google News publisher-search results.
-    await Promise.all(articles.filter(article => article.country === 'international' && !/[\u0600-\u06FF]/.test(article.title || '')).map(async article => {
-      const translated = await translateToArabic((article.title || '') + (article.description ? '\n\n' + article.description : ''));
-      const pieces = translated.split(/\n\s*\n/);
-      article.title = pieces[0] || article.title;
-      article.description = (pieces.slice(1).join(' ') || article.description || '').slice(0, 420);
+    // Enforce Arabic display for every geography and every feed type, including mixed-language descriptions.
+    await Promise.all(articles.map(async article => {
+      const arabic = await arabicFields(article.title, article.description, article.source);
+      article.title = arabic.title;
+      article.description = arabic.description.slice(0, 420);
+      article.translationFailed = arabic.translationFailed;
       article.source = arabicPublisher(article.source);
       article.sourceLinks = (article.sourceLinks || []).map(link => ({ ...link, name: arabicPublisher(link.name) }));
     }));
