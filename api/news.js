@@ -129,6 +129,23 @@ function cleanHtml(value = '') {
   return String(value).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 }
 
+function extractArticleMedia(item) {
+  const candidates = [
+    item?.enclosure?.url,
+    item?.['media:content']?.$?.url,
+    item?.['media:thumbnail']?.$?.url,
+    typeof item?.itunes?.image === 'string' ? item.itunes.image : item?.itunes?.image?.href,
+  ];
+  const html = String(item?.content || item?.['content:encoded'] || item?.summary || '');
+  const imageTag = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (imageTag) candidates.push(imageTag[1]);
+  const raw = candidates.find(value => typeof value === 'string' && /^https?:\/\//i.test(value));
+  if (!raw) return { media: [], mediaType: 'text' };
+  const isImage = /\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(raw) || /image/i.test(item?.enclosure?.type || '') || candidates.indexOf(raw) > 0;
+  return isImage ? { media: [{ type: 'image', url: raw }], mediaType: 'image' } : { media: [], mediaType: 'text' };
+}
+
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
   res.setHeader('Access-Control-Allow-Origin', '*');
