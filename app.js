@@ -99,15 +99,21 @@ function render() {
   $('results-title').textContent = state.view === 'urgent' ? 'العاجل والأخبار المهمة' : state.view === 'saved' ? 'المحفوظات' : state.view === 'economic' ? 'الرصد الاقتصادي' : 'آخر التطورات';
   $('results-subtitle').textContent = state.selectedCountry === 'all' ? 'توزيع الأخبار على ثلاثة مسارات تحريرية متزامنة' : `الأخبار المتعلقة بـ ${state.countries.find(c=>c.id===state.selectedCountry)?.name || ''}`;
   if (state.view === 'urgent') {
+    // Keep the breaking-news desk genuinely current: never surface an old urgent tag as if it were breaking now.
+    const urgentCutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const currentUrgent = list.filter(a => {
+      const published = new Date(a.publishedAt || '').getTime();
+      return a.importance !== 'عادي' && Number.isFinite(published) && published >= urgentCutoff && published <= Date.now() + 5 * 60 * 1000;
+    }).sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt));
     const urgentLanes = [
-      {id:'syria',title:'عواجل سوريا',hint:'التطورات السورية',items:list.filter(a=>a.country==='syria' && a.importance!=='عادي')},
-      {id:'arab',title:'عواجل عربي وإقليمي',hint:'المنطقة والجوار',items:list.filter(a=>a.country!=='syria' && a.country!=='international' && a.importance!=='عادي')},
-      {id:'international',title:'عواجل دولية',hint:'التطورات الدولية',items:list.filter(a=>a.country==='international' && a.importance!=='عادي')}
+      {id:'syria',title:'عواجل سوريا',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>a.country==='syria')},
+      {id:'arab',title:'عواجل عربي وإقليمي',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>a.country!=='syria' && a.country!=='international')},
+      {id:'international',title:'عواجل دولية',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>a.country==='international')}
     ];
     const urgentTotal = urgentLanes.reduce((sum,lane)=>sum+lane.items.length,0);
     $('results-count').textContent = urgentTotal + ' مادة';
-    $('results-subtitle').textContent = 'العواجل والأخبار المهمة موزعة حسب النطاق الجغرافي';
-    $('news-list').innerHTML = '<div class="news-lanes urgent-lanes">'+urgentLanes.map(lane=>'<section class="news-lane lane-'+lane.id+'"><header class="news-lane-head"><div><span class="lane-kicker">'+lane.hint+'</span><h3>'+lane.title+'</h3></div><b>'+lane.items.length+'</b></header><div class="news-lane-scroll">'+(lane.items.length?lane.items.map(newsCardMarkup).join(''):'<div class="lane-empty">لا توجد مواد عاجلة ضمن هذا المسار حالياً</div>')+'</div></section>').join('')+'</div>';
+    $('results-subtitle').textContent = 'مواد مصنّفة عاجلة أو مهمة ومنشورة خلال آخر 24 ساعة فقط';
+    $('news-list').innerHTML = '<div class="news-lanes urgent-lanes">'+urgentLanes.map(lane=>'<section class="news-lane lane-'+lane.id+'"><header class="news-lane-head"><div><span class="lane-kicker">'+lane.hint+'</span><h3>'+lane.title+'</h3></div><b>'+lane.items.length+'</b></header><div class="news-lane-scroll">'+(lane.items.length?lane.items.map(newsCardMarkup).join(''):'<div class="lane-empty">لا توجد مواد مصنّفة عاجلة أو مهمة خلال آخر 24 ساعة</div>')+'</div></section>').join('')+'</div>';
     document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => { const id=btn.dataset.save; state.saved.has(id)?state.saved.delete(id):state.saved.add(id); localStorage.setItem('syria-saved',JSON.stringify([...state.saved])); render(); }));
     return;
   }
