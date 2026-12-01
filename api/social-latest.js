@@ -1,4 +1,5 @@
 const sources = require('../data/sources.json');
+const { arabicFields } = require('./_lib/arabic-translation');
 
 function decodeHtml(value = '') {
   return String(value)
@@ -22,7 +23,7 @@ async function latestFromChannel(source, platform) {
   if (!response.ok) throw new Error('Telegram HTTP ' + response.status);
   const html = await response.text();
   const candidates = [...html.matchAll(/<div class="tgme_widget_message_wrap[^"]*"[^>]*>[\s\S]*?(?=<div class="tgme_widget_message_wrap|$)/g)];
-  return candidates.slice(-8).map(match => {
+  return Promise.all(candidates.slice(-8).map(async match => {
     const block = match[0];
     const postId = (block.match(/data-post="([^"]+)"/) || [])[1];
     const date = (block.match(/<time[^>]*datetime="([^"]+)"/) || [])[1];
@@ -35,11 +36,12 @@ async function latestFromChannel(source, platform) {
     const photoPresent = /tgme_widget_message_photo_wrap|tgme_widget_message_photo/.test(block);
     const mediaType = videoMatch ? 'video' : (photoPresent && mediaUrl) ? 'image' : 'text';
     const media = videoMatch ? [{type:'video',thumbnail:mediaUrl,url:postId ? 'https://t.me/' + postId : platform.url}] : mediaType === 'image' ? [{type:'image',url:mediaUrl}] : [];
-    const title = description ? description.split('\n')[0].slice(0, 180) : 'منشور من قناة ' + source.name;
     if (!postId && !date && !description) return null;
-    return { sourceId:source.id, sourceName:source.name, platform:'Telegram', title, description, media, mediaType,
-      publishedAt:date || null, url:postId ? 'https://t.me/' + postId : platform.url, observedAt:new Date().toISOString() };
-  }).filter(Boolean);
+    const originalTitle = description ? description.split('\n')[0].slice(0, 180) : 'منشور من قناة ' + source.name;
+    const arabic = await arabicFields(originalTitle, description, source.name);
+    return { sourceId:source.id, sourceName:source.name, platform:'Telegram', title:arabic.title, description:arabic.description, media, mediaType,
+      publishedAt:date || null, url:postId ? 'https://t.me/' + postId : platform.url, observedAt:new Date().toISOString(), translationFailed:arabic.translationFailed };
+  })).then(items => items.filter(Boolean));
 }
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=180, stale-while-revalidate=300');
