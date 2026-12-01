@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all' };
+const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 let lastSuccessfulLoad = 0;
 let isLoading = false;
@@ -268,6 +268,15 @@ async function loadSources() {
 }
 
 
+function getTrendingRegion(p) {
+  const country = String(p.country || p.countryCode || '').toLowerCase();
+  const text = [p.title, p.description, p.sourceName, p.source, p.location].filter(Boolean).join(' ');
+  if (['syria','sy','سوريا'].includes(country) || /سوريا|السوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|الرقة|الحسكة|القامشلي|دير الزور|طرطوس|اللاذقية|ريف دمشق/.test(text)) return 'syria';
+  if (['turkey','tr','lebanon','lb','jordan','jo','iraq','iq','iran','ir','israel','il','palestine','ps','egypt','eg','saudi arabia','sa','uae','ae','qatar','qa','kuwait','kw','bahrain','bh','yemen','ye','oman','om'].includes(country) ||
+      /لبنان|بيروت|الأردن|عمان|العراق|بغداد|تركيا|أنقرة|إسطنبول|إيران|طهران|إسرائيل|فلسطين|غزة|الضفة|مصر|القاهرة|السعودية|الرياض|الإمارات|أبوظبي|قطر|الكويت|اليمن|صنعاء|الخليج|الشرق الأوسط|الجامعة العربية|مجلس التعاون/.test(text)) return 'regional';
+  return 'international';
+}
+
 function renderTrending() {
   const recentCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
   let items = [
@@ -277,7 +286,8 @@ function renderTrending() {
   ].filter(p => { const d = new Date(p.publishedAt || p.observedAt || 0).getTime(); return Number.isFinite(d) && d >= recentCutoff; });
   const seen = new Set();
   items = items.filter(p => { const k=p.url || ((p.title||'')+(p.publishedAt||'')); if (!k || seen.has(k)) return false; seen.add(k); return true; });
-  if (state.selectedCountry !== 'all') items = items.filter(p => p.country === state.selectedCountry || (state.selectedCountry === 'syria' && /سوريا|السوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|الرقة|الحسكة/i.test((p.title||'')+' '+(p.description||''))));
+  if (state.selectedCountry !== 'all') items = items.filter(p => p.country === state.selectedCountry || (state.selectedCountry === 'syria' && getTrendingRegion(p) === 'syria'));
+  if (state.trendingRegion !== 'all') items = items.filter(p => getTrendingRegion(p) === state.trendingRegion);
   if (state.trendingFilter === 'images') items = items.filter(p => p.mediaType === 'image');
   if (state.trendingFilter === 'videos') items = items.filter(p => p.mediaType === 'video');
   if (state.trendingFilter === 'updates') items = items.filter(p => p.kind === 'news');
@@ -286,11 +296,12 @@ function renderTrending() {
   items.sort((a,b)=>new Date(b.publishedAt||b.observedAt||0)-new Date(a.publishedAt||a.observedAt||0));
   const totalMatches = items.length;
   items = items.slice(0, 80);
+  const regions=[['all','كل المناطق'],['syria','سوريا'],['regional','عربي وإقليمي'],['international','دولي']];
   const filters=[['all','الكل'],['images','الصور'],['videos','الفيديو'],['updates','التحديثات']];
-  const bar='<div class="trending-toolbar"><div class="trending-filter-row">'+filters.map(([k,v])=>'<button class="trending-filter '+(state.trendingFilter===k?'active':'')+'" data-trend-filter="'+k+'">'+v+'</button>').join('')+'</div><span class="trending-count">'+items.length+' مادة</span></div>';
+  const bar='<div class="trending-toolbar"><div class="trending-region-row" aria-label="النطاق الجغرافي">'+regions.map(([k,v])=>'<button class="trending-region '+(state.trendingRegion===k?'active':'')+'" data-trend-region="'+k+'">'+v+'</button>').join('')+'</div><div class="trending-filter-row">'+filters.map(([k,v])=>'<button class="trending-filter '+(state.trendingFilter===k?'active':'')+'" data-trend-filter="'+k+'">'+v+'</button>').join('')+'</div><span class="trending-count">'+items.length+' مادة</span></div>';
   const cards=items.map(p=>{
     const media=(p.media||[])[0];
-    const mediaHtml=media&&media.type==='image'&&media.url?'<a class="trend-media" href="'+escapeHtml(media.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+escapeHtml(media.url)+'" alt="صورة من المنشور"></a>':media&&media.type==='video'?'<a class="trend-media trend-video" href="'+escapeHtml(p.url||media.url||'')+'" target="_blank" rel="noopener">'+(media.thumbnail?'<img loading="lazy" src="'+escapeHtml(media.thumbnail)+'" alt="معاينة الفيديو">':'')+'<span>▶ مشاهدة الفيديو في المصدر الأصلي</span></a>':'';
+    const mediaHtml=media&&media.type==='image'&&media.url?'<a class="trend-media" href="'+escapeHtml(media.url)+'" target="_blank" rel="noopener" aria-label="فتح الصورة الأصلية"><img loading="lazy" decoding="async" src="'+escapeHtml(media.url)+'" alt="صورة من المنشور" onerror="this.closest(\'.trend-media\').classList.add(\'media-unavailable\');this.remove()"><span class="media-fallback">معاينة الصورة غير متاحة · افتح المصدر</span></a>':media&&media.type==='video'?'<a class="trend-media trend-video" href="'+escapeHtml(p.url||media.url||'')+'" target="_blank" rel="noopener">'+(media.thumbnail?'<img loading="lazy" decoding="async" src="'+escapeHtml(media.thumbnail)+'" alt="معاينة الفيديو" onerror="this.remove()">':'')+'<span>▶ مشاهدة الفيديو في المصدر الأصلي</span></a>':'';
     const label=p.kind==='news'?'تحديث إخباري':p.mediaType==='video'?'فيديو من Telegram':p.mediaType==='image'?'صورة من Telegram':'منشور اجتماعي';
     return '<article class="trending-card">'+mediaHtml+'<div class="trending-card-body"><div class="trending-meta"><span class="trending-kind">'+label+'</span><span>'+escapeHtml(p.sourceName||p.source||'مصدر')+'</span><time>'+escapeHtml(relativeAge(p.publishedAt)||relativeDate(p.publishedAt))+'</time></div><h3>'+escapeHtml(p.title||'مادة مرصودة')+'</h3>'+(p.description?'<p>'+escapeHtml(p.description.slice(0,420))+'</p>':'')+'<div class="trending-card-foot">'+(p.url?'<a href="'+escapeHtml(p.url)+'" target="_blank" rel="noopener">فتح المصدر الأصلي ↗</a>':'')+'</div></div></article>';
   }).join('');
@@ -298,6 +309,7 @@ function renderTrending() {
   $('stat-total').textContent=items.length; $('stat-urgent').textContent='—'; $('stat-important').textContent='—';
   $('status').className='status-message'; $('status').textContent='المواد الاجتماعية من القنوات العامة المتاحة. فتح الصور والفيديوهات يتم عبر المصدر الأصلي؛ والتداول لا يعني صحة المعلومة.';
   $('news-list').innerHTML=bar+(cards||'<div class="lane-empty">لا توجد مواد في هذا المسار حالياً.</div>');
+  document.querySelectorAll('[data-trend-region]').forEach(b=>b.addEventListener('click',()=>{state.trendingRegion=b.dataset.trendRegion;renderTrending();}));
   document.querySelectorAll('[data-trend-filter]').forEach(b=>b.addEventListener('click',()=>{state.trendingFilter=b.dataset.trendFilter;renderTrending();}));
 }
 
