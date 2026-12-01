@@ -307,10 +307,10 @@ function renderTrending() {
     const exact=published?relativeDate(published):'تاريخ النشر غير متاح';
     return '<article class="trending-card">'+mediaHtml+'<div class="trending-card-body"><div class="trending-meta"><span class="trending-kind">'+label+'</span><span>'+escapeHtml(p.sourceName||p.source||'مصدر')+'</span><time datetime="'+escapeHtml(published||'')+'" title="تاريخ النشر: '+escapeHtml(exact)+'">◷ '+escapeHtml(age)+'</time></div><h3>'+escapeHtml(p.title||'مادة مرصودة')+'</h3>'+(p.description?'<p>'+escapeHtml(p.description.slice(0,420))+'</p>':'')+'<div class="trending-card-foot">'+(p.url?'<a href="'+escapeHtml(p.url)+'" target="_blank" rel="noopener">فتح المصدر الأصلي ↗</a>':'')+'</div></div></article>';
   };
-  const laneHtml=lanes.map(lane=>{
+  const laneHtml='<div class="trending-lanes">'+lanes.map(lane=>{
     const laneItems=items.filter(p=>getTrendingRegion(p)===lane.key), visible=laneItems.slice(0,24);
     return '<section class="trending-lane trending-lane-'+lane.key+'"><header class="trending-lane-header"><div class="trending-lane-heading"><span class="trending-lane-icon">'+lane.icon+'</span><div><h2>'+lane.title+'</h2><p>'+lane.subtitle+'</p></div></div><span class="trending-lane-count">'+laneItems.length+' مادة</span></header><div class="trending-lane-items">'+(visible.length?visible.map(renderCard).join(''):'<div class="lane-empty">لا توجد مواد مرصودة في هذه النافذة حالياً.</div>')+'</div>'+(laneItems.length>visible.length?'<div class="trending-lane-more">يعرض أحدث 24 مادة من أصل '+laneItems.length+'</div>':'')+'</section>';
-  }).join('');
+  }).join('')+'</div>';
   $('results-title').textContent='متداول'; $('results-subtitle').textContent='نوافذ متتابعة لرصد ما يتداول في سوريا والمنطقة والعالم'; $('results-count').textContent=items.length+' مادة';
   $('stat-total').textContent=items.length; $('stat-urgent').textContent='—'; $('stat-important').textContent='—';
   $('status').className='status-message'; $('status').textContent='يعرض الموجز المواد المنشورة خلال آخر 7 أيام. توقيت «منذ…» محسوب من وقت النشر، ويمكن تمرير المؤشر فوقه لمعرفة التاريخ والساعة بتوقيت دمشق. التداول لا يعني صحة المعلومة.';
