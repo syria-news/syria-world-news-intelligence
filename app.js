@@ -71,7 +71,12 @@ function getFiltered() {
   if (q) list = list.filter(a => `${a.title} ${a.description} ${a.source} ${a.countryName}`.toLowerCase().includes(q));
   if ($('category-filter').value !== 'all') list = list.filter(a => a.category === $('category-filter').value);
   if ($('importance-filter').value !== 'all') list = list.filter(a => a.importance === $('importance-filter').value);
-  if ($('sort-filter').value === 'priority') list.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'عاجل':0,'مهم':1,'عادي':2}[a.importance] - {'عاجل':0,'مهم':1,'عادي':2}[b.importance]) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+  if ($('sort-filter').value === 'priority') {
+    list.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'عاجل':0,'مهم':1,'عادي':2}[a.importance] - {'عاجل':0,'مهم':1,'عادي':2}[b.importance]) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+  } else {
+    // Default newsroom view: newest published items first; editorial priority remains an optional sort.
+    list.sort((a,b) => new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+  }
   return list;
 }
 function isEconomicNews(item) {
