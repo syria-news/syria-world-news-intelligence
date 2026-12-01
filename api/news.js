@@ -28,6 +28,10 @@ const DIRECT_FEEDS = [
   { id: 'dw-world', source: 'دويتشه فيله (DW)', url: 'https://rss.dw.com/rdf/rss-en-world', country: 'international', countryName: 'دولي' },
   { id: 'france24-world', source: 'فرانس 24', url: 'https://www.france24.com/en/rss', country: 'international', countryName: 'دولي' },
   { id: 'guardian-world', source: 'الغارديان', url: 'https://www.theguardian.com/world/rss', country: 'international', countryName: 'دولي' }
+  ,{ id: 'anadolu-latest', source: 'وكالة الأناضول التركية', url: 'https://www.aa.com.tr/tr/rss/default?cat=guncel', country: 'turkey', countryName: 'تركيا' }
+  ,{ id: 'anadolu-world', source: 'وكالة الأناضول التركية – العالم', url: 'https://www.aa.com.tr/tr/rss/default?cat=dunya', country: 'turkey', countryName: 'تركيا' }
+  ,{ id: 'trt-haber-breaking', source: 'TRT Haber', url: 'https://www.trthaber.com/sondakika_articles.rss', country: 'turkey', countryName: 'تركيا' }
+  ,{ id: 'trt-haber-world', source: 'TRT Haber – العالم', url: 'https://www.trthaber.com/dunya_articles.rss', country: 'turkey', countryName: 'تركيا' }
 ];
 
 const PUBLISHER_SEARCHES = [
@@ -38,6 +42,12 @@ const PUBLISHER_SEARCHES = [
   { id: 'syria-publishers', source: 'مصادر دولية حول سوريا', query: '(سوريا OR دمشق OR حلب) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:bbc.com OR site:aljazeera.net OR site:alarabiya.net)', country: 'syria', countryName: 'سوريا' },
   { id: 'syrian-official-media', source: 'الإعلام الرسمي السوري', query: '(site:sana.sy OR site:cb.gov.sy) (سوريا OR دمشق OR حلب OR الحكومة OR مصرف سورية)', country: 'syria', countryName: 'سوريا' },
   { id: 'arab-newsrooms', source: 'مؤسسات إعلامية عربية', query: '(site:bbc.com/arabic OR site:dw.com/ar OR site:france24.com/ar OR site:asharq.com OR site:aawsat.com)', country: 'arab', countryName: 'عربي وإقليمي' }
+  ,{ id: 'anadolu-syria', source: 'وكالة الأناضول – أخبار سوريا', query: 'site:aa.com.tr (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
+  ,{ id: 'trt-arabi-syria', source: 'TRT عربي', query: 'site:trt.net.tr/arabic (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
+  ,{ id: 'trt-arabi-region', source: 'TRT عربي', query: 'site:trt.net.tr/arabic (تركيا OR الشرق الأوسط OR المنطقة)', country: 'arab', countryName: 'عربي وإقليمي' }
+  ,{ id: 'trt-world-syria', source: 'TRT World', query: 'site:trtworld.com (Syria OR Syrian OR Damascus OR Aleppo)', country: 'syria', countryName: 'سوريا' }
+  ,{ id: 'trt-world', source: 'TRT World', query: 'site:trtworld.com', country: 'international', countryName: 'دولي' }
+  ,{ id: 'kozal-news', source: 'منصة كوزال', query: 'site:guzelo.net', country: 'syria', countryName: 'سوريا' }
 ];
 
 function classify(text) {
