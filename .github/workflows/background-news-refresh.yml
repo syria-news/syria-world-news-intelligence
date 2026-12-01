@@ -1,0 +1,77 @@
+name: Keep Al-Ain news feeds fresh
+
+on:
+  schedule:
+    # Run independently of website visitors; GitHub may delay scheduled starts slightly.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: al-ain-background-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Refresh main news feed
+        env:
+          BASE_URL: https://al-ain-public.vercel.app
+        run: |
+          set -euo pipefail
+          body="$(curl --silent --show-error --fail --location --retry 2 --retry-delay 5 --max-time 90 "$BASE_URL/api/news")"
+          printf '%s' "$body" | node -e '
+            let s = "";
+            process.stdin.on("data", c => s += c);
+            process.stdin.on("end", () => {
+              const d = JSON.parse(s);
+              if (!Array.isArray(d.articles) || !d.updatedAt) {
+                console.error("News endpoint returned an unexpected payload");
+                process.exit(1);
+              }
+              console.log("News refresh:", d.total, "items;", d.failedFeeds || 0, "feeds failed;", "updated", d.updatedAt);
+              if (d.failedFeeds >= 25) process.exit(1);
+            });
+          '
+
+      - name: Refresh source activity
+        env:
+          BASE_URL: https://al-ain-public.vercel.app
+        run: |
+          set -euo pipefail
+          body="$(curl --silent --show-error --fail --location --retry 2 --retry-delay 5 --max-time 90 "$BASE_URL/api/source-latest")"
+          printf '%s' "$body" | node -e '
+            let s = "";
+            process.stdin.on("data", c => s += c);
+            process.stdin.on("end", () => {
+              const d = JSON.parse(s);
+              if (!Array.isArray(d.posts) || !d.updatedAt) {
+                console.error("Source activity endpoint returned an unexpected payload");
+                process.exit(1);
+              }
+              console.log("Source activity refresh:", d.posts.length, "items;", "updated", d.updatedAt);
+            });
+          '
+
+      - name: Refresh public Telegram activity
+        env:
+          BASE_URL: https://al-ain-public.vercel.app
+        run: |
+          set -euo pipefail
+          body="$(curl --silent --show-error --fail --location --retry 2 --retry-delay 5 --max-time 90 "$BASE_URL/api/social-latest")"
+          printf '%s' "$body" | node -e '
+            let s = "";
+            process.stdin.on("data", c => s += c);
+            process.stdin.on("end", () => {
+              const d = JSON.parse(s);
+              if (!Array.isArray(d.posts)) {
+                console.error("Social activity endpoint returned an unexpected payload");
+                process.exit(1);
+              }
+              console.log("Telegram refresh:", d.posts.length, "posts");
+            });
+          '
