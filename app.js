@@ -283,6 +283,8 @@ function renderTrending() {
   const q = $('search').value.trim().toLowerCase();
   if (q) items = items.filter(p => ((p.title||'')+' '+(p.description||'')+' '+(p.sourceName||p.source||'')).toLowerCase().includes(q));
   items.sort((a,b)=>new Date(b.publishedAt||b.observedAt||0)-new Date(a.publishedAt||a.observedAt||0));
+  const totalMatches = items.length;
+  items = items.slice(0, 80);
   const filters=[['all','الكل'],['images','الصور'],['videos','الفيديو'],['updates','التحديثات']];
   const bar='<div class="trending-toolbar"><div class="trending-filter-row">'+filters.map(([k,v])=>'<button class="trending-filter '+(state.trendingFilter===k?'active':'')+'" data-trend-filter="'+k+'">'+v+'</button>').join('')+'</div><span class="trending-count">'+items.length+' مادة</span></div>';
   const cards=items.map(p=>{
@@ -291,7 +293,7 @@ function renderTrending() {
     const label=p.kind==='news'?'تحديث إخباري':p.mediaType==='video'?'فيديو من Telegram':p.mediaType==='image'?'صورة من Telegram':'منشور اجتماعي';
     return '<article class="trending-card">'+mediaHtml+'<div class="trending-card-body"><div class="trending-meta"><span class="trending-kind">'+label+'</span><span>'+escapeHtml(p.sourceName||p.source||'مصدر')+'</span><time>'+escapeHtml(relativeAge(p.publishedAt)||relativeDate(p.publishedAt))+'</time></div><h3>'+escapeHtml(p.title||'مادة مرصودة')+'</h3>'+(p.description?'<p>'+escapeHtml(p.description.slice(0,420))+'</p>':'')+'<div class="trending-card-foot">'+(p.url?'<a href="'+escapeHtml(p.url)+'" target="_blank" rel="noopener">فتح المصدر الأصلي ↗</a>':'')+'</div></div></article>';
   }).join('');
-  $('results-title').textContent='متداول'; $('results-subtitle').textContent='موجز موحّد للمنشورات والصور والفيديوهات والتحديثات'; $('results-count').textContent=items.length+' مادة';
+  $('results-title').textContent='متداول'; $('results-subtitle').textContent='موجز موحّد للمنشورات والصور والفيديوهات والتحديثات'; $('results-count').textContent=items.length+' من '+totalMatches+' مادة';
   $('stat-total').textContent=items.length; $('stat-urgent').textContent='—'; $('stat-important').textContent='—';
   $('status').className='status-message'; $('status').textContent='المواد الاجتماعية من القنوات العامة المتاحة. فتح الصور والفيديوهات يتم عبر المصدر الأصلي؛ والتداول لا يعني صحة المعلومة.';
   $('news-list').innerHTML=bar+(cards||'<div class="lane-empty">لا توجد مواد في هذا المسار حالياً.</div>');
