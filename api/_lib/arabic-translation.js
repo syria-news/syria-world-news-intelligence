@@ -16,7 +16,7 @@ async function translateToArabic(value = '') {
     if (!response.ok) throw new Error('Translation service unavailable');
     const payload = await response.json();
     const translated = (payload[0] || []).map(part => part[0] || '').join('').trim();
-    if (!translated || /[A-Za-z]{3,}/.test(translated)) throw new Error('Incomplete Arabic translation');
+    if (!translated || !/[\u0600-\u06FF]/.test(translated)) throw new Error('Incomplete Arabic translation');
     CACHE.set(input, translated);
     return translated;
   } catch {
