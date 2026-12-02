@@ -541,3 +541,36 @@ body{background:#071426;color:#eaf1f8}
 @media(max-width:1000px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.news-card.has-news-image{grid-template-columns:112px minmax(0,1fr) auto}.news-card-thumb{width:112px;height:84px}}
 @media(max-width:720px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-lane{padding:10px}.photo-card-image{height:125px}.photo-card-copy{padding:8px}.photo-card-copy h3{font-size:11px}.photo-card-meta{font-size:9px}.news-card.has-news-image{grid-template-columns:84px minmax(0,1fr)}.news-card-thumb{width:84px;height:76px}.news-card.has-news-image .news-actions{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.photo-lane-head h2{font-size:14px}}
 @media(max-width:390px){.photo-grid{grid-template-columns:1fr}.photo-card-image{height:190px}}
+
+
+/* Readability pass: source directory and trending timestamps */
+.source-card-compact h4{font-size:18px;line-height:1.65}
+.source-kind,.source-status{font-size:11px}
+.source-platforms a{font-size:12px;font-weight:600}
+.source-recent-label{font-size:12px!important;font-weight:800!important;color:#7de0d2!important}
+.source-post{padding:11px}
+.source-post-meta{font-size:11px;line-height:1.6;color:#9bd8d1}
+.source-post strong{font-size:13px;line-height:1.8}
+.source-post p{font-size:11px;line-height:1.8;color:#b9c9d7}
+.source-post a{font-size:11px;font-weight:700}
+.source-latest-empty{font-size:12px;line-height:1.8}
+.trending-lanes .trending-meta time{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #28766e;border-radius:8px;background:#12433f;color:#a1f0e4;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap}
+.trending-lanes .trending-meta{font-size:11px}
+@media(max-width:720px){
+ .masthead-tools{display:flex!important;grid-column:1;grid-row:2;align-items:stretch!important;text-align:center;width:100%;min-width:0}
+ .masthead-tools .live-indicator{display:none}
+ .market-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px;margin-top:0}
+ .market-item{min-width:0;padding:7px 8px;align-items:center}
+ .market-label{font-size:10px}
+ .market-item strong{font-size:13px}
+ .market-item small{font-size:9px}
+ .market-updated{grid-column:1/-1;font-size:9px}
+ .brand-main{grid-column:1;grid-row:1}
+ .masthead-actions{grid-column:1;grid-row:3}
+ .source-card-compact h4{font-size:17px}
+ .source-post-meta{font-size:12px}
+ .source-post strong{font-size:14px;line-height:1.85}
+ .source-post p{font-size:12px;line-height:1.85}
+ .source-post a{font-size:12px}
+ .trending-lanes .trending-meta time{font-size:13px;padding:7px 10px}
+}
