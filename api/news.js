@@ -83,15 +83,33 @@ function publisherFromTitle(title, fallback) {
   return parts.length > 1 ? parts.pop().trim() : fallback;
 }
 
-const MAX_ARTICLE_AGE_DAYS = 14;
+const MAX_ARTICLE_AGE_DAYS = 7;
+const MAX_SOURCE_AGE_DAYS = 7;
 const INCLUDE_OLDER_SOURCE_ITEMS = true;
 const MAX_ITEMS_PER_FEED = 30;
 
-function isRecent(item) {
+function isWithinDays(item, days) {
   const value = item.isoDate || item.pubDate;
-  if (!value) return true;
+  if (!value) return false;
   const timestamp = new Date(value).getTime();
-  return Number.isFinite(timestamp) && Date.now() - timestamp <= MAX_ARTICLE_AGE_DAYS * 24 * 60 * 60 * 1000;
+  return Number.isFinite(timestamp) && timestamp <= Date.now() + 5 * 60 * 1000 &&
+    Date.now() - timestamp <= days * 24 * 60 * 60 * 1000;
+}
+function isRecent(item) { return isWithinDays(item, MAX_ARTICLE_AGE_DAYS); }
+function isRecentSourceItem(item) { return isWithinDays(item, MAX_SOURCE_AGE_DAYS); }
+function stripPublisherSuffix(value, publisher = '') {
+  const text = String(value || '').trim();
+  const split = text.lastIndexOf(' - ');
+  if (split < 0) return text;
+  const suffix = text.slice(split + 3).trim();
+  return !publisher || suffix.toLowerCase() === String(publisher).trim().toLowerCase()
+    ? text.slice(0, split).trim() : text;
+}
+function effectiveImportance(text, publishedAt) {
+  const level = importance(text);
+  const timestamp = new Date(publishedAt || '').getTime();
+  if (level === 'عاجل' && Number.isFinite(timestamp) && Date.now() - timestamp > 24 * 60 * 60 * 1000) return 'مهم';
+  return level;
 }
 
 function isSyriaRelated(text) {
@@ -147,22 +165,24 @@ module.exports = async (req, res) => {
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
       const feed = await parser.parseURL(url);
-      return (feed.items || []).filter(item => req.query.mode === 'sources' || isRecent(item)).slice(0, MAX_ITEMS_PER_FEED).map(item => {
-        const title = cleanHtml(item.title || '');
-        const description = cleanHtml(item.contentSnippet || item.content || item.summary || '');
+      return (feed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, MAX_ITEMS_PER_FEED).map(item => {
+        const rawTitle = cleanHtml(item.title || '');
+        const sourceName = item.source?.name || item.creator || publisherFromTitle(rawTitle, 'مصدر إخباري');
+        const title = stripPublisherSuffix(rawTitle, sourceName);
+        const description = stripPublisherSuffix(cleanHtml(item.contentSnippet || item.content || item.summary || ''), sourceName);
         const combined = `${title} ${description}`;
         return {
           id: stableId(country.id, item.link || title),
           title,
           description: description.slice(0, 420),
           url: item.link || '',
-          source: item.source?.name || item.creator || publisherFromTitle(title, 'مصدر إخباري'),
-          sourceLinks: [{ name: item.source?.name || item.creator || publisherFromTitle(title, 'مصدر إخباري'), url: item.link || '' }],
+          source: sourceName,
+          sourceLinks: [{ name: sourceName, url: item.link || '' }],
           publishedAt: item.isoDate || item.pubDate || null,
           country: country.id,
           countryName: country.name,
           category: classify(combined),
-          importance: importance(combined),
+          importance: effectiveImportance(combined, item.isoDate || item.pubDate),
           ...extractArticleMedia(item)
         };
       });
@@ -172,7 +192,7 @@ module.exports = async (req, res) => {
     const publisherTargets = selected ? PUBLISHER_SEARCHES.filter(feed => feed.country === selected) : PUBLISHER_SEARCHES;
     const directResults = await Promise.allSettled(directTargets.map(async feed => {
       const parsed = await parser.parseURL(feed.url);
-      const selectedItems = (parsed.items || []).filter(isRecent).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
+      const selectedItems = (parsed.items || []).filter(item => isRecent(item) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
       return Promise.all(selectedItems.map(async item => {
         const originalTitle = cleanHtml(item.title || '');
         const originalDescription = cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420);
@@ -191,7 +211,7 @@ module.exports = async (req, res) => {
           country: feed.country,
           countryName: feed.countryName,
           category: classify(`${originalTitle} ${originalDescription} ${title} ${description}`),
-          importance: importance(`${originalTitle} ${originalDescription} ${title} ${description}`),
+          importance: effectiveImportance(`${originalTitle} ${originalDescription} ${title} ${description}`, item.isoDate || item.pubDate),
           ...extractArticleMedia(item)
         };
       }));
@@ -199,13 +219,14 @@ module.exports = async (req, res) => {
     const publisherResults = await Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
-      const items = (parsed.items || []).filter(item => req.query.mode === 'sources' || isRecent(item)).filter(item => feed.id !== 'syria-publishers' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
+      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.id !== 'syria-publishers' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
       return Promise.all(items.map(async item => {
-        const originalTitle = cleanHtml(item.title || '');
-        const originalDescription = cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420);
+        const rawTitle = cleanHtml(item.title || '');
+        const sourceName = item.source?.name || publisherFromTitle(rawTitle, feed.source);
+        const originalTitle = stripPublisherSuffix(rawTitle, sourceName);
+        const originalDescription = stripPublisherSuffix(cleanHtml(item.contentSnippet || item.content || item.summary || ''), sourceName).slice(0, 420);
         const arabic = await arabicFields(originalTitle, originalDescription, feed.source);
         const title = arabic.title;
-        const sourceName = item.source?.name || publisherFromTitle(originalTitle, feed.source);
         return {
         id: stableId(feed.id, item.link || originalTitle),
         title,
@@ -217,7 +238,7 @@ module.exports = async (req, res) => {
         country: feed.country,
         countryName: feed.countryName,
         category: classify(`${item.title || ''} ${item.contentSnippet || ''}`),
-        importance: importance(`${item.title || ''} ${item.contentSnippet || ''}`),
+        importance: effectiveImportance(`${originalTitle} ${originalDescription}`, item.isoDate || item.pubDate),
         ...extractArticleMedia(item)
         };
       }));
