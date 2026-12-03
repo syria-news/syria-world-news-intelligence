@@ -2,19 +2,46 @@ const Parser = require('rss-parser');
 const directory = require('../data/sources.json');
 const { arabicFields } = require('./_lib/arabic-translation');
 const parser = new Parser({timeout:7000,headers:{'User-Agent':'Mozilla/5.0 AlAynMonitor/1.0'}});
-const DAY=86400000;
+const DAY=86400000, MAX_AGE_DAYS=7;
 function clean(v=''){return String(v).replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();}
+function normalize(v=''){return String(v).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,'');}
 function hostOf(source){for(const p of source.platforms||[]){if(['Telegram','X','Facebook','Instagram','YouTube','TikTok','WhatsApp'].includes(p.name))continue;try{return new URL(p.url).hostname.replace(/^www\./,'')}catch{}}return '';}
-function matches(source,item){const publisher=String(item.source?.name||'').toLowerCase(),title=String(item.title||'').toLowerCase(),name=source.name.toLowerCase();const host=hostOf(source);if(host){try{const h=new URL(item.link||'').hostname.replace(/^www\./,'');if(h===host||h.endsWith('.'+host))return true}catch{}}return publisher.includes(name)||(publisher.length>3&&name.includes(publisher))||title.includes(name)}
-module.exports=async(req,res)=>{
-res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=600');
-if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});
-const groups=[...new Set(directory.sources.map(s=>s.group))];
-const jobs=groups.map(async group=>{const names=directory.sources.filter(s=>s.group===group).map(s=>'"'+s.name.replace(/["\\]/g,'')+'"');const q='('+names.join(' OR ')+')';const url='https://news.google.com/rss/search?'+new URLSearchParams({q,hl:'ar',gl:'TR',ceid:'TR:ar'}).toString();const feed=await parser.parseURL(url);return {group,items:feed.items||[]}});
-const results=await Promise.allSettled(jobs);const feeds=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);const posts=[];
-for(const source of directory.sources){const found=[];for(const feed of feeds){if(feed.group!==source.group)continue;for(const item of feed.items){const date=new Date(item.isoDate||item.pubDate||0).getTime();if(!Number.isFinite(date))continue;if(matches(source,item))found.push(item)}}
-found.sort((a,b)=>new Date(b.isoDate||b.pubDate||0)-new Date(a.isoDate||a.pubDate||0));const recent=found.filter(x=>Date.now()-new Date(x.isoDate||x.pubDate||0).getTime()<=3*DAY);const withinWeek=found.filter(x=>Date.now()-new Date(x.isoDate||x.pubDate||0).getTime()<=7*DAY);const chosen=(recent.length?recent:withinWeek.length?withinWeek:found).slice(0,5);
-for(const item of chosen){const originalTitle=clean(item.title||'');const originalDescription=clean(item.contentSnippet||item.content||'').slice(0,700);const arabic=await arabicFields(originalTitle,originalDescription,source.name);posts.push({sourceId:source.id,sourceName:source.name,platform:'News',title:arabic.title,description:arabic.description,publishedAt:item.isoDate||item.pubDate||null,url:item.link||'',observedAt:new Date().toISOString(),window:recent.length?'3d':withinWeek.length?'7d':'latest-available',translationFailed:arabic.translationFailed});}
+function publisherFromTitle(title){const parts=String(title||'').split(' - ');return parts.length>1?parts.pop().trim():'';}
+const ALIASES={
+'sana':['سانا','وكالة سانا','sana'],'central-bank':['مصرف سورية المركزي','مصرف سوريا المركزي','مصرف سورية','central bank of syria'],
+'spc':['الشركة السورية للبترول','الشركة السورية للنفط','spc'],'syrian-tv':['قناة السورية','syrian tv'],
+'alikhbariah-syria':['الإخبارية السورية','alikhbariah syria'],'syria-tv':['تلفزيون سوريا','syria tv'],
+'enab-baladi':['عنب بلدي','enab baladi'],'ultra-syria':['ألترا سوريا','ultra syria'],
+'reuters':['رويترز','reuters'],'ap':['أسوشيتد برس','associated press','ap news'],'afp':['فرانس برس','وكالة فرانس برس','afp'],
+'guardian':['الغارديان','the guardian'],'bbc':['بي بي سي','bbc news'],'dw':['دويتشه فيله','deutsche welle'],
+'france24':['فرانس 24','france 24'],'aljazeera-arabic':['الجزيرة','al jazeera'],'alarabiya':['العربية','alarabiya'],
+'alhadath':['الحدث','al hadath'],'almashhad':['المشهد','almashhad'],'skynewsarabia':['سكاي نيوز عربية','sky news arabia'],
+'aawsat':['الشرق الأوسط','asharq al-awsat'],'almodon':['المدن','almodon'],'alaraby-newspaper':['العربي الجديد','alaraby aljadeed']
+};
+function matches(source,item){
+ const publisher=normalize(item.source?.name||item.creator||publisherFromTitle(item.title));
+ const aliases=(ALIASES[source.id]||[source.name]).map(normalize);
+ if(publisher&&aliases.some(alias=>alias&&(publisher===alias||publisher.includes(alias))))return true;
+ const host=hostOf(source);
+ if(host){try{const h=new URL(item.link||'').hostname.replace(/^www\./,'');if(h!=='news.google.com'&&(h===host||h.endsWith('.'+host)))return true}catch{}}
+ return false;
 }
-return res.status(200).json({posts,checked:directory.sources.length,available:posts.length,groupsChecked:feeds.length,failed:results.filter(r=>r.status==='rejected').length,updatedAt:new Date().toISOString(),policy:'آخر 5 مواد خلال 3 أيام، ثم آخر أسبوع، ثم أحدث مواد متاحة مهما كان تاريخها'});
+function validRecent(item){const value=item.isoDate||item.pubDate;if(!value)return false;const timestamp=new Date(value).getTime();return Number.isFinite(timestamp)&&timestamp<=Date.now()+300000&&Date.now()-timestamp<=MAX_AGE_DAYS*DAY;}
+function stripPublisherSuffix(title,publisher){const text=String(title||'').trim(),i=text.lastIndexOf(' - ');return i>=0&&(!publisher||normalize(text.slice(i+3))===normalize(publisher))?text.slice(0,i).trim():text;}
+module.exports=async(req,res)=>{
+ res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=600');
+ if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});
+ const groups=[...new Set(directory.sources.map(s=>s.group))];
+ const jobs=groups.map(async group=>{const names=directory.sources.filter(s=>s.group===group).map(s=>'"'+s.name.replace(/["\\]/g,'')+'"');const q='('+names.join(' OR ')+')';const url='https://news.google.com/rss/search?'+new URLSearchParams({q,hl:'ar',gl:'TR',ceid:'TR:ar'}).toString();const feed=await parser.parseURL(url);return {group,items:feed.items||[]}});
+ const results=await Promise.allSettled(jobs),feeds=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]),posts=[],sourceStats=[];
+ for(const source of directory.sources){
+  const found=[];
+  for(const feed of feeds){if(feed.group!==source.group)continue;for(const item of feed.items){if(validRecent(item)&&matches(source,item)&&!/^author:/i.test(clean(item.title||'')))found.push(item)}}
+  found.sort((a,b)=>new Date(b.isoDate||b.pubDate)-new Date(a.isoDate||a.pubDate));
+  const chosen=found.slice(0,5),latest=chosen[0]?.isoDate||chosen[0]?.pubDate||null;
+  sourceStats.push({sourceId:source.id,sourceName:source.name,count:chosen.length,latestAt:latest,status:chosen.length?'active':'no-recent-items'});
+  for(const item of chosen){const publisher=item.source?.name||item.creator||publisherFromTitle(item.title);const title=stripPublisherSuffix(clean(item.title||''),publisher);const description=stripPublisherSuffix(clean(item.contentSnippet||item.content||''),publisher).slice(0,700);const arabic=await arabicFields(title,description,source.name);posts.push({sourceId:source.id,sourceName:source.name,platform:'News',title:arabic.title,description:arabic.description,publishedAt:item.isoDate||item.pubDate||null,url:item.link||'',observedAt:new Date().toISOString(),window:'7d',translationFailed:arabic.translationFailed})}
+ }
+ const failedGroups=results.map((r,i)=>r.status==='rejected'?groups[i]:null).filter(Boolean);
+ return res.status(200).json({posts,checked:directory.sources.length,available:posts.length,matchedSources:sourceStats.filter(s=>s.count).length,sourceStats,groupsChecked:feeds.length,failed:failedGroups.length,failedGroups,updatedAt:new Date().toISOString(),policy:'آخر 5 مواد فعلية من المصدر خلال آخر 7 أيام فقط؛ لا تُعرض نتائج قديمة أو مجرد أخبار تذكر اسم المصدر'});
 };
