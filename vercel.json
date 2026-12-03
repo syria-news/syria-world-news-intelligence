@@ -1,3 +1,10 @@
 {
-  "functions": { "api/news.js": { "maxDuration": 30 } }
+  "functions": {
+    "api/news.js": {
+      "maxDuration": 30
+    },
+    "api/push-dispatch.js": {
+      "maxDuration": 30
+    }
+  }
 }
