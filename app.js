@@ -401,7 +401,7 @@ function inspectNewAlerts(articles){
    else if(level==='مهم'&&item.country==='syria')pushAlert(item,'تطور مهم في سوريا');
   }
  }else alertBaselineReady=true;
- knownArticleIds=current;updateAlertCount();
+ knownArticleIds=current;updateAlertCount();if(state.view==='alerts')renderAlerts();
 }
 function updateAlertCount(){const el=$('alerts-nav-count');if(el)el.textContent=String(alertItems.length);}
 function renderAlerts(){
