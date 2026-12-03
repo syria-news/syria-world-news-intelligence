@@ -20,7 +20,7 @@ jobs:
       - name: Dispatch Web Push notifications
         env:
           BASE_URL: https://al-ain-public-git-feature-web-push-alerts-nouralshami769-1637.vercel.app
-          CRON_SECRET: \${{ secrets.CRON_SECRET }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           set -euo pipefail
           if [ -z "$CRON_SECRET" ]; then
