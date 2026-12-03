@@ -1,6 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 const REFRESH_INTERVAL = 5 * 60 * 1000;
+const ALERTS_KEY='alain-alerts-v1', WATCH_KEY='alain-watchwords-v1', NOTIFY_KEY='alain-browser-notifications-v1';
+let alertItems=JSON.parse(localStorage.getItem(ALERTS_KEY)||'[]');
+let watchWords=JSON.parse(localStorage.getItem(WATCH_KEY)||'[]');
+let notificationEnabled=localStorage.getItem(NOTIFY_KEY)==='true';
+let alertBaselineReady=false;
+let knownArticleIds=new Set();
+
 let lastSuccessfulLoad = 0;
 let isLoading = false;
 
@@ -370,6 +377,43 @@ function renderTrending() {
   $('news-list').innerHTML=bar+laneHtml;
   document.querySelectorAll('[data-trend-filter]').forEach(b=>b.addEventListener('click',()=>{state.trendingFilter=b.dataset.trendFilter;renderTrending();}));
 }
+
+function articleAlertId(item){return item.id||item.url||((item.title||'')+'|'+(item.publishedAt||''));}
+function matchesWatchWords(item){
+ const hay=((item.title||'')+' '+(item.description||'')+' '+(item.source||'')).toLocaleLowerCase('ar');
+ return watchWords.some(word=>word&&hay.includes(word.toLocaleLowerCase('ar')));
+}
+function pushAlert(item,reason){
+ const id=articleAlertId(item);if(alertItems.some(a=>a.id===id))return;
+ const entry={id,title:item.title||'تطور جديد',source:item.source||item.sourceName||'مصدر إخباري',url:item.url||'',publishedAt:item.publishedAt||new Date().toISOString(),importance:item.importance||'مهم',reason};
+ alertItems.unshift(entry);alertItems=alertItems.slice(0,100);localStorage.setItem(ALERTS_KEY,JSON.stringify(alertItems));
+ if(notificationEnabled&&'Notification'in window&&Notification.permission==='granted'&&document.visibilityState==='visible'){
+  try{const n=new Notification('العين الراصدة · '+reason,{body:entry.title,tag:id});n.onclick=()=>{window.focus();if(entry.url)window.open(entry.url,'_blank','noopener');n.close();};}catch(e){console.warn('Browser notification unavailable',e);}
+ }
+}
+function inspectNewAlerts(articles){
+ const current=new Set(articles.map(articleAlertId));
+ if(alertBaselineReady){
+  for(const item of articles){const id=articleAlertId(item);if(knownArticleIds.has(id))continue;
+   const level=item.importance||'عادي';
+   if(level==='عاجل')pushAlert(item,'خبر عاجل');
+   else if(matchesWatchWords(item))pushAlert(item,'كلمة تتابعها');
+   else if(level==='مهم'&&item.country==='syria')pushAlert(item,'تطور مهم في سوريا');
+  }
+ }else alertBaselineReady=true;
+ knownArticleIds=current;updateAlertCount();
+}
+function updateAlertCount(){const el=$('alerts-nav-count');if(el)el.textContent=String(alertItems.length);}
+function renderAlerts(){
+ $('page-title').textContent='التنبيهات';$('results-title').textContent='مركز التنبيهات';$('results-subtitle').textContent='تنبيهات محلية أثناء تشغيل المنصة، مع متابعة كلمات وملفات محددة';$('results-count').textContent=alertItems.length+' تنبيه';
+ $('stat-total').textContent=alertItems.length;$('stat-urgent').textContent=alertItems.filter(a=>a.importance==='عاجل').length;$('stat-important').textContent=watchWords.length;
+ $('news-list').innerHTML='';$('status').textContent='التنبيهات الآلية تعتمد على المواد الجديدة التي تصل أثناء فتح المنصة. لا تُرسل إشعارات إذا كان الموقع مغلقاً حالياً.';
+ const panel=$('alerts-panel');panel.hidden=false;
+ panel.innerHTML='<div class="alerts-settings"><div><h3>ملفات وكلمات المتابعة</h3><p>أضف أسماء أشخاص أو مناطق أو ملفات، وافصل بينها بفاصلة</p></div><div class="alerts-watch-row"><input id="watch-words-input" type="text" value="'+escapeHtml(watchWords.join('، '))+'" placeholder="مثلاً: دمشق، السويداء، معبر نصيب، أحمد الشرع"><button id="save-watch-words" type="button">حفظ المتابعة</button></div><div class="alerts-actions"><button id="enable-browser-alerts" type="button">'+(notificationEnabled?'إعداد إشعارات المتصفح مفعّل':'تفعيل إشعارات المتصفح')+'</button><button id="clear-alerts" type="button">مسح سجل التنبيهات</button></div><small>إشعارات المتصفح تعمل عندما تكون صفحة العين مفتوحة. دعم التنبيه بعد إغلاق الصفحة يحتاج إعداد Web Push وخدمة إرسال مستقلة.</small></div><div class="alerts-list">'+(alertItems.length?alertItems.map(a=>'<article class="alert-item"><div class="alert-item-meta"><b class="'+(a.importance==='عاجل'?'alert-urgent':'')+'">'+escapeHtml(a.reason)+'</b><span>'+escapeHtml(a.source)+'</span><time>'+escapeHtml(relativeAge(a.publishedAt)||relativeDate(a.publishedAt))+'</time></div><h3>'+escapeHtml(a.title)+'</h3>'+(a.url?'<a href="'+escapeHtml(a.url)+'" target="_blank" rel="noopener">فتح المصدر الأصلي ↗</a>':'')+'</article>').join(''):'<div class="empty-state">لا توجد تنبيهات جديدة بعد. ستظهر هنا عند وصول مواد جديدة تطابق قواعد الرصد.</div>')+'</div>';
+ $('save-watch-words').addEventListener('click',()=>{watchWords=[...new Set($('watch-words-input').value.split(/[,،؛;]+/).map(x=>x.trim()).filter(Boolean))].slice(0,30);localStorage.setItem(WATCH_KEY,JSON.stringify(watchWords));$('status').textContent='تم حفظ '+watchWords.length+' من كلمات وملفات المتابعة على هذا الجهاز.';});
+ $('enable-browser-alerts').addEventListener('click',async()=>{if(!('Notification'in window)){$('status').textContent='هذا المتصفح لا يدعم إشعارات سطح المكتب.';return;}const permission=await Notification.requestPermission();notificationEnabled=permission==='granted';localStorage.setItem(NOTIFY_KEY,String(notificationEnabled));$('status').textContent=notificationEnabled?'تم تفعيل إشعارات المتصفح لهذه الجلسة والجهاز.':'لم تمنح إذن الإشعارات؛ يمكنك تغييره من إعدادات المتصفح.';renderAlerts();});
+ $('clear-alerts').addEventListener('click',()=>{alertItems=[];localStorage.setItem(ALERTS_KEY,'[]');updateAlertCount();renderAlerts();});
+}
 async function loadNews() {
   if (isLoading) return;
   isLoading = true;
@@ -385,6 +429,7 @@ async function loadNews() {
       state.articles = [...retained, ...(data.articles || [])].sort((a,b)=>new Date(b.publishedAt||0)-new Date(a.publishedAt||0));
     }
     state.updatedAt = data.updatedAt;
+    inspectNewAlerts(data.articles || []);
     lastSuccessfulLoad = Date.now();
     $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
     $('status').textContent = `${data.total} مادة جرى جمعها. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من خلاصات الرصد.` : ''} ${data.note || ''}`;
@@ -397,11 +442,12 @@ async function loadNews() {
 
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
   state.view = btn.dataset.view; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
-  $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':state.view==='trending'?'متداول':state.view==='photos'?'الصور':'موجز الأخبار';
-  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else render();
+  $('alerts-panel').hidden=state.view!=='alerts';
+  $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':state.view==='trending'?'متداول':state.view==='alerts'?'التنبيهات':state.view==='photos'?'الصور':'موجز الأخبار';
+  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else if (state.view==='alerts') renderAlerts(); else render();
 }));
-['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():render()));
-$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos')?loadSources():loadNews());
+['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():state.view==='alerts'?renderAlerts():render()));
+$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources():loadNews());
 updateClock();
 setInterval(updateClock, 1000);
 loadMarkets();
