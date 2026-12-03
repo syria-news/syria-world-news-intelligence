@@ -170,10 +170,10 @@ async function loadArticles() {
 }
 
 function sourceMatchesArticle(source, article) {
-  const aliases = {'aawsat':['الشرق الأوسط','aawsat.com'],'afp':['فرانس برس','وكالة فرانس برس','AFP','afp.com'],'guardian':['الغارديان','The Guardian','theguardian.com'],'enab-baladi':['عنب بلدي','enabbaladi.net'],'alaraby-newspaper':['العربي الجديد','alaraby.co.uk'],'ultra-syria':['ألترا سوريا','ultrasyria.ultrasawt.com'],'syria-tv':['تلفزيون سوريا','syria.tv'],'almodon':['المدن','almodon.com'],'reuters':['رويترز','reuters.com'],'ap':['أسوشيتد برس','apnews.com'],'bbc':['بي بي سي','bbc.com'],'skynewsarabia':['سكاي نيوز عربية','skynewsarabia.com'],'aljazeera-arabic':['الجزيرة','aljazeera.net'],'syrian-now-platform':['سوريا الآن','syria now']};
-  const haystack = ((article.source || '')+' '+(article.url || '')+' '+(article.title || '')).toLowerCase();
-  const terms = aliases[source.id] || [source.name];
-  if (terms.some(term => haystack.includes(term.toLowerCase()))) return true;
+  const aliases = {'aawsat':['الشرق الأوسط','asharq al-awsat'],'afp':['فرانس برس','وكالة فرانس برس','AFP'],'guardian':['الغارديان','The Guardian'],'enab-baladi':['عنب بلدي','Enab Baladi'],'alaraby-newspaper':['العربي الجديد','Alaraby Aljadeed'],'ultra-syria':['ألترا سوريا','Ultra Syria'],'syria-tv':['تلفزيون سوريا','Syria TV'],'almodon':['المدن','Almodon'],'reuters':['رويترز','Reuters'],'ap':['أسوشيتد برس','Associated Press','AP News'],'bbc':['بي بي سي','BBC'],'skynewsarabia':['سكاي نيوز عربية','Sky News Arabia'],'aljazeera-arabic':['الجزيرة','Al Jazeera'],'sana':['سانا','SANA'],'central-bank':['مصرف سورية المركزي','Central Bank of Syria'],'spc':['الشركة السورية للبترول','SPC'],'syrian-tv':['قناة السورية','Syrian TV'],'alikhbariah-syria':['الإخبارية السورية','Alikhbariah Syria']};
+  const publisher = String(article.source || '').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,'');
+  const terms = (aliases[source.id] || [source.name]).map(term => String(term).toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,''));
+  if (publisher && terms.some(term => term && (publisher === term || publisher.includes(term)))) return true;
   const website = (source.platforms || []).find(p => !['Telegram','X','Facebook','Instagram','YouTube','TikTok','WhatsApp'].includes(p.name));
   if (website?.url && article.url) {
     try { const host = new URL(website.url).hostname.replace(/^www\./,''); const articleHost = new URL(article.url).hostname.replace(/^www\./,''); if (host && (articleHost === host || articleHost.endsWith('.'+host))) return true; } catch {}
@@ -198,16 +198,16 @@ function renderSources() {
   const filtered = state.sources.filter(source => state.sourceFilter === 'all' || sourceHasPlatform(source, state.sourceFilter));
   const activityTime = source => {
     const latest = latestForSource(source);
-    const value = latest?.observedAt || latest?.publishedAt;
+    const value = latest?.publishedAt || latest?.observedAt;
     const timestamp = value ? new Date(value).getTime() : 0;
     return Number.isFinite(timestamp) ? timestamp : 0;
   };
   filtered.sort((a,b) => state.sourceSort === 'oldest' ? activityTime(a)-activityTime(b) : state.sourceSort === 'name' ? a.name.localeCompare(b.name,'ar') : activityTime(b)-activityTime(a));
   const groups = [...new Set(filtered.map(source => source.group))];
   $('results-title').textContent = 'دليل المصادر';
-  $('results-subtitle').textContent = 'آخر مادة متاحة من المصادر، دون استبعاد المواد لمجرد قِدم تاريخها';
+  $('results-subtitle').textContent = 'آخر المواد الفعلية المنشورة خلال الأسبوع الأخير؛ لا نعرض نتائج قديمة على أنها تحديثات حديثة';
   $('results-count').textContent = filtered.length+' جهة';
-  $('status').textContent = 'نعرض آخر 5 مواد خلال 3 أيام، ونعود إلى آخر أسبوع عند قلة المنشورات. منشورات Telegram العامة تُجلب مباشرة عند نجاح الوصول؛ أما X فيظهر كرابط حساب إلى حين تفعيل موصل موثوق لجلب منشوراته.';
+  $('status').textContent = 'نعرض حتى آخر 5 مواد من كل مصدر خلال آخر 7 أيام فقط. إذا لم ينشر المصدر حديثاً، نوضح ذلك بدلاً من إظهار خبر قديم أو مادة تذكر اسمه فقط. منشورات Telegram تُجلب من القنوات العامة؛ أما X فيظهر كرابط حساب إلى حين تفعيل موصل موثوق.';
   $('status').className = 'status-message';
   $('stat-total').textContent = filtered.length; $('stat-urgent').textContent = '—'; $('stat-important').textContent = '—';
   const tabs = [
@@ -222,7 +222,7 @@ function renderSources() {
     return '<section class="source-group"><div class="source-group-heading"><h3>'+escapeHtml(group)+'</h3><span>'+items.length+' جهات</span></div><div class="source-grid">'+items.map(source => {
       const recent = recentForSource(source);
       const postCard = item => '<article class="source-post"><div class="source-post-meta"><span>'+escapeHtml(item.materialType||'مادة مرصودة')+'</span><time>'+escapeHtml(relativeAge(item.publishedAt)||relativeDate(item.publishedAt))+'</time></div><strong>'+escapeHtml(item.title||'منشور دون عنوان')+'</strong>'+(item.description?'<p>'+escapeHtml(item.description.slice(0,240))+'</p>':'')+(item.url?'<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">فتح المادة الأصلية ↗</a>':'')+'</article>';
-      const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">لم تصل مواد من هذا المصدر بعد. تظهر هنا عند نجاح التقاطها من القناة أو الموقع.</div>';
+      const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">لا توجد مواد حديثة مرصودة لهذا المصدر خلال آخر 7 أيام. هذا لا يعني بالضرورة أن المصدر متوقف؛ قد لا تكون له خلاصة قابلة للرصد حالياً.</div>';
       const subsection = source.subsection ? '<div class="source-subsection"><strong>'+escapeHtml(source.subsection.name)+'</strong><span>'+escapeHtml(source.subsection.description)+'</span></div>' : '';
       const platforms = source.platforms.length ? source.platforms.map(platform => '<a href="'+escapeHtml(platform.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(platform.name)+' ↗</a>').join('') : '<span class="source-pending">روابط الحسابات قيد التحقق</span>';
       return '<article class="source-card source-card-compact"><div class="source-card-top"><span class="source-kind">'+escapeHtml(source.kind)+'</span><span class="source-status">'+escapeHtml(source.status)+'</span></div><h4>'+escapeHtml(source.name)+'</h4><div class="source-platforms">'+platforms+'</div>'+postsHtml+subsection+'</article>';
