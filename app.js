@@ -92,7 +92,7 @@ function isEconomicNews(item) {
 }
 function newsCardMarkup(a) {
   const image = (a.media || []).find(item => item.type === 'image' && item.url)?.url;
-  const imageHtml = image ? `<a class="news-card-thumb" href="${escapeHtml(image)}" target="_blank" rel="noopener noreferrer" aria-label="فتح صورة الخبر"><img loading="lazy" decoding="async" src="${escapeHtml(image)}" alt="صورة مرتبطة بالخبر" onerror="this.closest('.news-card-thumb').remove()"></a>` : '';
+  const imageHtml = image ? `<a class="news-card-thumb" href="${escapeHtml(image)}" data-news-image data-title="${escapeHtml(a.title || '')}" data-source="${escapeHtml(a.source || 'مصدر إخباري')}" data-article-url="${escapeHtml(a.url || '')}" aria-label="تكبير صورة الخبر"><img loading="lazy" decoding="async" src="${escapeHtml(image)}" alt="صورة مرتبطة بالخبر" onerror="this.closest('.news-card-thumb').remove()"><span class="thumb-zoom-hint" aria-hidden="true">⌕</span></a>` : '';
   return `<article class="news-card ${image ? 'has-news-image' : ''}">${imageHtml}<div class="news-main"><div class="meta-row"><span class="pill">${escapeHtml(a.countryName)}</span><span class="pill relevance">${a.country==='syria'?'أولوية سورية':a.country==='international'?'دولي':'عربي/إقليمي'}</span><span class="pill category">${escapeHtml(a.category)}</span><span class="pill ${a.importance==='عاجل'?'urgent':a.importance==='مهم'?'important':''}">${escapeHtml(a.importance)}</span></div><h4>${escapeHtml(a.title)}</h4>${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}<div class="news-foot news-foot-enhanced"><div class="publication-meta">${publicationMeta(a.publishedAt)}</div><span class="source-name">المصدر: ${escapeHtml(a.source || 'غير محدد')}</span></div></div><div class="news-actions"><button class="save-btn ${state.saved.has(a.id)?'saved':''}" data-save="${escapeHtml(a.id)}" title="حفظ الخبر">${state.saved.has(a.id)?'★':'☆'}</button>${a.url?`<a class="source-link" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">المصدر الأصلي ↗</a>`:''}</div></article>`;
 }
 function render() {
@@ -446,6 +446,32 @@ async function loadNews() {
     $('status').className = 'status-message error'; $('status').textContent = `${error.message}. تحقق من اتصال الموقع أو أعد المحاولة.`;
     if (!state.articles.length) $('news-list').innerHTML = '<div class="empty-state">لم تصل الأخبار بعد. تأكد من تشغيل الموقع على Vercel ثم أعد المحاولة.</div>';
   } finally { refresh.disabled = false; refresh.innerHTML = '<span>↻</span> تحديث الرصد'; isLoading = false; }
+}
+
+// فتح صور الأخبار في نافذة مكبرة داخل المنصة، مع إبقاء رابط المادة الأصلية متاحاً.
+const newsImageViewer = document.getElementById('news-image-viewer');
+if (newsImageViewer) {
+  const viewerImage = newsImageViewer.querySelector('.news-image-viewer-image');
+  const viewerTitle = newsImageViewer.querySelector('.news-image-viewer-title');
+  const viewerSource = newsImageViewer.querySelector('.news-image-viewer-source');
+  const viewerArticle = newsImageViewer.querySelector('.news-image-viewer-original');
+  $('news-list').addEventListener('click', event => {
+    const trigger = event.target.closest('[data-news-image]');
+    if (!trigger) return;
+    event.preventDefault();
+    viewerImage.src = trigger.href;
+    viewerImage.alt = trigger.dataset.title || 'صورة الخبر';
+    viewerTitle.textContent = trigger.dataset.title || 'صورة مرتبطة بالخبر';
+    viewerSource.textContent = 'المصدر: ' + (trigger.dataset.source || 'مصدر إخباري');
+    const articleUrl = trigger.dataset.articleUrl || '';
+    viewerArticle.hidden = !articleUrl;
+    if (articleUrl) viewerArticle.href = articleUrl;
+    newsImageViewer.showModal();
+  });
+  newsImageViewer.addEventListener('click', event => {
+    if (event.target === newsImageViewer) newsImageViewer.close();
+  });
+  newsImageViewer.querySelector('.news-image-viewer-close').addEventListener('click', () => newsImageViewer.close());
 }
 
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
