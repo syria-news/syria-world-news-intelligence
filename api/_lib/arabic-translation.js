@@ -77,7 +77,7 @@ async function arabicFields(title, description, source = '') {
   return {
     title: translatedTitle || (needsArabic(originalTitle) ? 'تعذر توفير عنوان عربي لهذا المنشور حالياً' : originalTitle),
     // Never expose an untranslated foreign-language description when translation is unavailable.
-    description: translatedDescription || (needsArabic(originalDescription) ? '' : originalDescription),
+    description: translatedDescription || (needsArabic(originalDescription) ? 'لم تتوفر تفاصيل عربية لهذا المنشور حالياً؛ يمكنك الرجوع إلى المصدر الأصلي.' : originalDescription),
     translationFailed: failed
   };
 }
