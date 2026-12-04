@@ -1,0 +1,42 @@
+name: Send Al-Ain background push alerts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: al-ain-background-push
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch Web Push notifications
+        env:
+          BASE_URL: https://al-ain-public-git-feature-web-push-alerts-nouralshami769-1637.vercel.app
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET GitHub Actions secret is not configured."
+            exit 1
+          fi
+          curl --silent --show-error --fail --location \
+            --retry 2 --retry-delay 5 --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$BASE_URL/api/push-dispatch" | node -e '
+              let body = "";
+              process.stdin.on("data", chunk => body += chunk);
+              process.stdin.on("end", () => {
+                const result = JSON.parse(body);
+                if (!result.ok) {
+                  console.error("Push dispatch did not complete", result);
+                  process.exit(1);
+                }
+                console.log("Push dispatch:", JSON.stringify(result));
+              });
+            '
