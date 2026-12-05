@@ -375,7 +375,7 @@ function groupTrendingEvents(items) {
 }
 function renderTrending() {
   const recentCutoff=Date.now()-7*24*60*60*1000;
-  let items=[...(state.sourcePosts||[]).map(p=>({...p,kind:'social'})),...(state.sourceArticles||[]).map(p=>({...p,kind:'news'})),...(state.articles||[]).map(p=>({...p,kind:'news'}))]
+  let items=[...(state.sourcePosts||[]).map(p=>({...p,kind:'social'})),...(state.sourceFeedPosts||[]).map(p=>({...p,kind:'news'})),...(state.sourceArticles||[]).map(p=>({...p,kind:'news'})),...(state.articles||[]).map(p=>({...p,kind:'news'}))]
     .filter(p=>{const d=new Date(p.publishedAt||p.observedAt||0).getTime();return Number.isFinite(d)&&d>=recentCutoff&&d<=Date.now()+300000;});
   const seen=new Set();items=items.filter(p=>{const key=p.url||((p.title||'')+(p.publishedAt||''));if(!key||seen.has(key))return false;seen.add(key);return true;});
   if(state.selectedCountry!=='all')items=items.filter(p=>p.country===state.selectedCountry||(state.selectedCountry==='syria'&&getTrendingRegion(p)==='syria'));
@@ -398,7 +398,7 @@ function renderTrending() {
   const laneHtml='<div class="trending-lanes">'+lanes.map(lane=>{const laneEvents=events.filter(group=>getTrendingRegion(group.lead)===lane.key),visible=laneEvents.slice(0,24);return '<section class="trending-lane trending-lane-'+lane.key+'"><header class="trending-lane-header"><div class="trending-lane-heading"><span class="trending-lane-icon">'+lane.icon+'</span><div><h2>'+lane.title+'</h2><p>'+lane.subtitle+'</p></div></div><span class="trending-lane-count">'+laneEvents.length+' حدث</span></header><div class="trending-lane-items">'+(visible.length?visible.map(renderEvent).join(''):'<div class="lane-empty">لا توجد أحداث مرصودة في هذه النافذة حالياً.</div>')+'</div>'+(laneEvents.length>visible.length?'<div class="trending-lane-more">يعرض أحدث 24 حدثاً من أصل '+laneEvents.length+'</div>':'')+'</section>';}).join('')+'</div>';
   $('results-title').textContent='متداول';$('results-subtitle').textContent='تجميع أولي للتغطيات المتشابهة ضمن أحداث، مع خط زمني وروابط المصادر';$('results-count').textContent=events.length+' حدث';
   $('stat-total').textContent=events.length;$('stat-urgent').textContent='—';$('stat-important').textContent='—';
-  $('status').className='status-message';$('status').textContent='تجمع العين المواد المتشابهة زمنياً وموضوعياً كتجميع آلي أولي. «عدة مصادر» تعني تعدد التغطيات ولا تثبت صحة الخبر. منشورات X غير مدمجة آلياً حالياً لعدم توفر موصل موثوق.';
+  $('status').className='status-message';$('status').textContent='تجمع العين منشورات قنوات Telegram العامة ومواد المواقع عبر RSS والبحث، ثم ترتبها ضمن أحداث أولية. حسابات X وFacebook وInstagram مدرجة كروابط فقط حالياً ولا تُجمع منشوراتها تلقائياً. تعدد التغطيات لا يثبت صحة الخبر.';
   $('news-list').innerHTML=bar+laneHtml;
   document.querySelectorAll('[data-trend-filter]').forEach(b=>b.addEventListener('click',()=>{state.trendingFilter=b.dataset.trendFilter;renderTrending();}));
 }
