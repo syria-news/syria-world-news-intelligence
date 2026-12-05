@@ -634,3 +634,17 @@ body{background:#071426;color:#eaf1f8}
  .news-image-viewer{padding:9px;border-radius:12px}
  .news-image-viewer-image{max-height:68vh}
 }
+
+
+/* Collapsible source directory groups */
+.source-group-heading{margin-bottom:10px;padding:0;border:0}
+.source-group-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:13px 15px;border:1px solid #31536d;border-radius:11px;background:#142d45;color:#eaf3fa;text-align:right;cursor:pointer;font:inherit}
+.source-group-toggle>span:first-child{font-weight:800;font-size:14px}
+.source-group-count{margin-right:auto;color:#91a9bd;font-size:11px}
+.source-group-chevron{font-size:20px;line-height:1;color:#71d8ca;transition:transform .18s ease}
+.source-group.is-collapsed .source-group-chevron{transform:rotate(-90deg)}
+.source-group.is-collapsed .source-grid{display:none}
+.source-group-toggle:hover{border-color:#4c8a9b;background:#183750}
+.source-filter-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.source-filter-caption{margin-top:9px}
+@media(max-width:720px){.source-filter-bar{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.source-filter{white-space:nowrap;flex:0 0 auto}.source-sort-wrap{flex:0 0 auto}}
