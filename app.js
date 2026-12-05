@@ -201,7 +201,7 @@ function sourceMatchesArticle(source, article) {
 }
 function sourceHasPlatform(source, type) {
   return (source.platforms || []).some(platform => type === 'website'
-    ? !['Telegram','X'].includes(platform.name)
+    ? ['الموقع','الموقع الرسمي','Website','RSS','الموقع الإلكتروني'].includes(platform.name)
     : platform.name === type);
 }
 function recentForSource(source) {
@@ -238,7 +238,7 @@ function renderSources() {
   $('status').className = 'status-message';
   $('stat-total').textContent = filtered.length; $('stat-urgent').textContent = '—'; $('stat-important').textContent = '—';
   const tabs = [
-    ['all','كل المصادر'],['Telegram','Telegram'],['X','X / تويتر'],['website','المواقع']
+    ['all','الجميع'],['Telegram','Telegram'],['X','X / تويتر'],['Facebook','Facebook'],['Instagram','Instagram'],['website','المواقع']
   ];
   const tabHtml = '<div class="source-workspace"><div class="source-filter-bar">'+tabs.map(([key,label]) =>
     '<button type="button" class="source-filter '+(state.sourceFilter===key?'active':'')+'" data-source-filter="'+key+'">'+label+'</button>'
@@ -246,7 +246,7 @@ function renderSources() {
   const groupsHtml = groups.map(group => {
     const items = filtered.filter(source => source.group === group);
     if (!items.length) return '';
-    return '<section class="source-group"><div class="source-group-heading"><h3>'+escapeHtml(group)+'</h3><span>'+items.length+' جهات</span></div><div class="source-grid">'+items.map(source => {
+    return '<section class="source-group is-collapsed"><div class="source-group-heading"><button type="button" class="source-group-toggle" data-source-group-toggle aria-expanded="false"><span>'+escapeHtml(group)+'</span><span class="source-group-count">'+items.length+' جهة</span><span class="source-group-chevron">⌄</span></button></div><div class="source-grid">'+items.map(source => {
       const recent = recentForSource(source);
       const postCard = item => '<article class="source-post"><div class="source-post-meta"><span>'+escapeHtml(item.materialType||'مادة مرصودة')+'</span><time>'+escapeHtml(relativeAge(item.publishedAt)||relativeDate(item.publishedAt))+'</time></div><strong>'+escapeHtml(item.title||'منشور دون عنوان')+'</strong>'+(item.description?'<p>'+escapeHtml(item.description.slice(0,240))+'</p>':'')+(item.url?'<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">فتح المادة الأصلية ↗</a>':'')+'</article>';
       const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">لا توجد مواد حديثة مرصودة لهذا المصدر خلال آخر 7 أيام. هذا لا يعني بالضرورة أن المصدر متوقف؛ قد لا تكون له خلاصة قابلة للرصد حالياً.</div>';
@@ -259,6 +259,11 @@ function renderSources() {
   document.querySelectorAll('[data-source-filter]').forEach(button => button.addEventListener('click', () => {
     state.sourceFilter = button.dataset.sourceFilter;
     renderSources();
+  }));
+  document.querySelectorAll('[data-source-group-toggle]').forEach(button => button.addEventListener('click', () => {
+    const group = button.closest('.source-group');
+    const collapsed = group.classList.toggle('is-collapsed');
+    button.setAttribute('aria-expanded', String(!collapsed));
   }));
   const sortSelect = $('source-sort');
   if (sortSelect) sortSelect.addEventListener('change', () => { state.sourceSort = sortSelect.value; renderSources(); });
