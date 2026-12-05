@@ -115,6 +115,54 @@ module.exports = async (req, res) => {
       });
     }
   }
+  // Track public news coverage mentioning individual parliament members, separately from publisher matching.
+  const memberSources = directory.sources.filter(source => String(source.id || '').startsWith('parliament-member-'));
+  const memberMentionSearch = { checked: memberSources.length, matched: 0, failed: false, count: 0 };
+  if (memberSources.length) {
+    try {
+      const q = memberSources.map(source => '"' + source.name.replace(/["\\\\]/g, '') + '"').join(' OR ');
+      const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
+      const feed = await parser.parseURL(url);
+      for (const source of memberSources) {
+        const needle = normalize(source.name);
+        const mentioned = (feed.items || []).filter(item => {
+          if (!validRecent(item)) return false;
+          const searchable = normalize(clean((item.title || '') + ' ' + (item.contentSnippet || item.content || '')));
+          return needle && searchable.includes(needle);
+        });
+        const unique = new Map();
+        for (const item of mentioned) if (!unique.has(item.link || clean(item.title || ''))) unique.set(item.link || clean(item.title || ''), item);
+        const chosen = [...unique.values()].sort((a,b) => new Date(b.isoDate || b.pubDate) - new Date(a.isoDate || a.pubDate)).slice(0, 5);
+        if (chosen.length) memberMentionSearch.matched++;
+        memberMentionSearch.count += chosen.length;
+        const stat = sourceStats.find(item => item.sourceId === source.id);
+        if (stat) {
+          stat.count += chosen.length;
+          stat.searchCount += chosen.length;
+          stat.mentionCount = chosen.length;
+          if (chosen[0]) stat.latestAt = !stat.latestAt || new Date(chosen[0].isoDate || chosen[0].pubDate) > new Date(stat.latestAt) ? (chosen[0].isoDate || chosen[0].pubDate) : stat.latestAt;
+          if (stat.count) stat.status = 'active';
+        }
+        for (const item of chosen) {
+          const publisher = item.source?.name || item.creator || publisherFromTitle(item.title) || 'مصدر إخباري';
+          const title = stripPublisherSuffix(clean(item.title || ''), publisher);
+          const description = stripPublisherSuffix(clean(item.contentSnippet || item.content || ''), publisher).slice(0, 700);
+          const arabic = await arabicFields(title, description, source.name);
+          posts.push({
+            sourceId: source.id, sourceName: source.name, platform: 'News',
+            collectionMethod: 'member-name-mention',
+            title: arabic.title, description: arabic.description,
+            publishedAt: item.isoDate || item.pubDate || null, url: item.link || '',
+            observedAt: new Date().toISOString(), window: '7d',
+            translationFailed: arabic.translationFailed
+          });
+        }
+      }
+    } catch (error) {
+      memberMentionSearch.failed = true;
+      memberMentionSearch.error = String(error.message || error).slice(0, 180);
+    }
+  }
   const failedGroups = searchResults.map((result, i) => result.status === 'rejected' ? groups[i] : null).filter(Boolean);
   const failedDirectFeeds = directResults.filter(result => result.status === 'rejected').length;
   return res.status(200).json({
