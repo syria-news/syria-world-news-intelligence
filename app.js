@@ -69,6 +69,18 @@ function renderCountries() {
     if (state.view === 'articles') renderArticles(); else if (state.view === 'trending') renderTrending(); else loadNews();
   }));
 }
+function newsRegionRank(country) {
+  if (country === 'syria') return 0;
+  if (['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(country)) return 1;
+  if (['international', 'usa', 'russia', 'un', 'europe'].includes(country)) return 2;
+  return 3;
+}
+function isRegionalNewsCountry(country) {
+  return ['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(country);
+}
+function isInternationalNewsCountry(country) {
+  return ['international', 'usa', 'russia', 'un', 'europe'].includes(country);
+}
 function getFiltered() {
   let list = [...state.articles];
   if (state.selectedCountry !== 'all') list = list.filter(a => a.country === state.selectedCountry);
@@ -79,7 +91,7 @@ function getFiltered() {
   if ($('category-filter').value !== 'all') list = list.filter(a => a.category === $('category-filter').value);
   if ($('importance-filter').value !== 'all') list = list.filter(a => a.importance === $('importance-filter').value);
   if ($('sort-filter').value === 'priority') {
-    list.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'عاجل':0,'مهم':1,'عادي':2}[a.importance] - {'عاجل':0,'مهم':1,'عادي':2}[b.importance]) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+    list.sort((a,b) => newsRegionRank(a.country) - newsRegionRank(b.country) || ({'عاجل':0,'مهم':1,'عادي':2}[a.importance] - {'عاجل':0,'مهم':1,'عادي':2}[b.importance]) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
   } else {
     // Default newsroom view: newest published items first; editorial priority remains an optional sort.
     list.sort((a,b) => new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
@@ -116,8 +128,8 @@ function render() {
     }).sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt));
     const urgentLanes = [
       {id:'syria',title:'عواجل سوريا',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>a.country==='syria')},
-      {id:'arab',title:'عواجل عربي وإقليمي',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>a.country!=='syria' && a.country!=='international')},
-      {id:'international',title:'عواجل دولية',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>a.country==='international')}
+      {id:'arab',title:'عواجل عربي وإقليمي',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>isRegionalNewsCountry(a.country))},
+      {id:'international',title:'عواجل دولية',hint:'آخر 24 ساعة · الأحدث أولاً',items:currentUrgent.filter(a=>isInternationalNewsCountry(a.country))}
     ];
     const urgentTotal = urgentLanes.reduce((sum,lane)=>sum+lane.items.length,0);
     $('results-count').textContent = urgentTotal + ' مادة';
@@ -128,8 +140,8 @@ function render() {
   }
   const lanes = [
     {id:'syria',title:'سوريا',hint:'الأولوية التحريرية',items:list.filter(a=>a.country==='syria')},
-    {id:'arab',title:'عربي وإقليمي',hint:'المنطقة والجوار',items:list.filter(a=>a.country!=='syria' && a.country!=='international')},
-    {id:'international',title:'دولي',hint:'التطورات الدولية',items:list.filter(a=>a.country==='international')}
+    {id:'arab',title:'عربي وإقليمي',hint:'المنطقة والجوار',items:list.filter(a=>isRegionalNewsCountry(a.country))},
+    {id:'international',title:'دولي',hint:'التطورات الدولية',items:list.filter(a=>isInternationalNewsCountry(a.country))}
   ];
   $('news-list').innerHTML = `<div class="news-lanes">${lanes.map(lane=>`<section class="news-lane lane-${lane.id}"><header class="news-lane-head"><div><span class="lane-kicker">${lane.hint}</span><h3>${lane.title}</h3></div><b>${lane.items.length}</b></header><div class="news-lane-scroll">${lane.items.length?lane.items.map(newsCardMarkup).join(''):'<div class="lane-empty">لا توجد مواد ضمن هذا المسار حالياً</div>'}</div></section>`).join('')}</div>`;
   document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => { const id=btn.dataset.save; state.saved.has(id)?state.saved.delete(id):state.saved.add(id); localStorage.setItem('syria-saved',JSON.stringify([...state.saved])); render(); }));
