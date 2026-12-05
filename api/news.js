@@ -112,7 +112,7 @@ function effectiveImportance(text, publishedAt) {
 }
 
 function isSyriaRelated(text) {
-  return /سوريا|السوري|السورية|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|دير الزور|الرقة|الحسكة|القامشلي|اللاذقية|طرطوس|ريف دمشق|الجولان|syria|syrian|damascus|aleppo/i.test(text || '');
+  return /سوريا|سوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|دير الزور|الرقة|الحسكة|القامشلي|اللاذقية|طرطوس|ريف دمشق|الجولان|حطين|اليرموك|syria|syrian|damascus|aleppo/i.test(text || '');
 }
 
 
@@ -258,7 +258,7 @@ module.exports = async (req, res) => {
     const articles = [
       ...results.flatMap(r => r.status === 'fulfilled' ? r.value : []),
       ...extraResults.flatMap(r => r.status === 'fulfilled' ? r.value : [])
-    ];
+    ].filter(article => article.country !== 'syria' || isSyriaRelated(`${article.title || ''} ${article.description || ''}`));
     // Enforce Arabic display for every geography and every feed type, including mixed-language descriptions.
     await mapWithConcurrency(articles, 8, async article => {
       const arabic = await arabicFields(article.title, article.description, article.source);
