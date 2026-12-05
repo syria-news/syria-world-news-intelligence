@@ -1,5 +1,6 @@
 const sources = require('../data/sources.json');
 const { arabicFields } = require('./_lib/arabic-translation');
+const { collectFacebook } = require('./_lib/facebook-collector');
 
 function decodeHtml(value = '') {
   return String(value)
@@ -55,12 +56,18 @@ module.exports = async (req, res) => {
     .filter(platform => platform.name === 'Telegram')
     .map(platform => ({ source, platform })));
   const results = await Promise.allSettled(targets.map(({ source, platform }) => latestFromChannel(source, platform)));
-  const posts = results.flatMap(result => result.status === 'fulfilled' && result.value ? result.value : []);
+  const telegramPosts = results.flatMap(result => result.status === 'fulfilled' && result.value ? result.value : []);
+  let facebook = { posts: [], checked: 0, configured: 0, failed: 0, sourceStats: [], status: 'unavailable' };
+  try { facebook = await collectFacebook(); }
+  catch (error) { facebook = { posts: [], checked: 0, configured: 0, failed: 1, sourceStats: [], status: 'error', message: error.message }; }
+  const posts = [...telegramPosts, ...(facebook.posts || [])].sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
   return res.status(200).json({
-    posts,
-    checked: targets.length,
-    available: posts.length,
-    failed: results.filter(result => result.status === 'rejected').length,
+    posts, checked: targets.length + (facebook.checked || 0), available: posts.length,
+    failed: results.filter(result => result.status === 'rejected').length + (facebook.failed || 0),
+    platforms: {
+      Telegram: { checked: targets.length, posts: telegramPosts.length, status: 'active' },
+      Facebook: { checked: facebook.checked || 0, configured: facebook.configured || 0, posts: (facebook.posts || []).length, failed: facebook.failed || 0, status: facebook.status, message: facebook.message || '', sources: facebook.sourceStats || [] }
+    },
     updatedAt: new Date().toISOString()
   });
 };
