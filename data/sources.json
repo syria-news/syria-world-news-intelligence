@@ -641,7 +641,7 @@
       "group": "الإعلام السوري",
       "kind": "منصة إعلامية سورية",
       "description": "منصة سوريا الآن؛ متابعة الأخبار والتغطيات والبرامج والمواد المرئية عبر حساباتها الاجتماعية الرسمية.",
-      "status": "روابط الحسابات مجمعة من صفحة المنصة الرسمية",
+      "status": "روابط الحسابات مجمعة من دليل المنصة؛ متابعة الرصد قيد التحقق",
       "platforms": [
         {
           "name": "الصفحة الجامعة",
@@ -670,6 +670,10 @@
         {
           "name": "TikTok",
           "url": "https://www.tiktok.com/@ajsyrianow"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/AJSyriaNow"
         }
       ]
     },
@@ -1015,28 +1019,6 @@
         {
           "name": "Telegram",
           "url": "https://t.me/SyMOAD"
-        }
-      ]
-    },
-    {
-      "id": "syrian-now-platform",
-      "name": "سوريا الآن",
-      "group": "القنوات العربية والدولية",
-      "kind": "منصة إخبارية سورية",
-      "description": "الحسابات الرسمية لمنصة سوريا الآن.",
-      "status": "موثق عبر دليل المنصة",
-      "platforms": [
-        {
-          "name": "X",
-          "url": "https://x.com/AJSyriaNow"
-        },
-        {
-          "name": "X – الأخبار",
-          "url": "https://x.com/AJSyriaNowN"
-        },
-        {
-          "name": "كل المنصات",
-          "url": "https://linktr.ee/AJSyriaNow"
         }
       ]
     },
