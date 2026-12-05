@@ -3,12 +3,12 @@ const directory = require('../data/sources.json');
 const { arabicFields } = require('./_lib/arabic-translation');
 const parser = new Parser({ timeout: 7000, headers: { 'User-Agent': 'Mozilla/5.0 AlAynMonitor/1.0' } });
 const DAY = 86400000, MAX_AGE_DAYS = 7;
-function clean(v = '') { return String(v).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\\s+/g, ' ').trim(); }
-function normalize(v = '') { return String(v).toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu, ''); }
+function clean(v = '') { return String(v).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim(); }
+function normalize(v = '') { return String(v).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ''); }
 function hostOf(source) {
   for (const p of source.platforms || []) {
     if (['Telegram', 'X', 'Facebook', 'Instagram', 'YouTube', 'TikTok', 'WhatsApp', 'ملف العضو'].includes(p.name)) continue;
-    try { return new URL(p.url).hostname.replace(/^www\\./, ''); } catch {}
+    try { return new URL(p.url).hostname.replace(/^www\./, ''); } catch {}
   }
   return '';
 }
@@ -29,7 +29,7 @@ function matches(source, item) {
   const aliases = (ALIASES[source.id] || [source.name]).map(normalize);
   if (publisher && aliases.some(alias => alias && (publisher === alias || publisher.includes(alias)))) return true;
   const host = hostOf(source);
-  if (host) { try { const h = new URL(item.link || '').hostname.replace(/^www\\./, ''); if (h !== 'news.google.com' && (h === host || h.endsWith('.' + host))) return true; } catch {} }
+  if (host) { try { const h = new URL(item.link || '').hostname.replace(/^www\./, ''); if (h !== 'news.google.com' && (h === host || h.endsWith('.' + host))) return true; } catch {} }
   return false;
 }
 function validRecent(item) {
@@ -56,7 +56,7 @@ module.exports = async (req, res) => {
   });
 
   const directTargets = directory.sources.flatMap(source => (source.platforms || [])
-    .filter(p => /rss|feed/i.test(p.name || '') || /\\/feed(?:\\/|$)|\\.rss(?:\\?|$)/i.test(p.url || ''))
+    .filter(p => /rss|feed/i.test(p.name || '') || /\/feed(?:\/|$)|\.rss(?:\?|$)/i.test(p.url || ''))
     .map(platform => ({ source, platform })));
   const directResults = await Promise.allSettled(directTargets.map(async target => ({
     sourceId: target.source.id,
