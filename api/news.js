@@ -37,10 +37,15 @@ const DIRECT_FEEDS = [
 const PUBLISHER_SEARCHES = [
   { id: 'ultra-syria-publisher', source: 'ألترا سوريا', query: 'site:ultrasyria.ultrasawt.com (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة OR اللاذقية)', country: 'syria', countryName: 'سوريا' },
   { id: 'alaraby-syria', source: 'العربي الجديد – أخبار سورية', query: 'site:alaraby.co.uk/news/syria', country: 'syria', countryName: 'سوريا' },
-  { id: 'global-agencies', source: 'وكالات دولية: رويترز وAP وAFP وCNN', query: '(site:reuters.com OR site:apnews.com OR site:afp.com OR site:cnn.com)', country: 'international', countryName: 'دولي' },
+  { id: 'reuters-independent', source: 'رويترز', query: 'site:reuters.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
+  { id: 'afp-independent', source: 'وكالة فرانس برس (AFP)', query: 'site:afp.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
+  { id: 'ap-independent', source: 'أسوشيتد برس (AP)', query: 'site:apnews.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
+  { id: 'cnn-independent', source: 'CNN', query: 'site:cnn.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
   { id: 'arab-publishers', source: 'منصات عربية: الجزيرة والعربية والشرق والمشهد', query: '(site:aljazeera.net OR site:alarabiya.net OR site:skynewsarabia.com OR site:asharq.com OR site:almashhad.com)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'syria-publishers', source: 'مصادر دولية حول سوريا', query: '(سوريا OR دمشق OR حلب) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:bbc.com OR site:aljazeera.net OR site:alarabiya.net)', country: 'syria', countryName: 'سوريا' },
-  { id: 'syrian-official-media', source: 'الإعلام الرسمي السوري', query: '(site:sana.sy OR site:cb.gov.sy) (سوريا OR دمشق OR حلب OR الحكومة OR مصرف سورية)', country: 'syria', countryName: 'سوريا' },
+  { id: 'sana-publisher', source: 'وكالة سانا', query: 'site:sana.sy (سوريا OR دمشق OR حلب OR الحكومة OR مصرف سورية)', country: 'syria', countryName: 'سوريا' },
+  { id: 'central-bank-publisher', source: 'مصرف سوريا المركزي', query: 'site:cb.gov.sy (سوريا OR دمشق OR مصرف سورية OR الليرة)', country: 'syria', countryName: 'سوريا' },
+  { id: 'syria-tv-publisher', source: 'تلفزيون سوريا', query: 'site:syria.tv (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة)', country: 'syria', countryName: 'سوريا' },
   { id: 'arab-newsrooms', source: 'مؤسسات إعلامية عربية', query: '(site:bbc.com/arabic OR site:dw.com/ar OR site:france24.com/ar OR site:asharq.com OR site:aawsat.com)', country: 'arab', countryName: 'عربي وإقليمي' }
   ,{ id: 'anadolu-syria', source: 'وكالة الأناضول – أخبار سوريا', query: 'site:aa.com.tr (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
   ,{ id: 'trt-arabi-syria', source: 'TRT عربي', query: 'site:trt.net.tr/arabic (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
