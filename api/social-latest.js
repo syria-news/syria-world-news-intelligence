@@ -27,6 +27,11 @@ async function latestFromChannel(source, platform) {
     const block = match[0];
     const postId = (block.match(/data-post="([^"]+)"/) || [])[1];
     const date = (block.match(/<time[^>]*datetime="([^"]+)"/) || [])[1];
+    const publishedTime = date ? new Date(date).getTime() : NaN;
+    const now = Date.now();
+    const freshnessCutoff = now - 7 * 24 * 60 * 60 * 1000;
+    // Never treat an undated or old Telegram post as newly observed content.
+    if (!Number.isFinite(publishedTime) || publishedTime < freshnessCutoff || publishedTime > now + 5 * 60 * 1000) return null;
     const messageMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     const description = plainText(messageMatch ? messageMatch[1] : '');
     const imageMatch = block.match(/<img[^>]+src="([^"]+)"[^>]*class="tgme_widget_message_photo"/);
