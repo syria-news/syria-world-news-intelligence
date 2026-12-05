@@ -2,6 +2,8 @@ name: Send Al-Ain background push alerts
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
 
 permissions:
   contents: read
