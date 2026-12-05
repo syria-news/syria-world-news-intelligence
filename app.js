@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
+const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 const ALERTS_KEY='alain-alerts-v1', WATCH_KEY='alain-watchwords-v1', NOTIFY_KEY='alain-browser-notifications-v1';
 let alertItems=JSON.parse(localStorage.getItem(ALERTS_KEY)||'[]');
@@ -286,6 +286,7 @@ async function loadSources() {
     if (socialResponse.ok) {
       const social = await socialResponse.json();
       state.sourcePosts = social.posts || [];
+      state.socialPlatformStatus = social.platforms || {};
     }
     if (sourceFeedResponse.ok) {
       const sourceFeed = await sourceFeedResponse.json();
@@ -398,7 +399,7 @@ function renderTrending() {
   const laneHtml='<div class="trending-lanes">'+lanes.map(lane=>{const laneEvents=events.filter(group=>getTrendingRegion(group.lead)===lane.key),visible=laneEvents.slice(0,24);return '<section class="trending-lane trending-lane-'+lane.key+'"><header class="trending-lane-header"><div class="trending-lane-heading"><span class="trending-lane-icon">'+lane.icon+'</span><div><h2>'+lane.title+'</h2><p>'+lane.subtitle+'</p></div></div><span class="trending-lane-count">'+laneEvents.length+' حدث</span></header><div class="trending-lane-items">'+(visible.length?visible.map(renderEvent).join(''):'<div class="lane-empty">لا توجد أحداث مرصودة في هذه النافذة حالياً.</div>')+'</div>'+(laneEvents.length>visible.length?'<div class="trending-lane-more">يعرض أحدث 24 حدثاً من أصل '+laneEvents.length+'</div>':'')+'</section>';}).join('')+'</div>';
   $('results-title').textContent='متداول';$('results-subtitle').textContent='تجميع أولي للتغطيات المتشابهة ضمن أحداث، مع خط زمني وروابط المصادر';$('results-count').textContent=events.length+' حدث';
   $('stat-total').textContent=events.length;$('stat-urgent').textContent='—';$('stat-important').textContent='—';
-  $('status').className='status-message';$('status').textContent='تجمع العين منشورات قنوات Telegram العامة ومواد المواقع عبر RSS والبحث، ثم ترتبها ضمن أحداث أولية. حسابات X وFacebook وInstagram مدرجة كروابط فقط حالياً ولا تُجمع منشوراتها تلقائياً. تعدد التغطيات لا يثبت صحة الخبر.';
+  $('status').className='status-message';$('status').textContent='تجمع العين منشورات قنوات Telegram العامة ومواد المواقع عبر RSS والبحث. Facebook: '+(state.socialPlatformStatus.Facebook?.status==='active'?'تم تفعيل الجمع للصفحات المصرح بها':state.socialPlatformStatus.Facebook?.status==='missing-token'?'موصل الصفحات جاهز بانتظار إعداد رمز Meta': 'روابط فقط إلى حين تهيئة الصفحات والصلاحيات')+'. حسابات X وInstagram ما زالت روابط فقط. تعدد التغطيات لا يثبت صحة الخبر.';
   $('news-list').innerHTML=bar+laneHtml;
   document.querySelectorAll('[data-trend-filter]').forEach(b=>b.addEventListener('click',()=>{state.trendingFilter=b.dataset.trendFilter;renderTrending();}));
 }
