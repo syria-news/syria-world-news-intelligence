@@ -113,9 +113,9 @@ function stripPublisherSuffix(value, publisher = '') {
   };
   const accepted = new Set([expected, ...(aliases[expected] || [])]);
   while (true) {
-    const match = output.match(/\s+(?:-|\|)\s+(.+)$/);
-    if (!match || (expected && !accepted.has(match[1].trim().toLowerCase()))) break;
-    output = output.slice(0, match.index).trim();
+    const match = output.match(/^(.*)\s+(?:-|\|)\s+([^|–-]+)$/);
+    if (!match || (expected && !accepted.has(match[2].trim().toLowerCase()))) break;
+    output = match[1].trim();
   }
   return output;
 }
