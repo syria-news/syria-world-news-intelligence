@@ -83,7 +83,7 @@ function stableId(prefix, value) {
 }
 
 function publisherFromTitle(title, fallback) {
-  const parts = String(title || '').split(/\\s+(?:-|\\|)\\s+/);
+  const parts = String(title || '').split(/\s+(?:-|\|)\s+/);
   return parts.length > 1 ? parts.pop().trim() : fallback;
 }
 
@@ -103,11 +103,14 @@ function isRecent(item) { return isWithinDays(item, MAX_ARTICLE_AGE_DAYS); }
 function isRecentSourceItem(item) { return isWithinDays(item, MAX_SOURCE_AGE_DAYS); }
 function stripPublisherSuffix(value, publisher = '') {
   const text = String(value || '').trim();
-  const match = text.match(/\\s+(?:-|\\|)\\s+([^|]+)$/);
-  if (!match) return text;
-  const suffix = match[1].trim();
-  return !publisher || suffix.toLowerCase() === String(publisher).trim().toLowerCase()
-    ? text.slice(0, match.index).trim() : text;
+  let output = text;
+  const expected = String(publisher || '').trim().toLowerCase();
+  while (true) {
+    const match = output.match(/\s+(?:-|\|)\s+(.+)$/);
+    if (!match || (expected && match[1].trim().toLowerCase() !== expected)) break;
+    output = output.slice(0, match.index).trim();
+  }
+  return output;
 }
 function effectiveImportance(text, publishedAt) {
   const level = importance(text);
