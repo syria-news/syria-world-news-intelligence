@@ -208,9 +208,17 @@ function recentForSource(source) {
   const telegram = state.sourcePosts.filter(post => post.sourceId === source.id || (post.sourceName && post.sourceName === source.name)).map(post => ({...post, materialType:'Telegram'}));
   const searched = (state.sourceFeedPosts||[]).filter(post => post.sourceId === source.id).map(post => ({...post,materialType:'خبر من المصدر'}));
   const articles = state.sourceArticles.filter(item => sourceMatchesArticle(source, item)).map(item => ({...item, materialType:'خبر من موجز الرصد'}));
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const now = Date.now() + 5 * 60 * 1000;
   const seen = new Set();
-  return [...telegram,...searched,...articles].filter(item => { const key=item.url || (item.title||'')+(item.publishedAt||''); if(seen.has(key)) return false; seen.add(key); return true; })
-    .sort((a,b)=>new Date(b.publishedAt||b.observedAt||0)-new Date(a.publishedAt||a.observedAt||0)).slice(0,5);
+  return [...telegram,...searched,...articles].filter(item => {
+    const published = new Date(item.publishedAt || item.observedAt || '').getTime();
+    if (!Number.isFinite(published) || published < cutoff || published > now) return false;
+    const key=item.url || (item.title||'')+(item.publishedAt||'');
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((a,b)=>new Date(b.publishedAt||b.observedAt)-new Date(a.publishedAt||a.observedAt)).slice(0,5);
 }
 function latestForSource(source) { return recentForSource(source)[0] || null; }
 function renderSources() {
