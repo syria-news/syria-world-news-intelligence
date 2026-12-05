@@ -1,5 +1,6 @@
 const Parser = require('rss-parser');
 const crypto = require('crypto');
+const { arabicFields, needsArabic } = require('./_lib/arabic-translation');
 const parser = new Parser({
   timeout: 12000,
   headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+news monitoring)' }
@@ -7,13 +8,13 @@ const parser = new Parser({
 
 const WATCHLIST = [
   { id: 'syria', name: 'سوريا', query: 'سوريا OR دمشق OR حلب OR إدلب OR الحسكة' },
-  { id: 'turkey', name: 'تركيا', query: 'تركيا OR أنقرة OR إسطنبول AND (سياسة OR سوريا OR خارجية)' },
-  { id: 'usa', name: 'الولايات المتحدة', query: 'الولايات المتحدة OR واشنطن OR البيت الأبيض AND (سوريا OR الشرق الأوسط)' },
-  { id: 'russia', name: 'روسيا', query: 'روسيا OR موسكو AND (سوريا OR أوكرانيا OR الخارجية)' },
+  { id: 'turkey', name: 'تركيا', query: '(تركيا OR أنقرة OR إسطنبول) AND (سياسة OR سوريا OR خارجية)' },
+  { id: 'usa', name: 'الولايات المتحدة', query: '(الولايات المتحدة OR واشنطن OR البيت الأبيض) AND (سوريا OR الشرق الأوسط)' },
+  { id: 'russia', name: 'روسيا', query: '(روسيا OR موسكو) AND (سوريا OR أوكرانيا OR الخارجية)' },
   { id: 'un', name: 'الأمم المتحدة', query: 'الأمم المتحدة OR مجلس الأمن OR الأمم المتحدة سوريا' },
-  { id: 'iran', name: 'إيران', query: 'إيران OR طهران AND (سوريا OR إسرائيل OR المنطقة)' },
-  { id: 'israel', name: 'إسرائيل', query: 'إسرائيل OR تل أبيب AND (سوريا OR لبنان OR إيران)' },
-  { id: 'lebanon', name: 'لبنان', query: 'لبنان OR بيروت AND (سياسة OR أمن OR إسرائيل)' },
+  { id: 'iran', name: 'إيران', query: '(إيران OR طهران) AND (سوريا OR إسرائيل OR المنطقة)' },
+  { id: 'israel', name: 'إسرائيل', query: '(إسرائيل OR تل أبيب) AND (سوريا OR لبنان OR إيران)' },
+  { id: 'lebanon', name: 'لبنان', query: '(لبنان OR بيروت) AND (سياسة OR أمن OR إسرائيل)' },
   { id: 'arab', name: 'عربي وإقليمي', query: '(الشرق الأوسط OR الخليج OR الأردن OR العراق OR فلسطين OR مصر OR اليمن OR السودان OR ليبيا) AND (سياسة OR أمن OR دبلوماسية OR اقتصاد)' },
   { id: 'europe', name: 'أوروبا', query: '(أوروبا OR الاتحاد الأوروبي OR بروكسل OR فرنسا OR ألمانيا OR بريطانيا OR إيطاليا OR إسبانيا) AND (سياسة OR اقتصاد OR أمن OR دبلوماسية OR سوريا)' },
   { id: 'international', name: 'دولي', query: '(أوكرانيا OR الصين OR أوروبا OR الولايات المتحدة OR الأمم المتحدة OR العالم) AND (سياسة OR حرب OR اقتصاد OR دبلوماسية)' }
@@ -22,7 +23,6 @@ const WATCHLIST = [
 const DIRECT_FEEDS = [
   { id: 'enab-baladi-direct', source: 'عنب بلدي', url: 'https://www.enabbaladi.net/feed/', country: 'syria', countryName: 'سوريا' },
   { id: 'aawsat-main', source: 'الشرق الأوسط', url: 'https://aawsat.com/feed/news', country: 'arab', countryName: 'عربي وإقليمي' },
-  { id: 'enab-baladi', source: 'عنب بلدي', url: 'https://www.enabbaladi.net/feed/', country: 'syria', countryName: 'سوريا' },
   { id: 'bbc-world', source: 'BBC News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', country: 'international', countryName: 'دولي' },
   { id: 'aljazeera-en', source: 'الجزيرة الإنجليزية', url: 'https://www.aljazeera.com/xml/rss/all.xml', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'dw-world', source: 'دويتشه فيله (DW)', url: 'https://rss.dw.com/rdf/rss-en-world', country: 'international', countryName: 'دولي' },
@@ -35,12 +35,17 @@ const DIRECT_FEEDS = [
 ];
 
 const PUBLISHER_SEARCHES = [
-  { id: 'ultra-syria-publisher', source: 'ألترا سوريا', query: 'site:ultrasyria.ultrasawt.com', country: 'syria', countryName: 'سوريا' },
+  { id: 'ultra-syria-publisher', source: 'ألترا سوريا', query: 'site:ultrasyria.ultrasawt.com (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة OR اللاذقية)', country: 'syria', countryName: 'سوريا' },
   { id: 'alaraby-syria', source: 'العربي الجديد – أخبار سورية', query: 'site:alaraby.co.uk/news/syria', country: 'syria', countryName: 'سوريا' },
-  { id: 'global-agencies', source: 'وكالات دولية: رويترز وAP وAFP وCNN', query: '(site:reuters.com OR site:apnews.com OR site:afp.com OR site:cnn.com)', country: 'international', countryName: 'دولي' },
+  { id: 'reuters-independent', source: 'رويترز', query: 'site:reuters.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
+  { id: 'afp-independent', source: 'وكالة فرانس برس (AFP)', query: 'site:afp.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
+  { id: 'ap-independent', source: 'أسوشيتد برس (AP)', query: 'site:apnews.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
+  { id: 'cnn-independent', source: 'CNN', query: 'site:cnn.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
   { id: 'arab-publishers', source: 'منصات عربية: الجزيرة والعربية والشرق والمشهد', query: '(site:aljazeera.net OR site:alarabiya.net OR site:skynewsarabia.com OR site:asharq.com OR site:almashhad.com)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'syria-publishers', source: 'مصادر دولية حول سوريا', query: '(سوريا OR دمشق OR حلب) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:bbc.com OR site:aljazeera.net OR site:alarabiya.net)', country: 'syria', countryName: 'سوريا' },
-  { id: 'syrian-official-media', source: 'الإعلام الرسمي السوري', query: '(site:sana.sy OR site:cb.gov.sy) (سوريا OR دمشق OR حلب OR الحكومة OR مصرف سورية)', country: 'syria', countryName: 'سوريا' },
+  { id: 'sana-publisher', source: 'وكالة سانا', query: 'site:sana.sy (سوريا OR دمشق OR حلب OR الحكومة OR مصرف سورية)', country: 'syria', countryName: 'سوريا' },
+  { id: 'central-bank-publisher', source: 'مصرف سوريا المركزي', query: 'site:cb.gov.sy (سوريا OR دمشق OR مصرف سورية OR الليرة)', country: 'syria', countryName: 'سوريا' },
+  { id: 'syria-tv-publisher', source: 'تلفزيون سوريا', query: 'site:syria.tv (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة)', country: 'syria', countryName: 'سوريا' },
   { id: 'arab-newsrooms', source: 'مؤسسات إعلامية عربية', query: '(site:bbc.com/arabic OR site:dw.com/ar OR site:france24.com/ar OR site:asharq.com OR site:aawsat.com)', country: 'arab', countryName: 'عربي وإقليمي' }
   ,{ id: 'anadolu-syria', source: 'وكالة الأناضول – أخبار سوريا', query: 'site:aa.com.tr (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
   ,{ id: 'trt-arabi-syria', source: 'TRT عربي', query: 'site:trt.net.tr/arabic (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
@@ -78,46 +83,54 @@ function stableId(prefix, value) {
 }
 
 function publisherFromTitle(title, fallback) {
-  const parts = String(title || '').split(' - ');
+  const parts = String(title || '').split(/\s+(?:-|\|)\s+/);
   return parts.length > 1 ? parts.pop().trim() : fallback;
 }
 
-const MAX_ARTICLE_AGE_DAYS = 14;
+const MAX_ARTICLE_AGE_DAYS = 3;
+const MAX_SOURCE_AGE_DAYS = 7;
 const INCLUDE_OLDER_SOURCE_ITEMS = true;
 const MAX_ITEMS_PER_FEED = 30;
 
-function isRecent(item) {
+function isWithinDays(item, days) {
   const value = item.isoDate || item.pubDate;
-  if (!value) return true;
+  if (!value) return false;
   const timestamp = new Date(value).getTime();
-  return Number.isFinite(timestamp) && Date.now() - timestamp <= MAX_ARTICLE_AGE_DAYS * 24 * 60 * 60 * 1000;
+  return Number.isFinite(timestamp) && timestamp <= Date.now() + 5 * 60 * 1000 &&
+    Date.now() - timestamp <= days * 24 * 60 * 60 * 1000;
+}
+function isRecent(item) { return isWithinDays(item, MAX_ARTICLE_AGE_DAYS); }
+function isRecentSourceItem(item) { return isWithinDays(item, MAX_SOURCE_AGE_DAYS); }
+function stripPublisherSuffix(value, publisher = '') {
+  const text = String(value || '').trim();
+  let output = text;
+  const expected = String(publisher || '').trim().toLowerCase();
+  const aliases = {
+    'syria tv': ['تلفزيون سوريا'],
+    'تلفزيون سوريا': ['syria tv'],
+    'ultra syria': ['ألترا سوريا'],
+    'ألترا سوريا': ['ultra syria']
+  };
+  const accepted = new Set([expected, ...(aliases[expected] || [])]);
+  while (true) {
+    const match = output.match(/^(.*)\s+(?:-|\|)\s+([^|–-]+)$/);
+    if (!match || (expected && !accepted.has(match[2].trim().toLowerCase()))) break;
+    output = match[1].trim();
+  }
+  return output;
+}
+function effectiveImportance(text, publishedAt) {
+  const level = importance(text);
+  const timestamp = new Date(publishedAt || '').getTime();
+  if (level === 'عاجل' && Number.isFinite(timestamp) && Date.now() - timestamp > 24 * 60 * 60 * 1000) return 'مهم';
+  return level;
 }
 
 function isSyriaRelated(text) {
-  return /سوريا|السوري|السورية|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|دير الزور|الرقة|الحسكة|القامشلي|اللاذقية|طرطوس|ريف دمشق|الجولان|syria|syrian|damascus|aleppo/i.test(text || '');
+  return /سوريا|سوري|دمشق|حلب|حمص|حماة|إدلب|درعا|السويداء|دير الزور|الرقة|الحسكة|القامشلي|اللاذقية|طرطوس|ريف دمشق|الجولان|حطين|اليرموك|syria|syrian|damascus|aleppo/i.test(text || '');
 }
 
 
-const translationCache = new Map();
-async function translateToArabic(value) {
-  const text = String(value || '').trim();
-  if (!text || /[\u0600-\u06FF]/.test(text)) return text;
-  if (translationCache.has(text)) return translationCache.get(text);
-  try {
-    const url = 'https://translate.googleapis.com/translate_a/single?' + new URLSearchParams({
-      client: 'gtx', sl: 'auto', tl: 'ar', dt: 't', q: text.slice(0, 1400)
-    }).toString();
-    const response = await fetch(url, { signal: AbortSignal.timeout(6500) });
-    if (!response.ok) throw new Error('translation unavailable');
-    const payload = await response.json();
-    const translated = (payload[0] || []).map(part => part[0] || '').join('').trim();
-    const result = translated || text;
-    translationCache.set(text, result);
-    return result;
-  } catch {
-    return text;
-  }
-}
 function arabicPublisher(name) {
   const map = {
     'BBC News':'بي بي سي نيوز',
@@ -130,7 +143,10 @@ function arabicPublisher(name) {
     'Anadolu Ajansı':'وكالة الأناضول',
     'Associated Press':'أسوشيتد برس',
     'AP':'أسوشيتد برس',
-    'CNN':'سي إن إن'
+    'CNN':'سي إن إن',
+    'CNN Arabic':'سي إن إن عربية',
+    'Ultra Syria':'ألترا سوريا',
+    'Al Araby':'العربي الجديد'
   };
   return map[name] || name;
 }
@@ -153,6 +169,20 @@ function extractArticleMedia(item) {
   return candidate ? { media: [{ type: 'image', url: candidate.url }], mediaType: 'image' } : { media: [], mediaType: 'text' };
 }
 
+async function mapWithConcurrency(items, limit, mapper) {
+  const output = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      output[index] = await mapper(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return output;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -166,22 +196,24 @@ module.exports = async (req, res) => {
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
       const feed = await parser.parseURL(url);
-      return (feed.items || []).filter(item => req.query.mode === 'sources' || isRecent(item)).slice(0, MAX_ITEMS_PER_FEED).map(item => {
-        const title = cleanHtml(item.title || '');
-        const description = cleanHtml(item.contentSnippet || item.content || item.summary || '');
+      return (feed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, MAX_ITEMS_PER_FEED).map(item => {
+        const rawTitle = cleanHtml(item.title || '');
+        const sourceName = item.source?.name || item.creator || publisherFromTitle(rawTitle, 'مصدر إخباري');
+        const title = stripPublisherSuffix(rawTitle, sourceName);
+        const description = stripPublisherSuffix(cleanHtml(item.contentSnippet || item.content || item.summary || ''), sourceName);
         const combined = `${title} ${description}`;
         return {
           id: stableId(country.id, item.link || title),
           title,
           description: description.slice(0, 420),
           url: item.link || '',
-          source: item.source?.name || item.creator || publisherFromTitle(title, 'مصدر إخباري'),
-          sourceLinks: [{ name: item.source?.name || item.creator || publisherFromTitle(title, 'مصدر إخباري'), url: item.link || '' }],
+          source: sourceName,
+          sourceLinks: [{ name: sourceName, url: item.link || '' }],
           publishedAt: item.isoDate || item.pubDate || null,
           country: country.id,
           countryName: country.name,
           category: classify(combined),
-          importance: importance(combined),
+          importance: effectiveImportance(combined, item.isoDate || item.pubDate),
           ...extractArticleMedia(item)
         };
       });
@@ -191,18 +223,12 @@ module.exports = async (req, res) => {
     const publisherTargets = selected ? PUBLISHER_SEARCHES.filter(feed => feed.country === selected) : PUBLISHER_SEARCHES;
     const directResults = await Promise.allSettled(directTargets.map(async feed => {
       const parsed = await parser.parseURL(feed.url);
-      const selectedItems = (parsed.items || []).filter(isRecent).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
+      const selectedItems = (parsed.items || []).filter(item => isRecent(item) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
       return Promise.all(selectedItems.map(async item => {
         const originalTitle = cleanHtml(item.title || '');
         const originalDescription = cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420);
-        let title = originalTitle;
-        let description = originalDescription;
-        if (feed.country === 'international' && !/[\u0600-\u06FF]/.test(originalTitle)) {
-          const translated = await translateToArabic(originalTitle + (originalDescription ? '\n\n' + originalDescription : ''));
-          const pieces = translated.split(/\n\s*\n/);
-          title = pieces[0] || originalTitle;
-          description = (pieces.slice(1).join(' ') || originalDescription).slice(0, 420);
-        }
+        const title = originalTitle;
+        const description = originalDescription;
         const source = arabicPublisher(feed.source);
         return {
           id: stableId(feed.id, item.link || originalTitle),
@@ -215,7 +241,7 @@ module.exports = async (req, res) => {
           country: feed.country,
           countryName: feed.countryName,
           category: classify(`${originalTitle} ${originalDescription} ${title} ${description}`),
-          importance: importance(`${originalTitle} ${originalDescription} ${title} ${description}`),
+          importance: effectiveImportance(`${originalTitle} ${originalDescription} ${title} ${description}`, item.isoDate || item.pubDate),
           ...extractArticleMedia(item)
         };
       }));
@@ -223,14 +249,17 @@ module.exports = async (req, res) => {
     const publisherResults = await Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
-      const items = (parsed.items || []).filter(item => req.query.mode === 'sources' || isRecent(item)).filter(item => feed.id !== 'syria-publishers' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
-      return items.map(item => {
-        const title = cleanHtml(item.title || '');
-        const sourceName = item.source?.name || publisherFromTitle(title, feed.source);
+      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
+      return Promise.all(items.map(async item => {
+        const rawTitle = cleanHtml(item.title || '');
+        const sourceName = item.source?.name || publisherFromTitle(rawTitle, feed.source);
+        const originalTitle = stripPublisherSuffix(rawTitle, sourceName);
+        const originalDescription = stripPublisherSuffix(cleanHtml(item.contentSnippet || item.content || item.summary || ''), sourceName).slice(0, 420);
+        const title = originalTitle;
         return {
-        id: stableId(feed.id, item.link || title),
+        id: stableId(feed.id, item.link || originalTitle),
         title,
-        description: cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420),
+        description: originalDescription.slice(0, 420),
         url: item.link || '',
         source: sourceName,
         sourceLinks: [{ name: sourceName, url: item.link || '' }],
@@ -238,25 +267,25 @@ module.exports = async (req, res) => {
         country: feed.country,
         countryName: feed.countryName,
         category: classify(`${item.title || ''} ${item.contentSnippet || ''}`),
-        importance: importance(`${item.title || ''} ${item.contentSnippet || ''}`),
+        importance: effectiveImportance(`${originalTitle} ${originalDescription}`, item.isoDate || item.pubDate),
         ...extractArticleMedia(item)
         };
-      });
+      }));
     }));
     const extraResults = [...directResults, ...publisherResults];
     const articles = [
       ...results.flatMap(r => r.status === 'fulfilled' ? r.value : []),
       ...extraResults.flatMap(r => r.status === 'fulfilled' ? r.value : [])
-    ];
-    // Translate every English international headline/summary, including Google News publisher-search results.
-    await Promise.all(articles.filter(article => article.country === 'international' && !/[\u0600-\u06FF]/.test(article.title || '')).map(async article => {
-      const translated = await translateToArabic((article.title || '') + (article.description ? '\n\n' + article.description : ''));
-      const pieces = translated.split(/\n\s*\n/);
-      article.title = pieces[0] || article.title;
-      article.description = (pieces.slice(1).join(' ') || article.description || '').slice(0, 420);
+    ].filter(article => article.country !== 'syria' || isSyriaRelated(`${article.title || ''} ${article.description || ''}`));
+    // Enforce Arabic display for every geography and every feed type, including mixed-language descriptions.
+    await mapWithConcurrency(articles, 8, async article => {
+      const arabic = await arabicFields(article.title, article.description, article.source);
+      article.title = arabic.title;
+      article.description = arabic.description.slice(0, 420);
+      article.translationFailed = arabic.translationFailed;
       article.source = arabicPublisher(article.source);
       article.sourceLinks = (article.sourceLinks || []).map(link => ({ ...link, name: arabicPublisher(link.name) }));
-    }));
+    });
     // Merge exact-title duplicates instead of silently dropping secondary source links.
     const merged = new Map();
     for (const article of articles) {
@@ -282,7 +311,7 @@ module.exports = async (req, res) => {
     }
     const unique = [...merged.values()]
       .sort((a, b) => {
-        const rank = value => value === 'syria' ? 3 : value === 'arab' ? 2 : value === 'international' ? 1 : 0;
+        const rank = value => value === 'syria' ? 3 : ['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(value) ? 2 : ['international', 'usa', 'russia', 'un', 'europe'].includes(value) ? 1 : 0;
         return rank(b.country) - rank(a.country) ||
           ({ 'عاجل': 0, 'مهم': 1, 'عادي': 2 }[a.importance] - { 'عاجل': 0, 'مهم': 1, 'عادي': 2 }[b.importance]) ||
           new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
