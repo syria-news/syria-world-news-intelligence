@@ -105,9 +105,16 @@ function stripPublisherSuffix(value, publisher = '') {
   const text = String(value || '').trim();
   let output = text;
   const expected = String(publisher || '').trim().toLowerCase();
+  const aliases = {
+    'syria tv': ['تلفزيون سوريا'],
+    'تلفزيون سوريا': ['syria tv'],
+    'ultra syria': ['ألترا سوريا'],
+    'ألترا سوريا': ['ultra syria']
+  };
+  const accepted = new Set([expected, ...(aliases[expected] || [])]);
   while (true) {
     const match = output.match(/\s+(?:-|\|)\s+(.+)$/);
-    if (!match || (expected && match[1].trim().toLowerCase() !== expected)) break;
+    if (!match || (expected && !accepted.has(match[1].trim().toLowerCase()))) break;
     output = output.slice(0, match.index).trim();
   }
   return output;
