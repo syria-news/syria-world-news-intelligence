@@ -2,7 +2,7 @@ const Parser = require('rss-parser');
 const crypto = require('crypto');
 const { arabicFields, needsArabic } = require('./_lib/arabic-translation');
 const parser = new Parser({
-  timeout: 12000,
+  timeout: 7500,
   headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+news monitoring)' }
 });
 
@@ -90,7 +90,7 @@ function publisherFromTitle(title, fallback) {
 const MAX_ARTICLE_AGE_DAYS = 3;
 const MAX_SOURCE_AGE_DAYS = 7;
 const INCLUDE_OLDER_SOURCE_ITEMS = true;
-const MAX_ITEMS_PER_FEED = 30;
+const MAX_ITEMS_PER_FEED = 10;
 
 function isWithinDays(item, days) {
   const value = item.isoDate || item.pubDate;
@@ -191,7 +191,7 @@ module.exports = async (req, res) => {
   const selected = typeof req.query.country === 'string' ? req.query.country : '';
   const targets = selected ? WATCHLIST.filter(x => x.id === selected) : WATCHLIST;
   try {
-    const results = await Promise.allSettled(targets.map(async country => {
+    const resultsPromise = Promise.allSettled(targets.map(async country => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
@@ -221,7 +221,7 @@ module.exports = async (req, res) => {
 
     const directTargets = selected ? DIRECT_FEEDS.filter(feed => feed.country === selected) : DIRECT_FEEDS;
     const publisherTargets = selected ? PUBLISHER_SEARCHES.filter(feed => feed.country === selected) : PUBLISHER_SEARCHES;
-    const directResults = await Promise.allSettled(directTargets.map(async feed => {
+    const directResultsPromise = Promise.allSettled(directTargets.map(async feed => {
       const parsed = await parser.parseURL(feed.url);
       const selectedItems = (parsed.items || []).filter(item => isRecent(item) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
       return Promise.all(selectedItems.map(async item => {
@@ -246,7 +246,7 @@ module.exports = async (req, res) => {
         };
       }));
     }));
-    const publisherResults = await Promise.allSettled(publisherTargets.map(async feed => {
+    const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
       const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
@@ -272,13 +272,18 @@ module.exports = async (req, res) => {
         };
       }));
     }));
+    const [results, directResults, publisherResults] = await Promise.all([resultsPromise, directResultsPromise, publisherResultsPromise]);
     const extraResults = [...directResults, ...publisherResults];
     const articles = [
       ...results.flatMap(r => r.status === 'fulfilled' ? r.value : []),
       ...extraResults.flatMap(r => r.status === 'fulfilled' ? r.value : [])
     ].filter(article => article.country !== 'syria' || isSyriaRelated(`${article.title || ''} ${article.description || ''}`));
-    // Enforce Arabic display for every geography and every feed type, including mixed-language descriptions.
-    await mapWithConcurrency(articles, 8, async article => {
+    // Keep the response bounded: Syria-first, newest items, and a fixed translation workload.
+    const countryRank = value => value === 'syria' ? 3 : ['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(value) ? 2 : ['international', 'usa', 'russia', 'un', 'europe'].includes(value) ? 1 : 0;
+    articles.sort((a, b) => countryRank(b.country) - countryRank(a.country) || new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+    articles.splice(60);
+    // Enforce Arabic display for every returned item with bounded concurrency.
+    await mapWithConcurrency(articles, 12, async article => {
       const arabic = await arabicFields(article.title, article.description, article.source);
       article.title = arabic.title;
       article.description = arabic.description.slice(0, 420);
