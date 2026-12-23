@@ -493,8 +493,34 @@ async function loadNews() {
     const url = state.selectedCountry === 'all' ? '/api/news' : `/api/news?country=${encodeURIComponent(state.selectedCountry)}`;
     const response = await fetch(url); const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الأخبار');
-    if (state.selectedCountry === 'all') { state.articles = data.articles || []; state.countries = data.countries || []; renderCountries(); }
-    else {
+    if (state.selectedCountry === 'all') {
+      let articles = data.articles || [];
+      // If the combined feed is sparse in a geographic lane, fetch that lane
+      // separately so concurrent feed variability cannot leave it blank.
+      const regionalCount = articles.filter(a => isRegionalNewsCountry(a.country)).length;
+      const internationalCount = articles.filter(a => isInternationalNewsCountry(a.country)).length;
+      const fallbackCountries = [];
+      if (regionalCount < 5) fallbackCountries.push('arab');
+      if (internationalCount < 5) fallbackCountries.push('international', 'usa', 'russia', 'un', 'europe');
+      if (fallbackCountries.length) {
+        const supplemental = await Promise.all(fallbackCountries.map(async country => {
+          try {
+            const response = await fetch(`/api/news?country=${encodeURIComponent(country)}`);
+            if (!response.ok) return [];
+            const payload = await response.json();
+            return payload.articles || [];
+          } catch (_) { return []; }
+        }));
+        const seen = new Set(articles.map(a => String(a.title || '').toLowerCase().replace(/\\s+/g, ' ').trim()));
+        for (const item of supplemental.flat()) {
+          const key = String(item.title || '').toLowerCase().replace(/\\s+/g, ' ').trim();
+          if (key && !seen.has(key)) { articles.push(item); seen.add(key); }
+        }
+      }
+      state.articles = articles;
+      state.countries = data.countries || [];
+      renderCountries();
+    } else {
       const retained = state.articles.filter(a => a.country !== state.selectedCountry);
       state.articles = [...retained, ...(data.articles || [])].sort((a,b)=>new Date(b.publishedAt||0)-new Date(a.publishedAt||0));
     }
