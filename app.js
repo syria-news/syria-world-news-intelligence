@@ -10,6 +10,8 @@ let knownArticleIds=new Set();
 
 let lastSuccessfulLoad = 0;
 let isLoading = false;
+let sourcesLoadPromise = null;
+let lastSourcesLoad = 0;
 
 function escapeHtml(value = '') { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function relativeDate(value) {
@@ -268,53 +270,73 @@ function renderSources() {
   const sortSelect = $('source-sort');
   if (sortSelect) sortSelect.addEventListener('change', () => { state.sourceSort = sortSelect.value; renderSources(); });
 }
-async function loadSources() {
-  // لا تجعل تعطل مصدر واحد يوقف قسم متداول بالكامل.
-  const safeFetch = async (url, timeoutMs = 12000) => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try { return await fetch(url, { signal: controller.signal }); }
-    finally { clearTimeout(timer); }
-  };
-  const jobs = await Promise.allSettled([
-    safeFetch('/data/sources.json'),
-    safeFetch('/api/news?mode=sources'),
-    safeFetch('/api/social-latest'),
-    safeFetch('/api/source-latest')
-  ]);
-  try {
-    const [directoryResponse, olderFeedResponse, socialResponse, sourceFeedResponse] = jobs.map(x => x.status === 'fulfilled' ? x.value : null);
-    if (directoryResponse?.ok) {
-      const directory = await directoryResponse.json();
-      state.sources = directory.sources || [];
-      state.countries = directory.countries || state.countries;
-      renderCountries();
-    }
-    if (olderFeedResponse?.ok) {
-      const older = await olderFeedResponse.json();
-      state.sourceArticles = older.articles || [];
-    }
-    if (socialResponse?.ok) {
-      const social = await socialResponse.json();
-      state.sourcePosts = social.posts || [];
-      state.socialPlatformStatus = social.platforms || {};
-    }
-    if (sourceFeedResponse?.ok) {
-      const sourceFeed = await sourceFeedResponse.json();
-      state.sourceFeedPosts = sourceFeed.posts || [];
-    }
+async function loadSources(force = false) {
+  // Keep the social and source collectors independent from the broad news aggregator.
+  // The latter can take much longer and is not required to render the sources/trending views.
+  if (sourcesLoadPromise) return sourcesLoadPromise;
+  if (!force && lastSourcesLoad && Date.now() - lastSourcesLoad < 60 * 1000) {
     if (state.view === 'sources') renderSources();
     else if (state.view === 'trending') renderTrending();
-    const failed = jobs.filter(x => x.status === 'rejected').length;
-    if (failed) {
+    else if (state.view === 'photos') renderPhotos();
+    return;
+  }
+
+  sourcesLoadPromise = (async () => {
+    const safeFetch = async (url, timeoutMs = 12000) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try { return await fetch(url, { signal: controller.signal }); }
+      finally { clearTimeout(timer); }
+    };
+    const jobs = await Promise.allSettled([
+      safeFetch('/data/sources.json'),
+      safeFetch('/api/social-latest'),
+      safeFetch('/api/source-latest')
+    ]);
+    const [directoryResponse, socialResponse, sourceFeedResponse] = jobs.map(x => x.status === 'fulfilled' ? x.value : null);
+    const failures = [];
+
+    if (directoryResponse?.ok) {
+      try {
+        const directory = await directoryResponse.json();
+        state.sources = directory.sources || [];
+        state.countries = directory.countries || state.countries;
+        renderCountries();
+      } catch (error) { failures.push('دليل المصادر'); }
+    } else failures.push('دليل المصادر');
+
+    if (socialResponse?.ok) {
+      try {
+        const social = await socialResponse.json();
+        state.sourcePosts = social.posts || [];
+        state.socialPlatformStatus = social.platforms || {};
+      } catch (error) { failures.push('المنشورات الاجتماعية'); }
+    } else failures.push('المنشورات الاجتماعية');
+
+    if (sourceFeedResponse?.ok) {
+      try {
+        const sourceFeed = await sourceFeedResponse.json();
+        state.sourceFeedPosts = sourceFeed.posts || [];
+      } catch (error) { failures.push('خلاصات المصادر'); }
+    } else failures.push('خلاصات المصادر');
+
+    lastSourcesLoad = Date.now();
+    if (state.view === 'sources') renderSources();
+    else if (state.view === 'trending') renderTrending();
+    else if (state.view === 'photos') renderPhotos();
+
+    if (failures.length) {
       $('status').className = 'status-message';
-      $('status').textContent = 'تم تحميل المواد المتاحة، لكن تعذر تحديث بعض المصادر. يمكنك إعادة المحاولة لاحقاً.';
+      $('status').textContent = 'تم تحميل المواد المتاحة، لكن تعذر تحديث: ' + failures.join('، ') + '. يمكنك إعادة المحاولة.';
     }
-  } catch (error) {
+  })();
+
+  try { await sourcesLoadPromise; }
+  catch (error) {
     console.error(error);
     $('status').className = 'status-message error';
     $('status').textContent = 'تعذر تحديث بعض مواد المصادر الآن؛ بقيت المواد المحمّلة متاحة.';
-  }
+  } finally { sourcesLoadPromise = null; }
 }
 function renderPhotos() {
   const fromNews = (state.articles || []).filter(item => item.mediaType === 'image' && (item.media || []).some(media => media.type === 'image' && media.url)).map(item => ({...item, photoKind: item.importance === 'عاجل' ? 'صورة عاجلة' : 'صورة خبرية'}));
@@ -521,7 +543,7 @@ document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('cl
   if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else if (state.view==='alerts') renderAlerts(); else render();
 }));
 ['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():state.view==='alerts'?renderAlerts():render()));
-$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources():loadNews());
+$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources(true):loadNews());
 if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Service worker registration failed',error));}
 if(notificationEnabled&&'Notification'in window&&Notification.permission==='granted')syncPushSubscription();
 updateClock();
