@@ -269,41 +269,53 @@ function renderSources() {
   if (sortSelect) sortSelect.addEventListener('change', () => { state.sourceSort = sortSelect.value; renderSources(); });
 }
 async function loadSources() {
+  // لا تجعل تعطل مصدر واحد يوقف قسم متداول بالكامل.
+  const safeFetch = async (url, timeoutMs = 12000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try { return await fetch(url, { signal: controller.signal }); }
+    finally { clearTimeout(timer); }
+  };
+  const jobs = await Promise.allSettled([
+    safeFetch('/data/sources.json'),
+    safeFetch('/api/news?mode=sources'),
+    safeFetch('/api/social-latest'),
+    safeFetch('/api/source-latest')
+  ]);
   try {
-    const [directoryResponse, olderFeedResponse, socialResponse, sourceFeedResponse] = await Promise.all([
-      fetch('/data/sources.json'),
-      fetch('/api/news?mode=sources'),
-      fetch('/api/social-latest'),
-      fetch('/api/source-latest')
-    ]);
-    if (!directoryResponse.ok) throw new Error('تعذر تحميل دليل المصادر');
-    const directory = await directoryResponse.json();
-    state.sources = directory.sources || [];
-    if (olderFeedResponse.ok) {
-      const feed = await olderFeedResponse.json();
-      state.sourceArticles = feed.articles || [];
+    const [directoryResponse, olderFeedResponse, socialResponse, sourceFeedResponse] = jobs.map(x => x.status === 'fulfilled' ? x.value : null);
+    if (directoryResponse?.ok) {
+      const directory = await directoryResponse.json();
+      state.sources = directory.sources || [];
+      state.countries = directory.countries || state.countries;
+      renderCountries();
     }
-    if (socialResponse.ok) {
+    if (olderFeedResponse?.ok) {
+      const older = await olderFeedResponse.json();
+      state.sourceArticles = older.articles || [];
+    }
+    if (socialResponse?.ok) {
       const social = await socialResponse.json();
       state.sourcePosts = social.posts || [];
       state.socialPlatformStatus = social.platforms || {};
     }
-    if (sourceFeedResponse.ok) {
+    if (sourceFeedResponse?.ok) {
       const sourceFeed = await sourceFeedResponse.json();
       state.sourceFeedPosts = sourceFeed.posts || [];
     }
-    if (state.view === 'sources') renderSources(); else if (state.view === 'trending') renderTrending();
+    if (state.view === 'sources') renderSources();
+    else if (state.view === 'trending') renderTrending();
+    const failed = jobs.filter(x => x.status === 'rejected').length;
+    if (failed) {
+      $('status').className = 'status-message';
+      $('status').textContent = 'تم تحميل المواد المتاحة، لكن تعذر تحديث بعض المصادر. يمكنك إعادة المحاولة لاحقاً.';
+    }
   } catch (error) {
     console.error(error);
-    if (state.view === 'sources') {
-      $('status').className = 'status-message error';
-      $('status').textContent = 'تعذر تحديث أحدث مواد المصادر الآن. يمكنك إعادة المحاولة من زر تحديث الرصد.';
-    }
+    $('status').className = 'status-message error';
+    $('status').textContent = 'تعذر تحديث بعض مواد المصادر الآن؛ بقيت المواد المحمّلة متاحة.';
   }
 }
-
-
-
 function renderPhotos() {
   const fromNews = (state.articles || []).filter(item => item.mediaType === 'image' && (item.media || []).some(media => media.type === 'image' && media.url)).map(item => ({...item, photoKind: item.importance === 'عاجل' ? 'صورة عاجلة' : 'صورة خبرية'}));
   const fromSocial = (state.sourcePosts || []).filter(item => item.mediaType === 'image' && (item.media || []).some(media => media.type === 'image' && media.url)).map(item => ({...item, photoKind: 'صورة متداولة', source: item.sourceName || item.source}));
@@ -385,6 +397,8 @@ function renderTrending() {
   if(state.trendingFilter==='updates')items=items.filter(p=>p.kind==='news');
   const q=$('search').value.trim().toLowerCase();if(q)items=items.filter(p=>((p.title||'')+' '+(p.description||'')+' '+(p.sourceName||p.source||'')).toLowerCase().includes(q));
   items.sort((a,b)=>new Date(b.publishedAt||b.observedAt||0)-new Date(a.publishedAt||a.observedAt||0));
+  // حدّ أقصى لحماية واجهة المستخدم من المقارنات المكلفة عند تضخم عدد المواد.
+  items=items.slice(0,220);
   const events=groupTrendingEvents(items),filters=[['all','الكل'],['images','الصور'],['videos','الفيديو'],['updates','التحديثات']];
   const bar='<div class="trending-toolbar"><div class="trending-filter-row">'+filters.map(([k,v])=>'<button class="trending-filter '+(state.trendingFilter===k?'active':'')+'" data-trend-filter="'+k+'">'+v+'</button>').join('')+'</div><span class="trending-count">'+events.length+' حدثاً · '+items.length+' مادة · آخر 7 أيام</span></div>';
   const lanes=[{key:'syria',title:'سوريا',subtitle:'المشهد السوري وما يرتبط به',icon:'🇸🇾'},{key:'regional',title:'عربي وإقليمي',subtitle:'المنطقة العربية والشرق الأوسط',icon:'🌐'},{key:'international',title:'دولي',subtitle:'التطورات الدولية الأوسع',icon:'🌍'}];
