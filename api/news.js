@@ -278,10 +278,24 @@ module.exports = async (req, res) => {
       ...results.flatMap(r => r.status === 'fulfilled' ? r.value : []),
       ...extraResults.flatMap(r => r.status === 'fulfilled' ? r.value : [])
     ].filter(article => article.country !== 'syria' || isSyriaRelated(`${article.title || ''} ${article.description || ''}`));
-    // Keep the response bounded: Syria-first, newest items, and a fixed translation workload.
-    const countryRank = value => value === 'syria' ? 3 : ['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(value) ? 2 : ['international', 'usa', 'russia', 'un', 'europe'].includes(value) ? 1 : 0;
-    articles.sort((a, b) => countryRank(b.country) - countryRank(a.country) || new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
-    articles.splice(60);
+    // Keep every geographic lane represented. A global Syria-first cap used to
+    // discard all regional and international stories before the UI could render them.
+    const regionGroup = value => value === 'syria' ? 'syria'
+      : ['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(value) ? 'regional'
+      : ['international', 'usa', 'russia', 'un', 'europe'].includes(value) ? 'international'
+      : 'other';
+    const newestFirst = (a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
+    const buckets = { syria: [], regional: [], international: [], other: [] };
+    for (const article of articles) buckets[regionGroup(article.country)].push(article);
+    for (const bucket of Object.values(buckets)) bucket.sort(newestFirst);
+    // Weighted caps preserve Syria priority without starving the other lanes.
+    const balancedArticles = [
+      ...buckets.syria.slice(0, 35),
+      ...buckets.regional.slice(0, 20),
+      ...buckets.international.slice(0, 20),
+      ...buckets.other.slice(0, 5)
+    ];
+    articles.splice(0, articles.length, ...balancedArticles);
     // Enforce Arabic display for every returned item with bounded concurrency.
     await mapWithConcurrency(articles, 12, async article => {
       const arabic = await arabicFields(article.title, article.description, article.source);
