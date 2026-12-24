@@ -531,7 +531,7 @@ async function loadEconomicNews() {
       const published = new Date(item.publishedAt || '').getTime();
       if (!Number.isFinite(published) || published < cutoff7d || published > Date.now() + 5 * 60 * 1000) return false;
       if (!isEconomicNews(item)) return false;
-      const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670ـ]/g, '').replace(/[^\\p{L}\\p{N}]/gu, '');
+      const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
