@@ -250,7 +250,7 @@ module.exports = async (req, res) => {
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
       const feed = await parseFeed(url);
-      return (feed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, MAX_ITEMS_PER_FEED).map(item => {
+      return (feed.items || []).filter(item => (economicMode ? isWithinDays(item, 7) : req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, MAX_ITEMS_PER_FEED).map(item => {
         const rawTitle = cleanHtml(item.title || '');
         const sourceName = item.source?.name || item.creator || publisherFromTitle(rawTitle, 'مصدر إخباري');
         const title = stripPublisherSuffix(rawTitle, sourceName);
@@ -278,7 +278,7 @@ module.exports = async (req, res) => {
     const publisherTargets = selected ? activePublisherSearches.filter(feed => feed.country === selected) : activePublisherSearches;
     const directResultsPromise = Promise.allSettled(directTargets.map(async feed => {
       const parsed = await parseFeed(feed.url);
-      const selectedItems = (parsed.items || []).filter(item => isRecent(item) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
+      const selectedItems = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 7) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
       return Promise.all(selectedItems.map(async item => {
         const originalTitle = cleanHtml(item.title || '');
         const originalDescription = cleanHtml(item.contentSnippet || item.content || item.summary || '').slice(0, 420);
@@ -407,7 +407,7 @@ module.exports = async (req, res) => {
         ...directResults.map((r, i) => r.status === 'rejected' ? { name: directTargets[i].source, error: r.reason?.message || 'unknown' } : null),
         ...publisherResults.map((r, i) => r.status === 'rejected' ? { name: publisherTargets[i].source, error: r.reason?.message || 'unknown' } : null)
       ].filter(Boolean),
-      note: economicMode ? 'هذا الرصد الاقتصادي يشمل آخر 3 أيام؛ العدد يعكس المواد التي أمكن جمعها فعلياً بعد التصفية وإزالة التكرار.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
+      note: economicMode ? 'يجمع الرصد الاقتصادي مواد آخر أسبوع لإتاحة تغيير الفترة؛ العرض الافتراضي في القسم هو آخر 3 أيام.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
     });
   } catch (error) {
     return res.status(502).json({ error: 'تعذر جلب الأخبار حالياً', details: error.message });
