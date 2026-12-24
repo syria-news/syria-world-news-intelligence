@@ -15,7 +15,7 @@ const WATCHLIST = [
   { id: 'iran', name: 'إيران', query: '(إيران OR طهران) AND (سوريا OR إسرائيل OR المنطقة)' },
   { id: 'israel', name: 'إسرائيل', query: '(إسرائيل OR تل أبيب) AND (سوريا OR لبنان OR إيران)' },
   { id: 'lebanon', name: 'لبنان', query: '(لبنان OR بيروت) AND (سياسة OR أمن OR إسرائيل)' },
-  { id: 'arab', name: 'عربي وإقليمي', query: '(الشرق الأوسط OR الخليج OR الأردن OR العراق OR فلسطين OR مصر OR اليمن OR السودان OR ليبيا) AND (سياسة OR أمن OR دبلوماسية OR اقتصاد)' },
+  { id: 'arab', name: 'عربي وإقليمي', query: '(الشرق الأوسط OR الخليج OR السعودية OR الإمارات OR قطر OR الكويت OR البحرين OR عُمان OR الأردن OR عمّان OR العراق OR بغداد OR فلسطين OR غزة OR لبنان OR بيروت OR مصر OR القاهرة OR اليمن OR السودان OR ليبيا OR تونس OR الجزائر OR المغرب)' },
   { id: 'europe', name: 'أوروبا', query: '(أوروبا OR الاتحاد الأوروبي OR بروكسل OR فرنسا OR ألمانيا OR بريطانيا OR إيطاليا OR إسبانيا) AND (سياسة OR اقتصاد OR أمن OR دبلوماسية OR سوريا)' },
   { id: 'international', name: 'دولي', query: '(أوكرانيا OR الصين OR أوروبا OR الولايات المتحدة OR الأمم المتحدة OR العالم) AND (سياسة OR حرب OR اقتصاد OR دبلوماسية)' }
 ];
@@ -42,7 +42,6 @@ const ECONOMIC_PUBLISHER_SEARCHES = [
 
 const DIRECT_FEEDS = [
   { id: 'enab-baladi-direct', source: 'عنب بلدي', url: 'https://www.enabbaladi.net/feed/', country: 'syria', countryName: 'سوريا' },
-  { id: 'aawsat-main', source: 'الشرق الأوسط', url: 'https://aawsat.com/feed/news', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'bbc-world', source: 'BBC News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', country: 'international', countryName: 'دولي' },
   { id: 'aljazeera-en', source: 'الجزيرة الإنجليزية', url: 'https://www.aljazeera.com/xml/rss/all.xml', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'dw-world', source: 'دويتشه فيله (DW)', url: 'https://rss.dw.com/rdf/rss-en-world', country: 'international', countryName: 'دولي' },
@@ -56,7 +55,6 @@ const DIRECT_FEEDS = [
   ,{ id: 'sky-world', source: 'سكاي نيوز – العالم', url: 'https://feeds.skynews.com/feeds/rss/world.xml', country: 'international', countryName: 'دولي' }
   ,{ id: 'euronews-world', source: 'يورونيوز', url: 'https://www.euronews.com/rss?format=mrss&level=theme&name=news', country: 'international', countryName: 'دولي' }
   ,{ id: 'npr-world', source: 'NPR', url: 'https://feeds.npr.org/1001/rss.xml', country: 'international', countryName: 'دولي' }
-  ,{ id: 'nhk-world', source: 'NHK World', url: 'https://www3.nhk.or.jp/rssxml/news/globalnewsroom.xml', country: 'international', countryName: 'دولي' }
   ,{ id: 'cbc-world', source: 'CBC News', url: 'https://www.cbc.ca/webfeed/rss/rss-world', country: 'international', countryName: 'دولي' }
   ,{ id: 'aljazeera-arabic', source: 'الجزيرة', url: 'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9', country: 'arab', countryName: 'عربي وإقليمي' }
 ];
@@ -116,6 +114,15 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   { id:'arab-anadolu', source:'الأناضول', query:'site:aa.com.tr/ar (الشرق الأوسط OR سوريا OR العراق OR فلسطين OR لبنان)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-jordantimes', source:'جوردان تايمز', query:'site:jordantimes.com Middle East OR Jordan OR regional', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-iraqinews', source:'Iraqi News', query:'site:iraqinews.com Iraq OR Baghdad OR Kurdistan', country:'arab', countryName:'عربي وإقليمي' },
+  // Country-level regional searches widen coverage beyond one generic Middle East query.
+  { id:'arab-lebanon', source:'متابعة لبنان', query:'(لبنان OR بيروت OR طرابلس OR الجنوب اللبناني) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-palestine', source:'متابعة فلسطين', query:'(فلسطين OR غزة OR الضفة الغربية OR القدس) (أخبار OR سياسة OR ميدان OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-iraq', source:'متابعة العراق', query:'(العراق OR بغداد OR أربيل OR البصرة) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-jordan', source:'متابعة الأردن', query:'(الأردن OR عمّان OR العقبة) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-gulf', source:'متابعة الخليج', query:'(السعودية OR الإمارات OR قطر OR الكويت OR البحرين OR عُمان) (أخبار OR سياسة OR اقتصاد OR طاقة OR أمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-egypt', source:'متابعة مصر', query:'(مصر OR القاهرة OR الإسكندرية) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-yemen-sudan', source:'متابعة اليمن والسودان', query:'(اليمن OR السودان OR الخرطوم OR صنعاء) (أخبار OR سياسة OR أمن OR اقتصاد OR مفاوضات)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-north-africa', source:'متابعة المغرب العربي', query:'(ليبيا OR تونس OR الجزائر OR المغرب OR موريتانيا) (أخبار OR حكومة OR سياسة OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
   // International and Europe/America desks.
   { id:'world-bbc', source:'BBC World', query:'site:bbc.com/news/world', country:'international', countryName:'دولي' },
   { id:'world-sky', source:'Sky News', query:'site:news.sky.com/world', country:'international', countryName:'دولي' },
@@ -132,6 +139,15 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   { id:'world-dw', source:'Deutsche Welle', query:'site:dw.com/en', country:'international', countryName:'دولي' },
   { id:'world-europe', source:'أخبار أوروبا', query:'(European Union OR Europe OR Brussels OR France OR Germany OR UK) (politics OR government OR security OR diplomacy)', country:'europe', countryName:'أوروبا وأميركا' },
   { id:'world-americas', source:'أخبار أميركا', query:'(United States OR Washington OR Congress OR White House OR Canada) (politics OR government OR foreign policy)', country:'europe', countryName:'أوروبا وأميركا' }
+  // Country-level regional searches widen coverage beyond one generic Middle East query.
+  { id:'arab-lebanon', source:'متابعة لبنان', query:'(لبنان OR بيروت OR طرابلس OR الجنوب اللبناني) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-palestine', source:'متابعة فلسطين', query:'(فلسطين OR غزة OR الضفة الغربية OR القدس) (أخبار OR سياسة OR ميدان OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-iraq', source:'متابعة العراق', query:'(العراق OR بغداد OR أربيل OR البصرة) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-jordan', source:'متابعة الأردن', query:'(الأردن OR عمّان OR العقبة) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-gulf', source:'متابعة الخليج', query:'(السعودية OR الإمارات OR قطر OR الكويت OR البحرين OR عُمان) (أخبار OR سياسة OR اقتصاد OR طاقة OR أمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-egypt', source:'متابعة مصر', query:'(مصر OR القاهرة OR الإسكندرية) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-yemen-sudan', source:'متابعة اليمن والسودان', query:'(اليمن OR السودان OR الخرطوم OR صنعاء) (أخبار OR سياسة OR أمن OR اقتصاد OR مفاوضات)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-north-africa', source:'متابعة المغرب العربي', query:'(ليبيا OR تونس OR الجزائر OR المغرب OR موريتانيا) (أخبار OR حكومة OR سياسة OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
 ];
 
 function classify(text) {
