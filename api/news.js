@@ -2,7 +2,7 @@ const Parser = require('rss-parser');
 const crypto = require('crypto');
 const { arabicFields, needsArabic } = require('./_lib/arabic-translation');
 const parser = new Parser({
-  timeout: 4500,
+  timeout: 3500,
   headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+news monitoring)' }
 });
 
@@ -10,7 +10,7 @@ const parser = new Parser({
 let activeFeedRequests = 0;
 const feedRequestQueue = [];
 async function parseFeed(url) {
-  if (activeFeedRequests >= 15) await new Promise(resolve => feedRequestQueue.push(resolve));
+  if (activeFeedRequests >= 10) await new Promise(resolve => feedRequestQueue.push(resolve));
   activeFeedRequests++;
   try { return await parser.parseURL(url); }
   finally { activeFeedRequests--; const next = feedRequestQueue.shift(); if (next) next(); }
@@ -70,90 +70,41 @@ const DIRECT_FEEDS = [
 ];
 
 const PUBLISHER_SEARCHES = [
-  { id: 'ultra-syria-publisher', source: 'ألترا سوريا', query: 'site:ultrasyria.ultrasawt.com (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة OR اللاذقية)', country: 'syria', countryName: 'سوريا' },
-  { id: 'alaraby-syria', source: 'العربي الجديد – أخبار سورية', query: 'site:alaraby.co.uk/news/syria', country: 'syria', countryName: 'سوريا' },
-  { id: 'reuters-independent', source: 'رويترز', query: 'site:reuters.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
-  { id: 'afp-independent', source: 'وكالة فرانس برس (AFP)', query: 'site:afp.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
-  { id: 'ap-independent', source: 'أسوشيتد برس (AP)', query: 'site:apnews.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
-  { id: 'cnn-independent', source: 'CNN', query: 'site:cnn.com (Syria OR Syrian OR Damascus OR Middle East)', country: 'syria', countryName: 'سوريا' },
-  { id: 'arab-publishers', source: 'منصات عربية: الجزيرة والعربية والشرق والمشهد', query: '(site:aljazeera.net OR site:alarabiya.net OR site:skynewsarabia.com OR site:asharq.com OR site:almashhad.com)', country: 'arab', countryName: 'عربي وإقليمي' },
-  { id: 'syria-publishers', source: 'مصادر دولية حول سوريا', query: '(سوريا OR دمشق OR حلب) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:bbc.com OR site:aljazeera.net OR site:alarabiya.net)', country: 'syria', countryName: 'سوريا' },
-  { id: 'sana-publisher', source: 'وكالة سانا', query: 'site:sana.sy (سوريا OR دمشق OR حلب OR الحكومة OR مصرف سورية)', country: 'syria', countryName: 'سوريا' },
-  { id: 'central-bank-publisher', source: 'مصرف سوريا المركزي', query: 'site:cb.gov.sy (سوريا OR دمشق OR مصرف سورية OR الليرة)', country: 'syria', countryName: 'سوريا' },
-  { id: 'syria-tv-publisher', source: 'تلفزيون سوريا', query: 'site:syria.tv (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة)', country: 'syria', countryName: 'سوريا' },
-  { id: 'arab-newsrooms', source: 'مؤسسات إعلامية عربية', query: '(site:bbc.com/arabic OR site:dw.com/ar OR site:france24.com/ar OR site:asharq.com OR site:aawsat.com)', country: 'arab', countryName: 'عربي وإقليمي' }
-  ,{ id: 'anadolu-syria', source: 'وكالة الأناضول – أخبار سوريا', query: 'site:aa.com.tr (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
-  ,{ id: 'trt-arabi-syria', source: 'TRT عربي', query: 'site:trt.net.tr/arabic (سوريا OR السوريون OR دمشق OR حلب)', country: 'syria', countryName: 'سوريا' }
-  ,{ id: 'trt-arabi-region', source: 'TRT عربي', query: 'site:trt.net.tr/arabic (تركيا OR الشرق الأوسط OR المنطقة)', country: 'arab', countryName: 'عربي وإقليمي' }
-  ,{ id: 'trt-world-syria', source: 'TRT World', query: 'site:trtworld.com (Syria OR Syrian OR Damascus OR Aleppo)', country: 'syria', countryName: 'سوريا' }
-  ,{ id: 'trt-world', source: 'TRT World', query: 'site:trtworld.com', country: 'international', countryName: 'دولي' }
-  ,{ id: 'kozal-news', source: 'منصة كوزال', query: 'site:guzelo.net', country: 'syria', countryName: 'سوريا' }
+  { id:'ultra-syria-publisher', source:'ألترا سوريا', query:'site:ultrasyria.ultrasawt.com (سوريا OR دمشق OR حلب OR إدلب OR درعا OR السويداء OR الحسكة)', country:'syria', countryName:'سوريا' },
+  { id:'syria-wire-services', source:'وكالات دولية – سوريا', query:'(Syria OR Syrian OR Damascus OR Aleppo) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:cnn.com)', country:'syria', countryName:'سوريا' },
+  { id:'syria-tv-publisher', source:'تلفزيون سوريا', query:'site:syria.tv (سوريا OR دمشق OR حلب OR إدلب OR حمص OR درعا OR السويداء OR الحسكة)', country:'syria', countryName:'سوريا' },
+  { id:'syria-official-publisher', source:'سانا ومصرف سوريا المركزي', query:'(site:sana.sy OR site:cb.gov.sy) (سوريا OR دمشق OR حلب OR الحكومة OR المصرف OR الليرة)', country:'syria', countryName:'سوريا' },
+  { id:'syria-turkish-publishers', source:'الأناضول وTRT – سوريا', query:'(site:aa.com.tr OR site:trtworld.com OR site:trt.net.tr) (Syria OR Syrian OR سوريا OR دمشق OR حلب)', country:'syria', countryName:'سوريا' },
+  { id:'kozal-news', source:'منصة كوزال', query:'site:guzelo.net سوريا OR دمشق OR حلب', country:'syria', countryName:'سوريا' }
 ];
 
 // Expanded publisher coverage: source-specific Google News queries complement broad topic searches.
 const EXPANDED_PUBLISHER_SEARCHES = [
-  // Syria: local reporting, official news and independent regional coverage.
-  { id:'syria-enab-wide', source:'عنب بلدي', query:'site:enabbaladi.net سوريا OR دمشق OR حلب OR إدلب OR درعا OR السويداء', country:'syria', countryName:'سوريا' },
-  { id:'syria-almodon', source:'المدن', query:'site:almodon.com سوريا OR دمشق OR حلب OR الحكومة السورية', country:'syria', countryName:'سوريا' },
-  { id:'syria-aljazeera', source:'الجزيرة', query:'site:aljazeera.net سوريا OR دمشق OR حلب OR إدلب OR السويداء', country:'syria', countryName:'سوريا' },
-  { id:'syria-alhurra', source:'الحرة', query:'site:alhurra.com سوريا OR دمشق OR حلب OR شرق سوريا', country:'syria', countryName:'سوريا' },
-  { id:'syria-alaraby', source:'العربي الجديد', query:'site:alaraby.co.uk سوريا OR دمشق OR حلب OR إدلب OR درعا', country:'syria', countryName:'سوريا' },
-  { id:'syria-alarabiya', source:'العربية', query:'site:alarabiya.net سوريا OR دمشق OR حلب OR السويداء', country:'syria', countryName:'سوريا' },
-  { id:'syria-sky', source:'سكاي نيوز عربية', query:'site:skynewsarabia.com سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
-  { id:'syria-asharq', source:'الشرق للأخبار', query:'site:asharq.com سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
-  { id:'syria-bbc-arabic', source:'بي بي سي عربي', query:'site:bbc.com/arabic سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
-  { id:'syria-france24', source:'فرانس 24 عربي', query:'site:france24.com/ar سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
-  { id:'syria-dw-arabic', source:'دويتشه فيله عربي', query:'site:dw.com/ar سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
-  { id:'syria-northpress', source:'نورث برس', query:'site:northpressagency.com سوريا OR الحسكة OR القامشلي OR الرقة', country:'syria', countryName:'سوريا' },
-  { id:'syria-rozana', source:'روزنة', query:'site:rozana.fm سوريا OR دمشق OR حلب OR السويداء', country:'syria', countryName:'سوريا' },
-  { id:'syria-sana-en', source:'سانا', query:'site:sana.sy سوريا OR دمشق OR حلب OR الحكومة السورية', country:'syria', countryName:'سوريا' },
-  { id:'syria-syria-direct', source:'سوريا على طول', query:'site:syriadirect.org Syria OR Syrian OR Damascus OR Aleppo', country:'syria', countryName:'سوريا' },
-  // Arab region: publisher desks and country-level searches.
+  // Syria: local, regional and international desks.
+  { id:'syria-enab-wide', source:'عنب بلدي', query:'site:enabbaladi.net (سوريا OR دمشق OR حلب OR إدلب OR درعا OR السويداء)', country:'syria', countryName:'سوريا' },
+  { id:'syria-almodon', source:'المدن', query:'site:almodon.com (سوريا OR دمشق OR حلب OR الحكومة السورية)', country:'syria', countryName:'سوريا' },
+  { id:'syria-aljazeera', source:'الجزيرة', query:'site:aljazeera.net (سوريا OR دمشق OR حلب OR إدلب OR السويداء)', country:'syria', countryName:'سوريا' },
+  { id:'syria-alhurra', source:'الحرة', query:'site:alhurra.com (سوريا OR دمشق OR حلب OR شرق سوريا)', country:'syria', countryName:'سوريا' },
+  { id:'syria-alaraby', source:'العربي الجديد', query:'site:alaraby.co.uk (سوريا OR دمشق OR حلب OR إدلب OR درعا)', country:'syria', countryName:'سوريا' },
+  { id:'syria-alarabiya', source:'العربية', query:'site:alarabiya.net (سوريا OR دمشق OR حلب OR السويداء)', country:'syria', countryName:'سوريا' },
+  { id:'syria-asharq', source:'الشرق للأخبار', query:'site:asharq.com (سوريا OR دمشق OR حلب OR إدلب)', country:'syria', countryName:'سوريا' },
+  { id:'syria-bbc-arabic', source:'بي بي سي عربي', query:'site:bbc.com/arabic (سوريا OR دمشق OR حلب OR إدلب)', country:'syria', countryName:'سوريا' },
+  { id:'syria-rozana', source:'روزنة', query:'site:rozana.fm (سوريا OR دمشق OR حلب OR السويداء)', country:'syria', countryName:'سوريا' },
+  { id:'syria-syria-direct', source:'سوريا على طول', query:'site:syriadirect.org (Syria OR Syrian OR Damascus OR Aleppo)', country:'syria', countryName:'سوريا' },
+  // Regional desks: Levant, Gulf and wider Arab region.
   { id:'arab-aljazeera', source:'الجزيرة', query:'site:aljazeera.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج OR مصر)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-alhadath', source:'الحدث', query:'site:alarabiya.net/alhadath (لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-alhadath2', source:'الحدث', query:'site:alhadath.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-alsharq', source:'الشرق الأوسط', query:'site:aawsat.com (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-almonitor', source:'المونيتور', query:'site:al-monitor.com Middle East OR Lebanon OR Iraq OR Jordan OR Palestine OR Gulf', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-middleeasteye', source:'ميدل إيست آي', query:'site:middleeasteye.net Middle East OR Lebanon OR Palestine OR Iraq OR Jordan OR Yemen', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-national', source:'ذا ناشيونال', query:'site:thenationalnews.com Middle East OR Gulf OR Lebanon OR Iraq OR Jordan', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-alarabiyauk', source:'العربي الجديد', query:'site:alaraby.co.uk (لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج OR مصر)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-sky', source:'سكاي نيوز عربية', query:'site:skynewsarabia.com (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-almonitor', source:'المونيتور', query:'site:al-monitor.com (Middle East OR Lebanon OR Iraq OR Jordan OR Palestine OR Gulf)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-middleeasteye', source:'ميدل إيست آي', query:'site:middleeasteye.net (Middle East OR Lebanon OR Palestine OR Iraq OR Jordan OR Yemen)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-bbc', source:'بي بي سي عربي', query:'site:bbc.com/arabic (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-france24', source:'فرانس 24', query:'site:france24.com/ar (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-trt', source:'TRT عربي', query:'site:trt.net.tr/arabic (الشرق الأوسط OR تركيا OR لبنان OR فلسطين OR العراق)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-anadolu', source:'الأناضول', query:'site:aa.com.tr/ar (الشرق الأوسط OR سوريا OR العراق OR فلسطين OR لبنان)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-jordantimes', source:'جوردان تايمز', query:'site:jordantimes.com Middle East OR Jordan OR regional', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-iraqinews', source:'Iraqi News', query:'site:iraqinews.com Iraq OR Baghdad OR Kurdistan', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-lebanon', source:'متابعة لبنان', query:'(لبنان OR بيروت OR طرابلس OR الجنوب اللبناني) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-palestine', source:'متابعة فلسطين', query:'(فلسطين OR غزة OR الضفة الغربية OR القدس) (أخبار OR سياسة OR ميدان OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-iraq', source:'متابعة العراق', query:'(العراق OR بغداد OR أربيل OR البصرة) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-jordan', source:'متابعة الأردن', query:'(الأردن OR عمّان OR العقبة) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-gulf', source:'متابعة الخليج', query:'(السعودية OR الإمارات OR قطر OR الكويت OR البحرين OR عُمان) (أخبار OR سياسة OR اقتصاد OR طاقة OR أمن)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-egypt', source:'متابعة مصر', query:'(مصر OR القاهرة OR الإسكندرية) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-yemen-sudan', source:'متابعة اليمن والسودان', query:'(اليمن OR السودان OR الخرطوم OR صنعاء) (أخبار OR سياسة OR أمن OR اقتصاد OR مفاوضات)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-north-africa', source:'متابعة المغرب العربي', query:'(ليبيا OR تونس OR الجزائر OR المغرب OR موريتانيا) (أخبار OR حكومة OR سياسة OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  // International and Europe/America desks.
+  { id:'arab-anadolu', source:'الأناضول', query:'site:aa.com.tr/ar (الشرق الأوسط OR العراق OR فلسطين OR لبنان OR الأردن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-regional-wide', source:'متابعة الدول العربية', query:'(لبنان OR فلسطين OR العراق OR الأردن OR السعودية OR الإمارات OR قطر OR الكويت OR مصر OR اليمن OR السودان OR ليبيا) (أخبار OR سياسة OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  // International and Europe/America.
   { id:'world-bbc', source:'BBC World', query:'site:bbc.com/news/world', country:'international', countryName:'دولي' },
   { id:'world-sky', source:'Sky News', query:'site:news.sky.com/world', country:'international', countryName:'دولي' },
   { id:'world-euronews', source:'يورونيوز', query:'site:euronews.com (world OR Europe OR politics OR economy)', country:'international', countryName:'دولي' },
-  { id:'world-npr', source:'NPR', query:'site:npr.org world news OR politics OR international', country:'international', countryName:'دولي' },
-  { id:'world-cnn', source:'CNN', query:'site:cnn.com/world', country:'international', countryName:'دولي' },
-  { id:'world-independent', source:'The Independent', query:'site:independent.co.uk/news/world', country:'international', countryName:'دولي' },
-  { id:'world-politico', source:'Politico', query:'site:politico.com Europe OR world OR US politics', country:'europe', countryName:'أوروبا وأميركا' },
-  { id:'world-nytimes', source:'The New York Times', query:'site:nytimes.com/section/world', country:'international', countryName:'دولي' },
-  { id:'world-washingtonpost', source:'The Washington Post', query:'site:washingtonpost.com/world', country:'europe', countryName:'أوروبا وأميركا' },
-  { id:'world-cbc', source:'CBC News', query:'site:cbc.ca/news/world', country:'international', countryName:'دولي' },
-  { id:'world-nhk', source:'NHK World', query:'site:nhk.or.jp/nhkworld', country:'international', countryName:'دولي' },
-  { id:'world-france24', source:'France 24', query:'site:france24.com/en', country:'international', countryName:'دولي' },
-  { id:'world-dw', source:'Deutsche Welle', query:'site:dw.com/en', country:'international', countryName:'دولي' },
-  { id:'world-europe', source:'أخبار أوروبا', query:'(European Union OR Europe OR Brussels OR France OR Germany OR UK) (politics OR government OR security OR diplomacy)', country:'europe', countryName:'أوروبا وأميركا' },
-  { id:'world-americas', source:'أخبار أميركا', query:'(United States OR Washington OR Congress OR White House OR Canada) (politics OR government OR foreign policy)', country:'europe', countryName:'أوروبا وأميركا' },
-  { id:'world-africa', source:'أخبار أفريقيا', query:'(Africa OR African Union OR Nigeria OR Ethiopia OR Kenya OR South Africa) (politics OR government OR security OR economy)', country:'international', countryName:'دولي' },
-  { id:'world-asia', source:'أخبار آسيا والمحيط الهادئ', query:'(Asia OR China OR Japan OR India OR South Korea OR Australia) (politics OR government OR security OR economy)', country:'international', countryName:'دولي' },
-  { id:'world-latin-america', source:'أخبار أميركا اللاتينية', query:'(Latin America OR Brazil OR Mexico OR Argentina OR Venezuela) (politics OR government OR security OR economy)', country:'international', countryName:'دولي' },
-  { id:'world-un', source:'الأمم المتحدة والمنظمات الدولية', query:'(United Nations OR UN Security Council OR NATO OR European Commission OR World Health Organization) (statement OR resolution OR meeting OR report)', country:'international', countryName:'دولي' },
-  { id:'world-us-politics', source:'السياسة الأميركية', query:'(United States OR Washington OR White House OR Congress) (election OR government OR Congress OR foreign policy OR security)', country:'europe', countryName:'أوروبا وأميركا' },
-  { id:'world-eu-politics', source:'السياسة الأوروبية', query:'(European Union OR Brussels OR France OR Germany OR Britain OR Italy OR Spain) (government OR parliament OR election OR foreign policy OR security)', country:'europe', countryName:'أوروبا وأميركا' }
+  { id:'world-npr', source:'NPR', query:'site:npr.org (world OR politics OR international)', country:'international', countryName:'دولي' },
+  { id:'world-global-wire', source:'وكالات دولية', query:'(world OR Europe OR United States OR global) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:france24.com OR site:dw.com)', country:'international', countryName:'دولي' },
+  { id:'world-europe-america', source:'أخبار أوروبا وأميركا', query:'(European Union OR Europe OR Brussels OR France OR Germany OR Britain OR United States OR Washington OR Congress OR White House) (politics OR government OR security OR diplomacy)', country:'europe', countryName:'أوروبا وأميركا' }
 ];
 
 function classify(text) {
