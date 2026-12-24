@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
+const state = { articles: [], countries: [], selectedCountry: 'all', timeRange: '24h', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 state.economicArticles = [];
 let economicLoading = false;
 const REFRESH_INTERVAL = 5 * 60 * 1000;
@@ -85,8 +85,17 @@ function isRegionalNewsCountry(country) {
 function isInternationalNewsCountry(country) {
   return ['international', 'usa', 'russia', 'un', 'europe'].includes(country);
 }
+function selectedPeriodCutoff() {
+  const durations = { '24h': 24 * 60 * 60 * 1000, '3d': 3 * 24 * 60 * 60 * 1000, '7d': 7 * 24 * 60 * 60 * 1000 };
+  return Date.now() - (durations[state.timeRange] || durations['24h']);
+}
+function isWithinSelectedPeriod(item) {
+  const published = new Date(item.publishedAt || '').getTime();
+  return Number.isFinite(published) && published >= selectedPeriodCutoff() && published <= Date.now() + 5 * 60 * 1000;
+}
+function periodLabel() { return state.timeRange === '7d' ? 'آخر أسبوع' : state.timeRange === '3d' ? 'آخر 3 أيام' : 'آخر 24 ساعة'; }
 function getFiltered() {
-  let list = [...state.articles];
+  let list = [...state.articles].filter(isWithinSelectedPeriod);
   if (state.selectedCountry !== 'all') list = list.filter(a => a.country === state.selectedCountry);
   if (state.view === 'urgent') list = list.filter(a => a.importance !== 'عادي');
   if (state.view === 'saved') list = list.filter(a => state.saved.has(a.id));
@@ -120,14 +129,14 @@ function render() {
   if (state.view === 'sources') { renderSources(); return; }
   if (state.view === 'articles') { renderArticles(); return; }
   let list = getFiltered();
-  if (state.view === 'economic') { const q=$('search').value.trim().toLowerCase(); list=state.economicArticles.filter(a=>isEconomicNews(a) && (!q || `${a.title} ${a.description} ${a.source}`.toLowerCase().includes(q)) && ($('importance-filter').value==='all' || a.importance===$('importance-filter').value)); }
+  if (state.view === 'economic') { const q=$('search').value.trim().toLowerCase(); list=state.economicArticles.filter(a=>isWithinSelectedPeriod(a) && isEconomicNews(a) && (!q || `${a.title} ${a.description} ${a.source}`.toLowerCase().includes(q)) && ($('importance-filter').value==='all' || a.importance===$('importance-filter').value)); }
   $('stat-total').textContent = state.articles.length;
   $('stat-urgent').textContent = state.articles.filter(a => a.importance === 'عاجل').length;
   $('stat-important').textContent = state.articles.filter(a => a.importance === 'مهم').length;
   $('side-count').textContent = state.articles.length;
   $('results-count').textContent = `${list.length} مادة`;
   $('results-title').textContent = state.view === 'urgent' ? 'العاجل والأخبار المهمة' : state.view === 'saved' ? 'المحفوظات' : state.view === 'economic' ? 'الرصد الاقتصادي' : 'آخر التطورات';
-  $('results-subtitle').textContent = state.selectedCountry === 'all' ? 'توزيع الأخبار على ثلاثة مسارات تحريرية متزامنة' : `الأخبار المتعلقة بـ ${state.countries.find(c=>c.id===state.selectedCountry)?.name || ''}`;
+  $('results-subtitle').textContent = `${periodLabel()} · ` + (state.selectedCountry === 'all' ? 'توزيع الأخبار على ثلاثة مسارات تحريرية متزامنة' : `الأخبار المتعلقة بـ ${state.countries.find(c=>c.id===state.selectedCountry)?.name || ''}`);
   if (state.view === 'urgent') {
     // Keep the breaking-news desk genuinely current: never surface an old urgent tag as if it were breaking now.
     const urgentCutoff = Date.now() - 24 * 60 * 60 * 1000;
@@ -157,7 +166,7 @@ function render() {
 }
 
 function renderArticles() {
-  let items = [...state.editorialItems];
+  let items = [...state.editorialItems].filter(isWithinSelectedPeriod);
   if (state.selectedCountry !== 'all') items = items.filter(item => item.country === state.selectedCountry);
   const q = $('search').value.trim().toLowerCase();
   if (q) items = items.filter(item => `${item.title} ${item.description} ${item.source} ${item.author || ''}`.toLowerCase().includes(q));
@@ -504,10 +513,10 @@ async function loadEconomicNews() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الرصد الاقتصادي');
     const seen = new Set();
-    const cutoff24h = Date.now() - 24 * 60 * 60 * 1000;
+    const cutoff3d = Date.now() - 3 * 24 * 60 * 60 * 1000;
     state.economicArticles = (data.articles || []).filter(item => {
       const published = new Date(item.publishedAt || '').getTime();
-      if (!Number.isFinite(published) || published < cutoff24h || published > Date.now() + 5 * 60 * 1000) return false;
+      if (!Number.isFinite(published) || published < cutoff3d || published > Date.now() + 5 * 60 * 1000) return false;
       if (!isEconomicNews(item)) return false;
       const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
       if (!key || seen.has(key)) return false;
@@ -515,7 +524,7 @@ async function loadEconomicNews() {
       return true;
     }).sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
     $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
-    $('status').textContent = `وصلت ${state.economicArticles.length} مادة اقتصادية بعد إزالة التكرار. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من مسارات الرصد. ` : ''}${data.note || ''}`;
+    $('status').textContent = `وصلت ${state.economicArticles.length} مادة اقتصادية خلال آخر 3 أيام بعد إزالة التكرار. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من مسارات الرصد. ` : ''}${data.note || ''}`;
     render();
   } catch (error) {
     $('status').className = 'status-message error';
@@ -612,6 +621,7 @@ document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('cl
   if (state.view === 'economic') loadEconomicNews(); else if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else if (state.view==='alerts') renderAlerts(); else render();
 }));
 ['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():state.view==='alerts'?renderAlerts():render()));
+$('period-filter').addEventListener('change', () => { state.timeRange = $('period-filter').value; state.view === 'articles' ? renderArticles() : render(); });
 $('refresh').addEventListener('click',() => state.view==='economic'?loadEconomicNews():state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources(true):loadNews());
 if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Service worker registration failed',error));}
 if(notificationEnabled&&'Notification'in window&&Notification.permission==='granted')syncPushSubscription();
