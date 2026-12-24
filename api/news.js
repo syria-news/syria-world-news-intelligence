@@ -103,7 +103,7 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   // Arab region: add dedicated country and regional desks rather than relying on one broad query.
   { id:'arab-aljazeera', source:'الجزيرة', query:'site:aljazeera.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج OR مصر)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-alhadath', source:'الحدث', query:'site:alarabiya.net/alhadath (لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-alhadath2', source:'الحدث', query:'site: alhadath.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-alhadath2', source:'الحدث', query:'site:alhadath.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-alsharq', source:'الشرق الأوسط', query:'site:aawsat.com (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-almonitor', source:'المونيتور', query:'site:al-monitor.com Middle East OR Lebanon OR Iraq OR Jordan OR Palestine OR Gulf', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-middleeasteye', source:'ميدل إيست آي', query:'site:middleeasteye.net Middle East OR Lebanon OR Palestine OR Iraq OR Jordan OR Yemen', country:'arab', countryName:'عربي وإقليمي' },
@@ -372,10 +372,10 @@ module.exports = async (req, res) => {
     for (const bucket of Object.values(buckets)) bucket.sort(newestFirst);
     // Weighted caps preserve Syria priority without starving the other lanes.
     const balancedArticles = [
-      ...buckets.syria.slice(0, 35),
-      ...buckets.regional.slice(0, 20),
-      ...buckets.international.slice(0, 20),
-      ...buckets.other.slice(0, 5)
+      ...buckets.syria.slice(0, 50),
+      ...buckets.regional.slice(0, 40),
+      ...buckets.international.slice(0, 40),
+      ...buckets.other.slice(0, 10)
     ];
     articles.splice(0, articles.length, ...balancedArticles);
     // Enforce Arabic display for every returned item with bounded concurrency.
