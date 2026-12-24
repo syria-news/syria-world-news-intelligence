@@ -299,6 +299,8 @@ module.exports = async (req, res) => {
           id: stableId(country.id, item.link || title),
           title,
           description: description.slice(0, 420),
+          originalTitle: title,
+          originalDescription: description.slice(0, 420),
           url: item.link || '',
           source: sourceName,
           sourceLinks: [{ name: sourceName, url: item.link || '' }],
@@ -339,6 +341,8 @@ module.exports = async (req, res) => {
           id: stableId(feed.id, item.link || originalTitle),
           title,
           description,
+          originalTitle,
+          originalDescription,
           url: item.link || '',
           source,
           sourceLinks: [{ name: source, url: item.link || '' }],
@@ -365,6 +369,8 @@ module.exports = async (req, res) => {
         id: stableId(feed.id, item.link || originalTitle),
         title,
         description: originalDescription.slice(0, 420),
+        originalTitle,
+        originalDescription: originalDescription.slice(0, 420),
         url: item.link || '',
         source: sourceName,
         sourceLinks: [{ name: sourceName, url: item.link || '' }],
@@ -409,7 +415,7 @@ module.exports = async (req, res) => {
     ];
     articles.splice(0, articles.length, ...balancedArticles);
     // Enforce Arabic display for every returned item with bounded concurrency.
-    await mapWithConcurrency(articles, 12, async article => {
+    await mapWithConcurrency(articles, 5, async article => {
       const arabic = await arabicFields(article.title, article.description, article.source);
       article.title = arabic.title;
       article.description = arabic.description.slice(0, 420);
@@ -420,7 +426,7 @@ module.exports = async (req, res) => {
     // Merge exact-title duplicates instead of silently dropping secondary source links.
     const merged = new Map();
     for (const article of articles) {
-      const key = (article.title || '').toLowerCase()
+      const key = (article.translationFailed ? (article.originalTitle || article.url || article.id) : (article.title || '')).toLowerCase()
         .normalize('NFKC')
         .replace(/[\u064B-\u065F\u0670]/g, '')
         .replace(/ـ/g, '')
@@ -440,8 +446,10 @@ module.exports = async (req, res) => {
         existing.publishedAt = article.publishedAt;
       }
     }
-    const unique = [...merged.values()]
-      .sort((a, b) => {
+    const unique = [...merged.values()].map(article => {
+      const { originalTitle, originalDescription, ...publicArticle } = article;
+      return publicArticle;
+    }).sort((a, b) => {
         const rank = value => value === 'syria' ? 3 : ['arab', 'turkey', 'lebanon', 'iran', 'israel'].includes(value) ? 2 : ['international', 'usa', 'russia', 'un', 'europe'].includes(value) ? 1 : 0;
         return rank(b.country) - rank(a.country) ||
           ({ 'عاجل': 0, 'مهم': 1, 'عادي': 2 }[a.importance] - { 'عاجل': 0, 'مهم': 1, 'عادي': 2 }[b.importance]) ||
