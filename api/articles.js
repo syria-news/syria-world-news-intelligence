@@ -201,9 +201,23 @@ module.exports = async (req,res) => {
       const pieces=translated.split(/\n\s*\n/);
       return {...item,title:pieces[0]||item.title,description:(pieces.slice(1).join(' ')||item.description||'').slice(0,520)};
     }));
-    const unique = [...new Map(articles.filter(a=>a.title).map(a=>[a.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),a])).values()]
-      .sort((a,b)=>({syria:0,arab:1,international:2}[a.country]-{syria:0,arab:1,international:2}[b.country]) || (a.importance==='مهم'?-1:1) || new Date(b.publishedAt||0)-new Date(a.publishedAt||0))
-      .slice(0,260);
+    const uniqueItems = [...new Map(articles.filter(a=>a.title).map(a=>[a.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),a])).values()];
+    // Do not let the Syria and Arab lanes consume the global-analysis quota.
+    // Keep a separate editorial quota for each lane, then let the UI sort within it.
+    const editorialBuckets = { syria: [], arab: [], international: [] };
+    for (const item of uniqueItems) {
+      const lane = item.country === 'syria' ? 'syria' : item.country === 'arab' ? 'arab' : 'international';
+      editorialBuckets[lane].push(item);
+    }
+    const editorialSort = (a,b) =>
+      ({'مهم':0,'عادي':1}[a.importance] ?? 2) - ({'مهم':0,'عادي':1}[b.importance] ?? 2) ||
+      new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
+    for (const lane of Object.values(editorialBuckets)) lane.sort(editorialSort);
+    const unique = [
+      ...editorialBuckets.syria.slice(0,100),
+      ...editorialBuckets.arab.slice(0,100),
+      ...editorialBuckets.international.slice(0,100)
+    ];
     return res.status(200).json({articles:unique,total:unique.length,updatedAt:new Date().toISOString(),failedFeeds:results.filter(r=>r.status==='rejected').length,note:'تجميع آلي أولي للمقالات والتحليلات؛ يلزم تقييم تحريري للأهمية قبل الاعتماد.'});
   } catch(error) {
     return res.status(502).json({error:'تعذر جلب المقالات حالياً',details:error.message});
