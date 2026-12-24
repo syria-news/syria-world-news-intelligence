@@ -81,7 +81,13 @@ const SEARCHES = [
   { id:'world-atlanticcouncil', query:'site:atlanticcouncil.org (analysis OR commentary OR report) global OR Europe OR United States', country:'international', countryName:'دولي' },
   { id:'world-wilsoncenter', query:'site:wilsoncenter.org (analysis OR commentary OR research) world OR international', country:'international', countryName:'دولي' },
   { id:'world-voa-analysis', query:'site:voanews.com (analysis OR explainer OR special report) world OR Africa OR Asia', country:'international', countryName:'دولي' },
-  { id:'world-foreignpolicy-europe', query:'site:politico.com (analysis OR briefing OR policy) Europe OR United States', country:'international', countryName:'دولي' }
+  { id:'world-foreignpolicy-europe', query:'site:politico.com (analysis OR briefing OR policy) Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-arabic-global-analysis', query:'(تحليل OR رأي OR مقال OR قراءة OR تقرير OR تحقيق) (أميركا OR أوروبا OR الصين OR روسيا OR أوكرانيا OR أفريقيا OR آسيا OR الأمم المتحدة)', country:'international', countryName:'دولي' },
+  { id:'world-english-global-analysis', query:'(analysis OR opinion OR commentary OR explainer OR briefing OR report) (United States OR Europe OR China OR Russia OR Ukraine OR Africa OR Asia)', country:'international', countryName:'دولي' },
+  { id:'world-europe-opinion', query:'(تحليل OR رأي OR مقال OR analysis OR opinion) (الاتحاد الأوروبي OR بريطانيا OR فرنسا OR ألمانيا OR إيطاليا OR إسبانيا)', country:'international', countryName:'دولي' },
+  { id:'world-us-opinion', query:'(تحليل OR رأي OR مقال OR analysis OR opinion) (الولايات المتحدة OR واشنطن OR البيت الأبيض OR الكونغرس)', country:'international', countryName:'دولي' },
+  { id:'world-asia-africa-analysis', query:'(analysis OR opinion OR commentary OR تحليل OR رأي) (Asia OR Africa OR China OR India OR Japan OR Nigeria OR South Africa)', country:'international', countryName:'دولي' },
+  { id:'world-global-institutes', query:'(analysis OR research OR policy brief OR report) (site:brookings.edu OR site:csis.org OR site:chathamhouse.org OR site:rand.org OR site:lowyinstitute.org)', country:'international', countryName:'دولي' }
 ];
 const GUARDIAN_OPINION = 'https://www.theguardian.com/commentisfree/rss';
 const ALMODON_RSS = 'https://www.almodon.com/rss';
@@ -137,7 +143,7 @@ module.exports = async (req,res) => {
         return !isSyria(text);
       }).slice(0,MAX_ITEMS_PER_SEARCH).map(item => {
         const rawTitle = clean(item.title || '');
-        const suffix = rawTitle.match(/\\s(?:-|–|—|\\|)\\s*([^|–—-]+)$/);
+        const suffix = rawTitle.match(/\s(?:-|–|—|\|)\s*([^|–—-]+)$/);
         const sourceName = item.source?.name || (suffix ? clean(suffix[1]) : 'مصدر صحفي');
         const title = !item.source?.name && suffix ? rawTitle.slice(0, suffix.index).trim() : rawTitle;
         const description = clean(item.contentSnippet || item.content || item.summary || '').slice(0,520);
