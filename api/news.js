@@ -98,7 +98,7 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   { id:'syria-rozana', source:'روزنة', query:'site:rozana.fm سوريا OR دمشق OR حلب OR السويداء', country:'syria', countryName:'سوريا' },
   { id:'syria-sana-en', source:'سانا', query:'site:sana.sy سوريا OR دمشق OR حلب OR الحكومة السورية', country:'syria', countryName:'سوريا' },
   { id:'syria-syria-direct', source:'سوريا على طول', query:'site:syriadirect.org Syria OR Syrian OR Damascus OR Aleppo', country:'syria', countryName:'سوريا' },
-  // Arab region: add dedicated country and regional desks rather than relying on one broad query.
+  // Arab region: publisher desks and country-level searches.
   { id:'arab-aljazeera', source:'الجزيرة', query:'site:aljazeera.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج OR مصر)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-alhadath', source:'الحدث', query:'site:alarabiya.net/alhadath (لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-alhadath2', source:'الحدث', query:'site:alhadath.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
@@ -114,7 +114,6 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   { id:'arab-anadolu', source:'الأناضول', query:'site:aa.com.tr/ar (الشرق الأوسط OR سوريا OR العراق OR فلسطين OR لبنان)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-jordantimes', source:'جوردان تايمز', query:'site:jordantimes.com Middle East OR Jordan OR regional', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-iraqinews', source:'Iraqi News', query:'site:iraqinews.com Iraq OR Baghdad OR Kurdistan', country:'arab', countryName:'عربي وإقليمي' },
-  // Country-level regional searches widen coverage beyond one generic Middle East query.
   { id:'arab-lebanon', source:'متابعة لبنان', query:'(لبنان OR بيروت OR طرابلس OR الجنوب اللبناني) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-palestine', source:'متابعة فلسطين', query:'(فلسطين OR غزة OR الضفة الغربية OR القدس) (أخبار OR سياسة OR ميدان OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
   { id:'arab-iraq', source:'متابعة العراق', query:'(العراق OR بغداد OR أربيل OR البصرة) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
@@ -138,16 +137,13 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   { id:'world-france24', source:'France 24', query:'site:france24.com/en', country:'international', countryName:'دولي' },
   { id:'world-dw', source:'Deutsche Welle', query:'site:dw.com/en', country:'international', countryName:'دولي' },
   { id:'world-europe', source:'أخبار أوروبا', query:'(European Union OR Europe OR Brussels OR France OR Germany OR UK) (politics OR government OR security OR diplomacy)', country:'europe', countryName:'أوروبا وأميركا' },
-  { id:'world-americas', source:'أخبار أميركا', query:'(United States OR Washington OR Congress OR White House OR Canada) (politics OR government OR foreign policy)', country:'europe', countryName:'أوروبا وأميركا' }
-  // Country-level regional searches widen coverage beyond one generic Middle East query.
-  { id:'arab-lebanon', source:'متابعة لبنان', query:'(لبنان OR بيروت OR طرابلس OR الجنوب اللبناني) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-palestine', source:'متابعة فلسطين', query:'(فلسطين OR غزة OR الضفة الغربية OR القدس) (أخبار OR سياسة OR ميدان OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-iraq', source:'متابعة العراق', query:'(العراق OR بغداد OR أربيل OR البصرة) (أخبار OR حكومة OR برلمان OR أمن OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-jordan', source:'متابعة الأردن', query:'(الأردن OR عمّان OR العقبة) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-gulf', source:'متابعة الخليج', query:'(السعودية OR الإمارات OR قطر OR الكويت OR البحرين OR عُمان) (أخبار OR سياسة OR اقتصاد OR طاقة OR أمن)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-egypt', source:'متابعة مصر', query:'(مصر OR القاهرة OR الإسكندرية) (أخبار OR حكومة OR برلمان OR اقتصاد OR خارجية)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-yemen-sudan', source:'متابعة اليمن والسودان', query:'(اليمن OR السودان OR الخرطوم OR صنعاء) (أخبار OR سياسة OR أمن OR اقتصاد OR مفاوضات)', country:'arab', countryName:'عربي وإقليمي' },
-  { id:'arab-north-africa', source:'متابعة المغرب العربي', query:'(ليبيا OR تونس OR الجزائر OR المغرب OR موريتانيا) (أخبار OR حكومة OR سياسة OR اقتصاد)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'world-americas', source:'أخبار أميركا', query:'(United States OR Washington OR Congress OR White House OR Canada) (politics OR government OR foreign policy)', country:'europe', countryName:'أوروبا وأميركا' },
+  { id:'world-africa', source:'أخبار أفريقيا', query:'(Africa OR African Union OR Nigeria OR Ethiopia OR Kenya OR South Africa) (politics OR government OR security OR economy)', country:'international', countryName:'دولي' },
+  { id:'world-asia', source:'أخبار آسيا والمحيط الهادئ', query:'(Asia OR China OR Japan OR India OR South Korea OR Australia) (politics OR government OR security OR economy)', country:'international', countryName:'دولي' },
+  { id:'world-latin-america', source:'أخبار أميركا اللاتينية', query:'(Latin America OR Brazil OR Mexico OR Argentina OR Venezuela) (politics OR government OR security OR economy)', country:'international', countryName:'دولي' },
+  { id:'world-un', source:'الأمم المتحدة والمنظمات الدولية', query:'(United Nations OR UN Security Council OR NATO OR European Commission OR World Health Organization) (statement OR resolution OR meeting OR report)', country:'international', countryName:'دولي' },
+  { id:'world-us-politics', source:'السياسة الأميركية', query:'(United States OR Washington OR White House OR Congress) (election OR government OR Congress OR foreign policy OR security)', country:'europe', countryName:'أوروبا وأميركا' },
+  { id:'world-eu-politics', source:'السياسة الأوروبية', query:'(European Union OR Brussels OR France OR Germany OR Britain OR Italy OR Spain) (government OR parliament OR election OR foreign policy OR security)', country:'europe', countryName:'أوروبا وأميركا' }
 ];
 
 function classify(text) {
