@@ -272,7 +272,7 @@ module.exports = async (req, res) => {
     const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
-      const items = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 1) : req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 18 : MAX_ITEMS_PER_FEED);
+      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 18 : MAX_ITEMS_PER_FEED);
       return Promise.all(items.map(async item => {
         const rawTitle = cleanHtml(item.title || '');
         const sourceName = item.source?.name || publisherFromTitle(rawTitle, feed.source);
@@ -375,7 +375,7 @@ module.exports = async (req, res) => {
         ...directResults.map((r, i) => r.status === 'rejected' ? { name: directTargets[i].source, error: r.reason?.message || 'unknown' } : null),
         ...publisherResults.map((r, i) => r.status === 'rejected' ? { name: publisherTargets[i].source, error: r.reason?.message || 'unknown' } : null)
       ].filter(Boolean),
-      note: economicMode ? 'هذا الرصد مخصص لآخر 24 ساعة؛ العدد يعكس المواد التي أمكن جمعها فعلياً بعد التصفية وإزالة التكرار.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
+      note: economicMode ? 'هذا الرصد الاقتصادي يشمل آخر 3 أيام؛ العدد يعكس المواد التي أمكن جمعها فعلياً بعد التصفية وإزالة التكرار.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
     });
   } catch (error) {
     return res.status(502).json({ error: 'تعذر جلب الأخبار حالياً', details: error.message });
