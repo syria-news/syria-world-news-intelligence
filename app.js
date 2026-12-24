@@ -576,7 +576,7 @@ async function loadNews() {
     inspectNewAlerts(data.articles || []);
     lastSuccessfulLoad = Date.now();
     $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
-    $('status').textContent = `${data.total} مادة جرى جمعها. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من خلاصات الرصد.` : ''} ${data.note || ''}`;
+    $('status').textContent = `${state.articles.length} مادة جرى جمعها من المسارات المجمّعة. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من خلاصات الرصد الأساسية.` : ''} ${data.note || ''}`;
     render();
   } catch (error) {
     $('status').className = 'status-message error'; $('status').textContent = `${error.message}. تحقق من اتصال الموقع أو أعد المحاولة.`;
