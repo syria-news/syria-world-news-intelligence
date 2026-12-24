@@ -113,13 +113,19 @@ function getFiltered() {
   return list;
 }
 function isEconomicNews(item) {
-  const title = String(item.title || '').toLowerCase();
-  // Social-benefit or faction-related salary arrangements are news/political items,
-  // not economic coverage unless the headline is explicitly about the wider economy.
-  if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\s+(?:لل|عن)/.test(title)) return false;
-  const strongEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|دولار|عملة|عملات|ذهب|أسعار النفط|النفط|الغاز|الكهرباء|الطاقة|الوقود|محروقات|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|oil prices|gold prices|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/;
-  const contextualEconomic = /رواتب|أجور|أجور العاملين|معيشة|أسعار|غلاء|تكلفة|معاشات/;
-  return strongEconomic.test(title) || (contextualEconomic.test(title) && /سوريا|السوري|الاقتصاد|الموازنة|الأسعار|التضخم|المعيشة|العملة|السوق|المالية/.test(title));
+  return /^(?:true)$/i.test(String(item.economicVerified || '')) ||
+    (function () {
+      const text = `${item.title || ''} ${item.description || ''}`.toLowerCase();
+      if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\\s+(?:لل|عن)/.test(text)) return false;
+      const military = /صاروخ|صواريخ|مسيرة|مسيّرة|قصف|غارة|هجوم|اشتباك|معارك|مقتل|اغتيال|تفجير|انفجار|حرب|مسلحون|مقاتلون|missile|airstrike|military strike|attack|killed|clashes|bombing/i.test(text);
+      const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
+      const commodityWithContext = /نفط|غاز|كهرباء|طاقة|وقود|محروقات|oil|gas|energy|electricity|fuel/i.test(text) &&
+        /سعر|أسعار|ارتفاع|انخفاض|إنتاج|إمدادات|إمداد|تصدير|استيراد|استثمار|عقد|اتفاق|مشروع|محطة|مصفاة|شبكة|تعرفة|استهلاك|مخزون|سوق|أسواق|price|prices|production|supply|export|import|investment|contract|project|refinery|pipeline|tariff|consumption|stocks|market/i.test(text);
+      const agriculture = /زراعة|زراعي|قمح|محاصيل|ثروة حيوانية|إنتاج زراعي|agriculture|agricultural|crops|livestock/i.test(text) &&
+        /إنتاج|حصاد|أسعار|تصدير|استيراد|مخزون|استثمار|دعم|تمويل|production|harvest|prices|exports|imports|investment|funding/i.test(text);
+      if (military && !/اقتصاد|أسعار|سعر|أسواق|استثمار|إنتاج|صادرات|واردات|تجارة|نفط|غاز|طاقة|oil prices|market|production|trade|investment|economy|economic/i.test(text)) return false;
+      return clearEconomic || commodityWithContext || agriculture;
+    })();
 }
 function newsCardMarkup(a) {
   const image = (a.media || []).find(item => item.type === 'image' && item.url)?.url;
