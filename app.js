@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const state = { articles: [], countries: [], selectedCountry: 'all', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
+state.economicArticles = [];
+let economicLoading = false;
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 const ALERTS_KEY='alain-alerts-v1', WATCH_KEY='alain-watchwords-v1', NOTIFY_KEY='alain-browser-notifications-v1';
 let alertItems=JSON.parse(localStorage.getItem(ALERTS_KEY)||'[]');
@@ -101,8 +103,10 @@ function getFiltered() {
   return list;
 }
 function isEconomicNews(item) {
-  const text = ((item.category||'')+' '+(item.title||'')+' '+(item.description||'')+' '+(item.source||'')).toLowerCase();
-  return /اقتصاد|اقتصادي|اقتصادية|مال|مالي|مالية|مصرف|بنك|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|ليرة|دولار|عملة|عملات|ذهب|نفط|غاز|طاقة|وقود|بورصة|أسهم|سندات|تضخم|فائدة|نمو اقتصادي|economy|economic|finance|financial|market|markets|oil|gold|currency|currencies|banking|trade|investment|inflation|interest rate/.test(text);
+  // Economic eligibility is decided from the headline, not the full description
+  // or publisher name; broad substring matches previously admitted unrelated stories.
+  const title = String(item.title || '').toLowerCase();
+  return /اقتصاد|اقتصادي|اقتصادية|اقتصادياً|اقتصاديا|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|دولار|عملة|عملات|ذهب|أسعار النفط|النفط|الغاز|الكهرباء|الطاقة|الوقود|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|رواتب|أجور|غلاء|أسعار السلع|تكلفة المعيشة|economy|economic|finance|financial|market|markets|oil prices|gold prices|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt|wages/.test(title);
 }
 function newsCardMarkup(a) {
   const image = (a.media || []).find(item => item.type === 'image' && item.url)?.url;
@@ -113,7 +117,7 @@ function render() {
   if (state.view === 'sources') { renderSources(); return; }
   if (state.view === 'articles') { renderArticles(); return; }
   let list = getFiltered();
-  if (state.view === 'economic') { const q=$('search').value.trim().toLowerCase(); list=state.articles.filter(a=>isEconomicNews(a) && (!q || `${a.title} ${a.description} ${a.source}`.toLowerCase().includes(q)) && ($('importance-filter').value==='all' || a.importance===$('importance-filter').value)); }
+  if (state.view === 'economic') { const q=$('search').value.trim().toLowerCase(); list=state.economicArticles.filter(a=>isEconomicNews(a) && (!q || `${a.title} ${a.description} ${a.source}`.toLowerCase().includes(q)) && ($('importance-filter').value==='all' || a.importance===$('importance-filter').value)); }
   $('stat-total').textContent = state.articles.length;
   $('stat-urgent').textContent = state.articles.filter(a => a.importance === 'عاجل').length;
   $('stat-important').textContent = state.articles.filter(a => a.importance === 'مهم').length;
@@ -484,6 +488,39 @@ function renderAlerts(){
  $('send-push-test').addEventListener('click',async()=>{const button=$('send-push-test');button.disabled=true;try{if(!('Notification'in window)||Notification.permission!=='granted')throw new Error('فعّل إشعارات المتصفح وامنح الإذن أولاً.');const registration=await getPushRegistration();const subscription=await registration.pushManager.getSubscription();if(!subscription)throw new Error('لم يُسجّل هذا المتصفح بعد. اضغط تفعيل إشعارات المتصفح أولاً.');const response=await fetch('/api/push-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:subscription.toJSON()})});const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر إرسال الاختبار');$('status').textContent='تم إرسال الإشعار التجريبي. تحقق من إشعارات جهازك.';}catch(error){$('status').textContent=error.message||'تعذر إرسال الإشعار التجريبي.';}finally{button.disabled=false;}});
  $('clear-alerts').addEventListener('click',()=>{alertItems=[];localStorage.setItem(ALERTS_KEY,'[]');updateAlertCount();renderAlerts();});
 }
+async function loadEconomicNews() {
+  if (economicLoading) return;
+  economicLoading = true;
+  const refresh = $('refresh');
+  refresh.disabled = true;
+  refresh.innerHTML = '<span>↻</span> جارٍ تحديث الرصد الاقتصادي';
+  $('status').className = 'status-message';
+  $('status').textContent = 'جارٍ جمع الأخبار من مسارات اقتصادية سورية وعربية ودولية...';
+  try {
+    const response = await fetch('/api/news?mode=economic');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر جلب الرصد الاقتصادي');
+    const seen = new Set();
+    state.economicArticles = (data.articles || []).filter(item => {
+      if (!isEconomicNews(item)) return false;
+      const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+    $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
+    $('status').textContent = `وصلت ${state.economicArticles.length} مادة اقتصادية بعد إزالة التكرار. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من مسارات الرصد. ` : ''}${data.note || ''}`;
+    render();
+  } catch (error) {
+    $('status').className = 'status-message error';
+    $('status').textContent = `${error.message}. أعد المحاولة بعد قليل.`;
+  } finally {
+    refresh.disabled = false;
+    refresh.innerHTML = '<span>↻</span> تحديث الرصد';
+    economicLoading = false;
+  }
+}
+
 async function loadNews() {
   if (isLoading) return;
   isLoading = true;
@@ -566,10 +603,10 @@ document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('cl
   state.view = btn.dataset.view; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
   $('alerts-panel').hidden=state.view!=='alerts';
   $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':state.view==='trending'?'متداول':state.view==='alerts'?'التنبيهات':state.view==='photos'?'الصور':'موجز الأخبار';
-  if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else if (state.view==='alerts') renderAlerts(); else render();
+  if (state.view === 'economic') loadEconomicNews(); else if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else if (state.view==='alerts') renderAlerts(); else render();
 }));
 ['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():state.view==='alerts'?renderAlerts():render()));
-$('refresh').addEventListener('click',() => state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources(true):loadNews());
+$('refresh').addEventListener('click',() => state.view==='economic'?loadEconomicNews():state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources(true):loadNews());
 if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Service worker registration failed',error));}
 if(notificationEnabled&&'Notification'in window&&Notification.permission==='granted')syncPushSubscription();
 updateClock();
