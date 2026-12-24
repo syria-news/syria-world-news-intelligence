@@ -15,11 +15,43 @@ const SEARCHES = [
   { id: 'publisher-editorial', query: '(سوريا OR الشرق الأوسط) (تحليل OR رأي OR مقال OR analysis OR opinion) (site:alaraby.co.uk OR site:ultrasyria.ultrasawt.com OR site:enabbaladi.net OR site:syria.tv OR site:afp.com OR site:theguardian.com OR site:aljazeera.net OR site:almodon.com)', country: 'syria', countryName: 'سوريا' },
   { id: 'syria-analysis', query: 'سوريا تحليل سياسي OR قراءة سياسية OR مقال رأي OR وجهة نظر', country: 'syria', countryName: 'سوريا' },
   { id: 'syria-publishers', query: '(سوريا OR دمشق OR حلب) (تحليل OR رأي OR مقال OR تحقيق) (site:almodon.com OR site:syria.tv OR site:alaraby.co.uk OR site:aljazeera.net OR site:ultrasyria.ultrasawt.com OR site:enabbaladi.net)', country: 'syria', countryName: 'سوريا' },
-  { id: 'regional-analysis', query: '(لبنان OR فلسطين OR العراق OR تركيا OR إيران OR الشرق الأوسط) (تحليل OR رأي OR مقال OR وجهة نظر)', country: 'arab', countryName: 'عربي وإقليمي' }
+  { id: 'regional-analysis', query: '(لبنان OR فلسطين OR العراق OR تركيا OR إيران OR الشرق الأوسط) (تحليل OR رأي OR مقال OR وجهة نظر)', country: 'arab', countryName: 'عربي وإقليمي' },
+  // Syrian affairs: specialist research, local reporting and regional policy analysis.
+  { id:'syria-carnegie', query:'site:carnegie-mec.org Syria (analysis OR commentary OR policy OR سوريا)', country:'syria', countryName:'سوريا' },
+  { id:'syria-ecfr', query:'site:ecfr.eu Syria (analysis OR policy OR commentary)', country:'syria', countryName:'سوريا' },
+  { id:'syria-crisisgroup', query:'site:crisisgroup.org Syria (analysis OR report OR commentary)', country:'syria', countryName:'سوريا' },
+  { id:'syria-mei', query:'site:mei.edu Syria (analysis OR policy OR commentary)', country:'syria', countryName:'سوريا' },
+  { id:'syria-washingtoninstitute', query:'site:washingtoninstitute.org Syria (analysis OR policy OR commentary)', country:'syria', countryName:'سوريا' },
+  { id:'syria-atlanticcouncil', query:'site:atlanticcouncil.org Syria (analysis OR commentary OR policy)', country:'syria', countryName:'سوريا' },
+  { id:'syria-syriadirect', query:'site:syriadirect.org Syria (analysis OR report OR investigation OR explainer)', country:'syria', countryName:'سوريا' },
+  { id:'syria-enabbaladi-analysis', query:'site:enabbaladi.net (تحليل OR رأي OR تحقيق OR قراءة) سوريا', country:'syria', countryName:'سوريا' },
+  { id:'syria-almodon-analysis', query:'site:almodon.com (تحليل OR رأي OR مقال OR قراءة) سوريا', country:'syria', countryName:'سوريا' },
+  { id:'syria-ultra-analysis', query:'site:ultrasyria.ultrasawt.com (تحليل OR رأي OR مقال OR قراءة)', country:'syria', countryName:'سوريا' },
+  // Middle East and regional perspectives.
+  { id:'regional-almonitor', query:'site:al-monitor.com (analysis OR opinion OR commentary) Middle East', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-middleeasteye', query:'site:middleeasteye.net (analysis OR opinion OR commentary) Middle East', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-jadaliyya', query:'site:jadaliyya.com (analysis OR commentary OR opinion) Arab OR Middle East', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-arabcenter', query:'site:arabcenterdc.org (analysis OR policy OR commentary) Middle East', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-aljazeera-center', query:'site:studies.aljazeera.net (تحليل OR دراسة OR ورقة OR سوريا OR الشرق الأوسط)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-national', query:'site:thenationalnews.com (analysis OR opinion OR commentary) Middle East OR Gulf', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-arabnews', query:'site:arabnews.com (opinion OR analysis OR commentary) Middle East', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'regional-chatham', query:'site:chathamhouse.org Middle East (analysis OR research OR commentary)', country:'arab', countryName:'عربي وإقليمي' },
+  // Europe and America: research institutes and established editorial desks.
+  { id:'world-foreignaffairs', query:'site:foreignaffairs.com (analysis OR essay OR opinion) world OR foreign policy', country:'international', countryName:'دولي' },
+  { id:'world-cfr', query:'site:cfr.org (analysis OR expert brief OR backgrounder) world OR foreign policy', country:'international', countryName:'دولي' },
+  { id:'world-brookings', query:'site:brookings.edu (analysis OR commentary OR policy) international OR world', country:'international', countryName:'دولي' },
+  { id:'world-csis', query:'site:csis.org (analysis OR commentary OR report) world OR international', country:'international', countryName:'دولي' },
+  { id:'world-ecfr', query:'site:ecfr.eu (analysis OR commentary OR policy) Europe OR world', country:'international', countryName:'دولي' },
+  { id:'world-ft-analysis', query:'site:ft.com (analysis OR opinion OR big read) world OR Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-guardian-opinion', query:'site:theguardian.com/commentisfree (world OR Europe OR America) opinion', country:'international', countryName:'دولي' },
+  { id:'world-bbc-analysis', query:'site:bbc.com/news (analysis OR explainer OR in-depth) world OR Europe', country:'international', countryName:'دولي' },
+  { id:'world-economist', query:'site:economist.com (analysis OR briefing OR leaders) world OR Europe OR America', country:'international', countryName:'دولي' },
+  { id:'world-iiss', query:'site:iiss.org (analysis OR strategic commentary) world OR security OR international', country:'international', countryName:'دولي' }
 ];
 const GUARDIAN_OPINION = 'https://www.theguardian.com/commentisfree/rss';
 const ALMODON_RSS = 'https://www.almodon.com/rss';
 const MAX_AGE_DAYS = 30;
+const MAX_ITEMS_PER_SEARCH = 45;
 function clean(value='') { return String(value).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim(); }
 function recent(item) {
   const date = new Date(item.isoDate || item.pubDate || 0).getTime();
@@ -67,7 +99,7 @@ module.exports = async (req,res) => {
         if (feed.country === 'syria') return isSyria(text);
         if (feed.country === 'arab') return isRegional(text) && !isSyria(text);
         return !isSyria(text) && !isRegional(text);
-      }).slice(0,35).map(item => {
+      }).slice(0,MAX_ITEMS_PER_SEARCH).map(item => {
         const title = clean(item.title || '');
         const description = clean(item.contentSnippet || item.content || item.summary || '').slice(0,520);
         const combined = title + ' ' + description;
@@ -111,7 +143,7 @@ module.exports = async (req,res) => {
     }));
     const unique = [...new Map(articles.filter(a=>a.title).map(a=>[a.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),a])).values()]
       .sort((a,b)=>({syria:0,arab:1,international:2}[a.country]-{syria:0,arab:1,international:2}[b.country]) || (a.importance==='مهم'?-1:1) || new Date(b.publishedAt||0)-new Date(a.publishedAt||0))
-      .slice(0,180);
+      .slice(0,260);
     return res.status(200).json({articles:unique,total:unique.length,updatedAt:new Date().toISOString(),failedFeeds:results.filter(r=>r.status==='rejected').length,note:'تجميع آلي أولي للمقالات والتحليلات؛ يلزم تقييم تحريري للأهمية قبل الاعتماد.'});
   } catch(error) {
     return res.status(502).json({error:'تعذر جلب المقالات حالياً',details:error.message});
