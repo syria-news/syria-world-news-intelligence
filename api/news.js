@@ -21,10 +21,10 @@ const WATCHLIST = [
 ];
 
 const ECONOMIC_WATCHLIST = [
-  { id: 'syria', name: 'سوريا', query: '(اقتصاد سوريا OR الاقتصاد السوري OR الليرة السورية OR سعر صرف الليرة OR مصرف سورية المركزي OR البنك المركزي السوري OR الموازنة السورية OR الاستثمار في سوريا OR التجارة السورية OR النفط والغاز في سوريا OR الكهرباء في سوريا)' },
-  { id: 'arab', name: 'عربي وإقليمي', query: '(اقتصاد السعودية OR اقتصاد الإمارات OR اقتصاد قطر OR اقتصاد الكويت OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR اقتصاد الخليج OR أسعار النفط OR أوبك OR التجارة والاستثمار في الشرق الأوسط)' },
+  { id: 'syria', name: 'سوريا', query: '(اقتصاد سوريا OR الاقتصاد السوري OR الليرة السورية OR سعر صرف الليرة OR مصرف سورية المركزي OR البنك المركزي السوري OR الموازنة السورية OR الاستثمار في سوريا OR التجارة السورية OR النفط والغاز في سوريا OR الكهرباء في سوريا OR أسعار المحروقات في سوريا OR أسعار المواد الغذائية في سوريا OR أسعار العقارات في سوريا OR الصناعة السورية OR الزراعة السورية OR الصادرات السورية OR الاستيراد في سوريا OR رواتب الموظفين في سوريا OR الضرائب في سوريا)' },
+  { id: 'arab', name: 'عربي وإقليمي', query: '(اقتصاد السعودية OR اقتصاد الإمارات OR اقتصاد قطر OR اقتصاد الكويت OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR اقتصاد الخليج OR أسعار النفط OR أوبك OR التجارة والاستثمار في الشرق الأوسط OR البورصة السعودية OR سوق الأسهم الإماراتي OR أسعار الذهب في الخليج OR البنك المركزي المصري OR الدينار الأردني OR الموازنة العراقية OR الغاز في قطر OR الطاقة في الخليج)' },
   { id: 'turkey', name: 'تركيا', query: '(الاقتصاد التركي OR الليرة التركية OR البنك المركزي التركي OR التضخم في تركيا OR التجارة التركية OR الاستثمار في تركيا OR أسعار الفائدة في تركيا)' },
-  { id: 'international', name: 'دولي', query: '(الاقتصاد العالمي OR الأسواق العالمية OR أسعار الفائدة OR التضخم العالمي OR التجارة العالمية OR أسعار الذهب OR أسعار النفط OR البنوك المركزية OR global economy OR world markets)' },
+  { id: 'international', name: 'دولي', query: '(الاقتصاد العالمي OR الأسواق العالمية OR أسعار الفائدة OR التضخم العالمي OR التجارة العالمية OR أسعار الذهب OR أسعار النفط OR البنوك المركزية OR global economy OR world markets OR stock markets OR Federal Reserve OR European Central Bank OR inflation data OR oil market OR global trade OR bond yields OR currencies)' },
   { id: 'europe', name: 'أوروبا وأميركا', query: '(اقتصاد أوروبا OR اقتصاد أميركا OR الاحتياطي الفيدرالي OR البنك المركزي الأوروبي OR وول ستريت OR أسواق الأسهم OR التضخم في أميركا OR الاقتصاد الأوروبي OR اقتصاد بريطانيا)' }
 ];
 
@@ -33,6 +33,10 @@ const ECONOMIC_PUBLISHER_SEARCHES = [
   { id: 'arab-economy', source: 'مصادر اقتصادية عربية', query: '(اقتصاد الخليج OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR أسعار النفط OR أوبك OR الأسواق العربية) (site:alarabiya.net OR site:asharq.com OR site:aawsat.com OR site:aljazeera.net OR site:skynewsarabia.com OR site:alaraby.co.uk OR site:argaam.com OR site:cnbcarabia.com OR site:mubasher.info OR site:aleqt.com OR site:al-khaleej.com)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'turkey-economy', source: 'مصادر اقتصادية تركية', query: '(الاقتصاد التركي OR الليرة التركية OR البنك المركزي التركي OR التضخم OR أسعار الفائدة) (site:aa.com.tr OR site:trt.net.tr OR site:hurriyetdailynews.com OR site:dailysabah.com)', country: 'turkey', countryName: 'تركيا' },
   { id: 'world-economy', source: 'وكالات ومؤسسات اقتصادية دولية', query: '(global economy OR world markets OR inflation OR central banks OR oil prices OR gold prices OR trade) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:theguardian.com OR site:dw.com OR site:france24.com OR site:bloomberg.com OR site:cnbc.com OR site:ft.com OR site:imf.org OR site:worldbank.org OR site:opec.org)', country: 'international', countryName: 'دولي' },
+  { id: 'arab-markets-specialist', source: 'مصادر الأسواق والمال العربية', query: '(سوق الأسهم OR البورصة OR نتائج الشركات OR أرباح الشركات OR أسعار الذهب OR أسعار النفط OR العملات OR المصارف OR التمويل OR الاكتتابات OR الصكوك OR السندات) (site:argaam.com OR site:cnbcarabia.com OR site:mubasher.info OR site:aleqt.com OR site: almaal.org OR site:enterprise.news)', country: 'arab', countryName: 'عربي وإقليمي' },
+  { id: 'regional-economy-broad', source: 'اقتصاد المنطقة والطاقة', query: '(الاقتصاد OR الأسواق OR الاستثمار OR التجارة OR الطاقة OR النفط OR الغاز OR التضخم OR أسعار الفائدة) (السعودية OR الإمارات OR قطر OR الكويت OR الأردن OR العراق OR لبنان OR مصر OR الخليج)', country: 'arab', countryName: 'عربي وإقليمي' },
+  { id: 'syria-livelihood-economy', source: 'الاقتصاد والمعيشة في سوريا', query: '(أسعار OR معيشة OR خبز OR محروقات OR كهرباء OR زراعة OR صناعة OR تجارة OR استيراد OR تصدير OR رواتب OR أجور OR استثمار) سوريا (اقتصاد OR السوق OR الأسعار OR المعيشة)', country: 'syria', countryName: 'سوريا' },
+  { id: 'global-markets-specialist', source: 'مصادر الأسواق العالمية', query: '(markets OR stocks OR bonds OR currencies OR inflation OR central bank OR oil OR gold OR trade OR earnings OR economy) (Reuters OR Bloomberg OR CNBC OR Financial Times OR Wall Street)', country: 'international', countryName: 'دولي' },
   { id: 'europe-us-economy', source: 'اقتصاد أوروبا وأميركا', query: '(اقتصاد أوروبا OR اقتصاد أميركا OR الاحتياطي الفيدرالي OR البنك المركزي الأوروبي OR وول ستريت OR أسواق الأسهم OR التضخم) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:cnbc.com OR site:cnn.com)', country: 'europe', countryName: 'أوروبا وأميركا' }
 ];
 
@@ -268,7 +272,7 @@ module.exports = async (req, res) => {
     const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
-      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, MAX_ITEMS_PER_FEED);
+      const items = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 1) : req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 18 : MAX_ITEMS_PER_FEED);
       return Promise.all(items.map(async item => {
         const rawTitle = cleanHtml(item.title || '');
         const sourceName = item.source?.name || publisherFromTitle(rawTitle, feed.source);
@@ -371,7 +375,7 @@ module.exports = async (req, res) => {
         ...directResults.map((r, i) => r.status === 'rejected' ? { name: directTargets[i].source, error: r.reason?.message || 'unknown' } : null),
         ...publisherResults.map((r, i) => r.status === 'rejected' ? { name: publisherTargets[i].source, error: r.reason?.message || 'unknown' } : null)
       ].filter(Boolean),
-      note: economicMode ? 'رصد اقتصادي مخصص من استعلامات اقتصادية ومصادر متخصصة؛ التصنيف آلي أولي ويحتاج مراجعة تحريرية.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
+      note: economicMode ? 'هذا الرصد مخصص لآخر 24 ساعة؛ العدد يعكس المواد التي أمكن جمعها فعلياً بعد التصفية وإزالة التكرار.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
     });
   } catch (error) {
     return res.status(502).json({ error: 'تعذر جلب الأخبار حالياً', details: error.message });
