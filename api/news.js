@@ -114,13 +114,14 @@ function isEconomicStory(title = '', description = '') {
   const text = `${title} ${description}`.toLowerCase();
   if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\s+(?:لل|عن)/.test(text)) return false;
   const military = /صاروخ|صواريخ|مسيرة|مسيّرة|قصف|غارة|هجوم|اشتباك|معارك|مقتل|اغتيال|تفجير|انفجار|حرب|مسلحون|مقاتلون|missile|airstrike|military strike|attack|killed|clashes|bombing/i.test(text);
-  const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
+  const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|تمويل|ائتمان|ودائع|أرباح|خسائر|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|stock market|exports|imports|budget|debt|credit|deposits|earnings|profits/i.test(text);
+  const bankEconomic = /مصرف|بنك|البنك المركزي|central bank|bank/i.test(text) && /فائدة|سعر الصرف|عملة|تضخم|سياسة نقدية|قرض|تمويل|ائتمان|ودائع|أرباح|خسائر|سندات|احتياطي|interest|exchange rate|currency|inflation|monetary policy|loan|credit|deposit|profit|bond|reserves/i.test(text);
   const commodityWithContext = /نفط|غاز|كهرباء|طاقة|وقود|محروقات|oil|gas|energy|electricity|fuel/i.test(text) &&
     /سعر|أسعار|ارتفاع|انخفاض|إنتاج|إمدادات|إمداد|تصدير|استيراد|استثمار|عقد|اتفاق|مشروع|محطة|مصفاة|شبكة|تعرفة|استهلاك|مخزون|سوق|أسواق|price|prices|production|supply|export|import|investment|contract|project|refinery|pipeline|tariff|consumption|stocks|market/i.test(text);
   const agriculture = /زراعة|زراعي|قمح|محاصيل|ثروة حيوانية|إنتاج زراعي|agriculture|agricultural|crops|livestock/i.test(text) &&
     /إنتاج|حصاد|أسعار|تصدير|استيراد|مخزون|استثمار|دعم|تمويل|production|harvest|prices|exports|imports|investment|funding/i.test(text);
   if (military && !/اقتصاد|أسعار|سعر|أسواق|استثمار|إنتاج|صادرات|واردات|تجارة|نفط|غاز|طاقة|oil prices|market|production|trade|investment|economy|economic/i.test(text)) return false;
-  return clearEconomic || commodityWithContext || agriculture;
+  return clearEconomic || bankEconomic || commodityWithContext || agriculture;
 }
 
 function inferEconomicDesk(article) {
