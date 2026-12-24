@@ -1,4 +1,6 @@
 const sources = require('../data/sources.json');
+const { arabicFields } = require('./_lib/arabic-translation');
+const { collectFacebook } = require('./_lib/facebook-collector');
 
 function decodeHtml(value = '') {
   return String(value)
@@ -22,10 +24,15 @@ async function latestFromChannel(source, platform) {
   if (!response.ok) throw new Error('Telegram HTTP ' + response.status);
   const html = await response.text();
   const candidates = [...html.matchAll(/<div class="tgme_widget_message_wrap[^"]*"[^>]*>[\s\S]*?(?=<div class="tgme_widget_message_wrap|$)/g)];
-  return candidates.slice(-8).map(match => {
+  return Promise.all(candidates.slice(-8).map(async match => {
     const block = match[0];
     const postId = (block.match(/data-post="([^"]+)"/) || [])[1];
     const date = (block.match(/<time[^>]*datetime="([^"]+)"/) || [])[1];
+    const publishedTime = date ? new Date(date).getTime() : NaN;
+    const now = Date.now();
+    const freshnessCutoff = now - 7 * 24 * 60 * 60 * 1000;
+    // Never treat an undated or old Telegram post as newly observed content.
+    if (!Number.isFinite(publishedTime) || publishedTime < freshnessCutoff || publishedTime > now + 5 * 60 * 1000) return null;
     const messageMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     const description = plainText(messageMatch ? messageMatch[1] : '');
     const imageMatch = block.match(/<img[^>]+src="([^"]+)"[^>]*class="tgme_widget_message_photo"/);
@@ -35,11 +42,12 @@ async function latestFromChannel(source, platform) {
     const photoPresent = /tgme_widget_message_photo_wrap|tgme_widget_message_photo/.test(block);
     const mediaType = videoMatch ? 'video' : (photoPresent && mediaUrl) ? 'image' : 'text';
     const media = videoMatch ? [{type:'video',thumbnail:mediaUrl,url:postId ? 'https://t.me/' + postId : platform.url}] : mediaType === 'image' ? [{type:'image',url:mediaUrl}] : [];
-    const title = description ? description.split('\n')[0].slice(0, 180) : 'منشور من قناة ' + source.name;
     if (!postId && !date && !description) return null;
-    return { sourceId:source.id, sourceName:source.name, platform:'Telegram', title, description, media, mediaType,
-      publishedAt:date || null, url:postId ? 'https://t.me/' + postId : platform.url, observedAt:new Date().toISOString() };
-  }).filter(Boolean);
+    const originalTitle = description ? description.split('\n')[0].slice(0, 180) : 'منشور من قناة ' + source.name;
+    const arabic = await arabicFields(originalTitle, description, source.name);
+    return { sourceId:source.id, sourceName:source.name, platform:'Telegram', title:arabic.title, description:arabic.description, media, mediaType,
+      publishedAt:date || null, url:postId ? 'https://t.me/' + postId : platform.url, observedAt:new Date().toISOString(), translationFailed:arabic.translationFailed };
+  })).then(items => items.filter(Boolean));
 }
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=180, stale-while-revalidate=300');
@@ -48,12 +56,18 @@ module.exports = async (req, res) => {
     .filter(platform => platform.name === 'Telegram')
     .map(platform => ({ source, platform })));
   const results = await Promise.allSettled(targets.map(({ source, platform }) => latestFromChannel(source, platform)));
-  const posts = results.flatMap(result => result.status === 'fulfilled' && result.value ? result.value : []);
+  const telegramPosts = results.flatMap(result => result.status === 'fulfilled' && result.value ? result.value : []);
+  let facebook = { posts: [], checked: 0, configured: 0, failed: 0, sourceStats: [], status: 'unavailable' };
+  try { facebook = await collectFacebook(); }
+  catch (error) { facebook = { posts: [], checked: 0, configured: 0, failed: 1, sourceStats: [], status: 'error', message: error.message }; }
+  const posts = [...telegramPosts, ...(facebook.posts || [])].sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
   return res.status(200).json({
-    posts,
-    checked: targets.length,
-    available: posts.length,
-    failed: results.filter(result => result.status === 'rejected').length,
+    posts, checked: targets.length + (facebook.checked || 0), available: posts.length,
+    failed: results.filter(result => result.status === 'rejected').length + (facebook.failed || 0),
+    platforms: {
+      Telegram: { checked: targets.length, posts: telegramPosts.length, status: 'active' },
+      Facebook: { checked: facebook.checked || 0, configured: facebook.configured || 0, posts: (facebook.posts || []).length, failed: facebook.failed || 0, status: facebook.status, message: facebook.message || '', sources: facebook.sourceStats || [] }
+    },
     updatedAt: new Date().toISOString()
   });
 };
