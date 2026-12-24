@@ -1,6 +1,6 @@
 {
   "title": "المصادر الرسمية",
-  "updatedAt": "2026-12-24T05:35:16.147Z",
+  "updatedAt": "2026-12-24T06:53:42.324Z",
   "groups": [
     "مؤسسات الدولة",
     "المحافظات السورية",
@@ -11,7 +11,8 @@
     "المواقع والوكالات الدولية",
     "المصادر العربية والإقليمية",
     "المصادر التركية",
-    "أعضاء مجلس الشعب"
+    "أعضاء مجلس الشعب",
+    "مصادر اقتصادية"
   ],
   "sources": [
     {
@@ -1453,6 +1454,140 @@
         {
           "name": "RSS",
           "url": "https://www.project-syndicate.org/rss"
+        }
+      ]
+    },
+    {
+      "id": "mubasher-economic",
+      "name": "مباشر",
+      "group": "مصادر اقتصادية",
+      "kind": "منصة أخبار وأسواق مالية عربية",
+      "description": "متابعة أخبار البورصات والأسواق والشركات في المنطقة العربية عبر خلاصات RSS مباشرة.",
+      "status": "مرتبط بخلاصات RSS لأسواق السعودية ومصر ودبي وأبوظبي",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.mubasher.info/"
+        },
+        {
+          "name": "RSS – السعودية",
+          "url": "https://www.mubasher.info/TDWL/rssStoryList.html"
+        },
+        {
+          "name": "RSS – مصر",
+          "url": "https://www.mubasher.info/EGX/rssStoryList.html"
+        },
+        {
+          "name": "RSS – دبي",
+          "url": "https://www.mubasher.info/DFM/rssStoryList.html"
+        },
+        {
+          "name": "RSS – أبوظبي",
+          "url": "https://www.mubasher.info/ADX/rssStoryList.html"
+        }
+      ]
+    },
+    {
+      "id": "argaam-economic",
+      "name": "أرقام",
+      "group": "مصادر اقتصادية",
+      "kind": "منصة أخبار وأسواق مالية سعودية وخليجية",
+      "description": "أخبار الشركات والأسواق والقطاعات والبيانات المالية في السعودية والمنطقة.",
+      "status": "تُلتقط أخبارها عبر بحث الناشر ضمن الرصد الاقتصادي",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.argaam.com/"
+        },
+        {
+          "name": "دليل RSS",
+          "url": "https://www.argaam.com/en/rss"
+        }
+      ]
+    },
+    {
+      "id": "cnbc-arabia-economic",
+      "name": "CNBC عربية",
+      "group": "مصادر اقتصادية",
+      "kind": "قناة ومنصة أخبار اقتصادية عربية",
+      "description": "متابعة أخبار الاقتصاد والأسواق والمال والأعمال في المنطقة.",
+      "status": "تُلتقط أخبارها عبر بحث الناشر ضمن الرصد الاقتصادي",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.cnbcarabia.com/"
+        }
+      ]
+    },
+    {
+      "id": "asharq-business-economic",
+      "name": "الشرق بلومبرغ",
+      "group": "مصادر اقتصادية",
+      "kind": "منصة أخبار اقتصادية ومالية",
+      "description": "تغطية الأسواق والطاقة والشركات والاقتصاد الإقليمي والدولي.",
+      "status": "تُلتقط أخبارها عبر بحث الناشر ضمن الرصد الاقتصادي",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://asharqbusiness.com/"
+        }
+      ]
+    },
+    {
+      "id": "cnbc-global-economic",
+      "name": "CNBC",
+      "group": "مصادر اقتصادية",
+      "kind": "شبكة أخبار اقتصادية ومالية دولية",
+      "description": "تغطية الأعمال والاقتصاد والأسواق العالمية عبر خلاصات RSS مباشرة.",
+      "status": "مرتبط بخلاصتي الأعمال والاقتصاد",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.cnbc.com/"
+        },
+        {
+          "name": "RSS – الأعمال",
+          "url": "https://www.cnbc.com/id/10001147/device/rss/rss.html"
+        },
+        {
+          "name": "RSS – الاقتصاد",
+          "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html"
+        }
+      ]
+    },
+    {
+      "id": "financial-times-economic",
+      "name": "Financial Times",
+      "group": "مصادر اقتصادية",
+      "kind": "صحيفة دولية متخصصة بالأعمال والاقتصاد",
+      "description": "متابعة أخبار الشركات والأسواق والاقتصاد العالمي.",
+      "status": "مرتبط بخلاصة RSS للشركات",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.ft.com/"
+        },
+        {
+          "name": "RSS – الشركات",
+          "url": "https://www.ft.com/companies?format=rss"
+        }
+      ]
+    },
+    {
+      "id": "economist-finance",
+      "name": "The Economist",
+      "group": "مصادر اقتصادية",
+      "kind": "مجلة دولية متخصصة بالاقتصاد والمال",
+      "description": "تحليلات وتقارير حول الاقتصاد العالمي والتمويل والأسواق.",
+      "status": "مرتبط بخلاصة RSS للاقتصاد والمال",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.economist.com/"
+        },
+        {
+          "name": "RSS – الاقتصاد والمال",
+          "url": "https://www.economist.com/finance-and-economics/rss.xml"
         }
       ]
     }
