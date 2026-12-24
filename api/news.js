@@ -2,7 +2,7 @@ const Parser = require('rss-parser');
 const crypto = require('crypto');
 const { arabicFields, needsArabic } = require('./_lib/arabic-translation');
 const parser = new Parser({
-  timeout: 7500,
+  timeout: 9500,
   headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+news monitoring)' }
 });
 
@@ -32,11 +32,11 @@ const ECONOMIC_PUBLISHER_SEARCHES = [
   { id: 'syria-economy', source: 'مصادر اقتصادية سورية', query: '(اقتصاد سوريا OR الليرة السورية OR مصرف سورية المركزي OR أسعار السلع في سوريا OR الاستثمار في سوريا) (site:sana.sy OR site:syria.tv OR site:enabbaladi.net OR site:alaraby.co.uk OR site:almodon.com OR site:syrianobserver.com)', country: 'syria', countryName: 'سوريا' },
   { id: 'arab-economy', source: 'مصادر اقتصادية عربية', query: '(اقتصاد الخليج OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR أسعار النفط OR أوبك OR الأسواق العربية) (site:alarabiya.net OR site:asharq.com OR site:aawsat.com OR site:aljazeera.net OR site:skynewsarabia.com OR site:alaraby.co.uk OR site:argaam.com OR site:cnbcarabia.com OR site:mubasher.info OR site:aleqt.com OR site:al-khaleej.com)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'turkey-economy', source: 'مصادر اقتصادية تركية', query: '(الاقتصاد التركي OR الليرة التركية OR البنك المركزي التركي OR التضخم OR أسعار الفائدة) (site:aa.com.tr OR site:trt.net.tr OR site:hurriyetdailynews.com OR site:dailysabah.com)', country: 'turkey', countryName: 'تركيا' },
-  { id: 'world-economy', source: 'وكالات ومؤسسات اقتصادية دولية', query: '(global economy OR world markets OR inflation OR central banks OR oil prices OR gold prices OR trade) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:theguardian.com OR site:dw.com OR site:france24.com OR site:bloomberg.com OR site:cnbc.com OR site:ft.com OR site:imf.org OR site:worldbank.org OR site:opec.org)', country: 'international', countryName: 'دولي' },
-  { id: 'arab-markets-specialist', source: 'مصادر الأسواق والمال العربية', query: '(سوق الأسهم OR البورصة OR نتائج الشركات OR أرباح الشركات OR أسعار الذهب OR أسعار النفط OR العملات OR المصارف OR التمويل OR الاكتتابات OR الصكوك OR السندات) (site:argaam.com OR site:cnbcarabia.com OR site:mubasher.info OR site:aleqt.com OR site: almaal.org OR site:enterprise.news)', country: 'arab', countryName: 'عربي وإقليمي' },
+  { id: 'world-economy', source: 'وكالات ومؤسسات اقتصادية دولية', query: '(global economy OR world markets OR inflation OR central banks OR oil prices OR gold prices OR trade) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:theguardian.com OR site:dw.com OR site:france24.com OR site:bloomberg.com OR site:cnbc.com OR site:imf.org OR site:worldbank.org OR site:opec.org OR site:ecb.europa.eu OR site:federalreserve.gov)', country: 'international', countryName: 'دولي' },
+  { id: 'arab-markets-specialist', source: 'مصادر الأسواق والمال العربية', query: '(سوق الأسهم OR البورصة OR نتائج الشركات OR أرباح الشركات OR أسعار الذهب OR أسعار النفط OR العملات OR المصارف OR التمويل OR الاكتتابات OR الصكوك OR السندات) (site:argaam.com OR site:cnbcarabia.com OR site:mubasher.info OR site:aleqt.com OR site:almaal.org OR site:enterprise.news)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'regional-economy-broad', source: 'اقتصاد المنطقة والطاقة', query: '(الاقتصاد OR الأسواق OR الاستثمار OR التجارة OR الطاقة OR النفط OR الغاز OR التضخم OR أسعار الفائدة) (السعودية OR الإمارات OR قطر OR الكويت OR الأردن OR العراق OR لبنان OR مصر OR الخليج)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'syria-livelihood-economy', source: 'الاقتصاد والمعيشة في سوريا', query: '(أسعار OR معيشة OR خبز OR محروقات OR كهرباء OR زراعة OR صناعة OR تجارة OR استيراد OR تصدير OR رواتب OR أجور OR استثمار) سوريا (اقتصاد OR السوق OR الأسعار OR المعيشة)', country: 'syria', countryName: 'سوريا' },
-  { id: 'global-markets-specialist', source: 'مصادر الأسواق العالمية', query: '(markets OR stocks OR bonds OR currencies OR inflation OR central bank OR oil OR gold OR trade OR earnings OR economy) (Reuters OR Bloomberg OR CNBC OR Financial Times OR Wall Street)', country: 'international', countryName: 'دولي' },
+  { id: 'global-markets-specialist', source: 'مصادر الأسواق العالمية', query: '(markets OR stocks OR bonds OR currencies OR inflation OR central bank OR oil OR gold OR trade OR earnings OR economy) (site:reuters.com OR site:bloomberg.com OR site:cnbc.com OR site:ft.com OR site:wsj.com)', country: 'international', countryName: 'دولي' },
   { id: 'europe-us-economy', source: 'اقتصاد أوروبا وأميركا', query: '(اقتصاد أوروبا OR اقتصاد أميركا OR الاحتياطي الفيدرالي OR البنك المركزي الأوروبي OR وول ستريت OR أسواق الأسهم OR التضخم) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:cnbc.com OR site:cnn.com)', country: 'europe', countryName: 'أوروبا وأميركا' }
 ];
 
@@ -52,6 +52,13 @@ const DIRECT_FEEDS = [
   ,{ id: 'anadolu-world', source: 'وكالة الأناضول التركية – العالم', url: 'https://www.aa.com.tr/tr/rss/default?cat=dunya', country: 'turkey', countryName: 'تركيا' }
   ,{ id: 'trt-haber-breaking', source: 'TRT Haber', url: 'https://www.trthaber.com/sondakika_articles.rss', country: 'turkey', countryName: 'تركيا' }
   ,{ id: 'trt-haber-world', source: 'TRT Haber – العالم', url: 'https://www.trthaber.com/dunya_articles.rss', country: 'turkey', countryName: 'تركيا' }
+  ,{ id: 'bbc-arabic', source: 'بي بي سي عربي', url: 'https://feeds.bbci.co.uk/arabic/rss.xml', country: 'arab', countryName: 'عربي وإقليمي' }
+  ,{ id: 'sky-world', source: 'سكاي نيوز – العالم', url: 'https://feeds.skynews.com/feeds/rss/world.xml', country: 'international', countryName: 'دولي' }
+  ,{ id: 'euronews-world', source: 'يورونيوز', url: 'https://www.euronews.com/rss?format=mrss&level=theme&name=news', country: 'international', countryName: 'دولي' }
+  ,{ id: 'npr-world', source: 'NPR', url: 'https://feeds.npr.org/1001/rss.xml', country: 'international', countryName: 'دولي' }
+  ,{ id: 'nhk-world', source: 'NHK World', url: 'https://www3.nhk.or.jp/rssxml/news/globalnewsroom.xml', country: 'international', countryName: 'دولي' }
+  ,{ id: 'cbc-world', source: 'CBC News', url: 'https://www.cbc.ca/webfeed/rss/rss-world', country: 'international', countryName: 'دولي' }
+  ,{ id: 'aljazeera-arabic', source: 'الجزيرة', url: 'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9', country: 'arab', countryName: 'عربي وإقليمي' }
 ];
 
 const PUBLISHER_SEARCHES = [
@@ -73,6 +80,58 @@ const PUBLISHER_SEARCHES = [
   ,{ id: 'trt-world-syria', source: 'TRT World', query: 'site:trtworld.com (Syria OR Syrian OR Damascus OR Aleppo)', country: 'syria', countryName: 'سوريا' }
   ,{ id: 'trt-world', source: 'TRT World', query: 'site:trtworld.com', country: 'international', countryName: 'دولي' }
   ,{ id: 'kozal-news', source: 'منصة كوزال', query: 'site:guzelo.net', country: 'syria', countryName: 'سوريا' }
+];
+
+// Expanded publisher coverage: source-specific Google News queries complement broad topic searches.
+const EXPANDED_PUBLISHER_SEARCHES = [
+  // Syria: local reporting, official news and independent regional coverage.
+  { id:'syria-enab-wide', source:'عنب بلدي', query:'site:enabbaladi.net سوريا OR دمشق OR حلب OR إدلب OR درعا OR السويداء', country:'syria', countryName:'سوريا' },
+  { id:'syria-almodon', source:'المدن', query:'site:almodon.com سوريا OR دمشق OR حلب OR الحكومة السورية', country:'syria', countryName:'سوريا' },
+  { id:'syria-aljazeera', source:'الجزيرة', query:'site:aljazeera.net سوريا OR دمشق OR حلب OR إدلب OR السويداء', country:'syria', countryName:'سوريا' },
+  { id:'syria-alhurra', source:'الحرة', query:'site:alhurra.com سوريا OR دمشق OR حلب OR شرق سوريا', country:'syria', countryName:'سوريا' },
+  { id:'syria-alaraby', source:'العربي الجديد', query:'site:alaraby.co.uk سوريا OR دمشق OR حلب OR إدلب OR درعا', country:'syria', countryName:'سوريا' },
+  { id:'syria-alarabiya', source:'العربية', query:'site:alarabiya.net سوريا OR دمشق OR حلب OR السويداء', country:'syria', countryName:'سوريا' },
+  { id:'syria-sky', source:'سكاي نيوز عربية', query:'site:skynewsarabia.com سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
+  { id:'syria-asharq', source:'الشرق للأخبار', query:'site:asharq.com سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
+  { id:'syria-bbc-arabic', source:'بي بي سي عربي', query:'site:bbc.com/arabic سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
+  { id:'syria-france24', source:'فرانس 24 عربي', query:'site:france24.com/ar سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
+  { id:'syria-dw-arabic', source:'دويتشه فيله عربي', query:'site:dw.com/ar سوريا OR دمشق OR حلب OR إدلب', country:'syria', countryName:'سوريا' },
+  { id:'syria-northpress', source:'نورث برس', query:'site:northpressagency.com سوريا OR الحسكة OR القامشلي OR الرقة', country:'syria', countryName:'سوريا' },
+  { id:'syria-rozana', source:'روزنة', query:'site:rozana.fm سوريا OR دمشق OR حلب OR السويداء', country:'syria', countryName:'سوريا' },
+  { id:'syria-sana-en', source:'سانا', query:'site:sana.sy سوريا OR دمشق OR حلب OR الحكومة السورية', country:'syria', countryName:'سوريا' },
+  { id:'syria-syria-direct', source:'سوريا على طول', query:'site:syriadirect.org Syria OR Syrian OR Damascus OR Aleppo', country:'syria', countryName:'سوريا' },
+  // Arab region: add dedicated country and regional desks rather than relying on one broad query.
+  { id:'arab-aljazeera', source:'الجزيرة', query:'site:aljazeera.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج OR مصر)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-alhadath', source:'الحدث', query:'site:alarabiya.net/alhadath (لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-alhadath2', source:'الحدث', query:'site: alhadath.net (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-alsharq', source:'الشرق الأوسط', query:'site:aawsat.com (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-almonitor', source:'المونيتور', query:'site:al-monitor.com Middle East OR Lebanon OR Iraq OR Jordan OR Palestine OR Gulf', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-middleeasteye', source:'ميدل إيست آي', query:'site:middleeasteye.net Middle East OR Lebanon OR Palestine OR Iraq OR Jordan OR Yemen', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-national', source:'ذا ناشيونال', query:'site:thenationalnews.com Middle East OR Gulf OR Lebanon OR Iraq OR Jordan', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-alarabiyauk', source:'العربي الجديد', query:'site:alaraby.co.uk (لبنان OR فلسطين OR العراق OR الأردن OR اليمن OR الخليج OR مصر)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-sky', source:'سكاي نيوز عربية', query:'site:skynewsarabia.com (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-bbc', source:'بي بي سي عربي', query:'site:bbc.com/arabic (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-france24', source:'فرانس 24', query:'site:france24.com/ar (الشرق الأوسط OR لبنان OR فلسطين OR العراق OR الأردن OR اليمن)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-trt', source:'TRT عربي', query:'site:trt.net.tr/arabic (الشرق الأوسط OR تركيا OR لبنان OR فلسطين OR العراق)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-anadolu', source:'الأناضول', query:'site:aa.com.tr/ar (الشرق الأوسط OR سوريا OR العراق OR فلسطين OR لبنان)', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-jordantimes', source:'جوردان تايمز', query:'site:jordantimes.com Middle East OR Jordan OR regional', country:'arab', countryName:'عربي وإقليمي' },
+  { id:'arab-iraqinews', source:'Iraqi News', query:'site:iraqinews.com Iraq OR Baghdad OR Kurdistan', country:'arab', countryName:'عربي وإقليمي' },
+  // International and Europe/America desks.
+  { id:'world-bbc', source:'BBC World', query:'site:bbc.com/news/world', country:'international', countryName:'دولي' },
+  { id:'world-sky', source:'Sky News', query:'site:news.sky.com/world', country:'international', countryName:'دولي' },
+  { id:'world-euronews', source:'يورونيوز', query:'site:euronews.com (world OR Europe OR politics OR economy)', country:'international', countryName:'دولي' },
+  { id:'world-npr', source:'NPR', query:'site:npr.org world news OR politics OR international', country:'international', countryName:'دولي' },
+  { id:'world-cnn', source:'CNN', query:'site:cnn.com/world', country:'international', countryName:'دولي' },
+  { id:'world-independent', source:'The Independent', query:'site:independent.co.uk/news/world', country:'international', countryName:'دولي' },
+  { id:'world-politico', source:'Politico', query:'site:politico.com Europe OR world OR US politics', country:'europe', countryName:'أوروبا وأميركا' },
+  { id:'world-nytimes', source:'The New York Times', query:'site:nytimes.com/section/world', country:'international', countryName:'دولي' },
+  { id:'world-washingtonpost', source:'The Washington Post', query:'site:washingtonpost.com/world', country:'europe', countryName:'أوروبا وأميركا' },
+  { id:'world-cbc', source:'CBC News', query:'site:cbc.ca/news/world', country:'international', countryName:'دولي' },
+  { id:'world-nhk', source:'NHK World', query:'site:nhk.or.jp/nhkworld', country:'international', countryName:'دولي' },
+  { id:'world-france24', source:'France 24', query:'site:france24.com/en', country:'international', countryName:'دولي' },
+  { id:'world-dw', source:'Deutsche Welle', query:'site:dw.com/en', country:'international', countryName:'دولي' },
+  { id:'world-europe', source:'أخبار أوروبا', query:'(European Union OR Europe OR Brussels OR France OR Germany OR UK) (politics OR government OR security OR diplomacy)', country:'europe', countryName:'أوروبا وأميركا' },
+  { id:'world-americas', source:'أخبار أميركا', query:'(United States OR Washington OR Congress OR White House OR Canada) (politics OR government OR foreign policy)', country:'europe', countryName:'أوروبا وأميركا' }
 ];
 
 function classify(text) {
@@ -110,7 +169,7 @@ function publisherFromTitle(title, fallback) {
 const MAX_ARTICLE_AGE_DAYS = 3;
 const MAX_SOURCE_AGE_DAYS = 7;
 const INCLUDE_OLDER_SOURCE_ITEMS = true;
-const MAX_ITEMS_PER_FEED = 10;
+const MAX_ITEMS_PER_FEED = 16;
 
 function isWithinDays(item, days) {
   const value = item.isoDate || item.pubDate;
@@ -242,7 +301,7 @@ module.exports = async (req, res) => {
     }));
 
     const directTargets = selected ? DIRECT_FEEDS.filter(feed => feed.country === selected) : DIRECT_FEEDS;
-    const activePublisherSearches = economicMode ? ECONOMIC_PUBLISHER_SEARCHES : PUBLISHER_SEARCHES;
+    const activePublisherSearches = economicMode ? ECONOMIC_PUBLISHER_SEARCHES : [...PUBLISHER_SEARCHES, ...EXPANDED_PUBLISHER_SEARCHES];
     const publisherTargets = selected ? activePublisherSearches.filter(feed => feed.country === selected) : activePublisherSearches;
     const directResultsPromise = Promise.allSettled(directTargets.map(async feed => {
       const parsed = await parser.parseURL(feed.url);
@@ -272,7 +331,7 @@ module.exports = async (req, res) => {
     const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parser.parseURL(url);
-      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 18 : MAX_ITEMS_PER_FEED);
+      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 22 : MAX_ITEMS_PER_FEED);
       return Promise.all(items.map(async item => {
         const rawTitle = cleanHtml(item.title || '');
         const sourceName = item.source?.name || publisherFromTitle(rawTitle, feed.source);
