@@ -549,14 +549,19 @@ async function loadNews() {
       let articles = data.articles || [];
       // Load each geographic desk independently so no country disappears behind the combined-feed cap.
       const supplementalCountries = ['arab','turkey','lebanon','iran','israel','international','usa','russia','un','europe'];
-      const supplemental = await Promise.all(supplementalCountries.map(async country => {
-        try {
-          const response = await fetch('/api/news?country=' + encodeURIComponent(country));
-          if (!response.ok) return [];
-          const payload = await response.json();
-          return payload.articles || [];
-        } catch (_) { return []; }
-      }));
+      const supplemental = [];
+      // Two desks at a time keeps the browser from stampeding upstream RSS providers.
+      for (let i = 0; i < supplementalCountries.length; i += 2) {
+        const batch = await Promise.all(supplementalCountries.slice(i, i + 2).map(async country => {
+          try {
+            const response = await fetch('/api/news?country=' + encodeURIComponent(country));
+            if (!response.ok) return [];
+            const payload = await response.json();
+            return payload.articles || [];
+          } catch (_) { return []; }
+        }));
+        supplemental.push(...batch);
+      }
       const normalizeNewsTitle = value => String(value || '').toLowerCase().normalize('NFKC')
         .replace(/[\u064B-\u065F\u0670ـ]/g, '')
         .replace(/[^\p{L}\p{N}]/gu, '');
