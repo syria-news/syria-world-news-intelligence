@@ -1,6 +1,6 @@
 {
   "title": "المصادر الرسمية",
-  "updatedAt": "2026-12-05T07:00:00.000Z",
+  "updatedAt": "2026-12-24T05:35:16.147Z",
   "groups": [
     "مؤسسات الدولة",
     "المحافظات السورية",
@@ -1353,6 +1353,108 @@
         }
       ],
       "group": "أعضاء مجلس الشعب"
+    },
+    {
+      "id": "euronews",
+      "name": "يورونيوز",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "مؤسسة إعلامية دولية",
+      "status": "مرتبط بخلاصة RSS مباشرة وبحث ناشر مستقل",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.euronews.com/"
+        },
+        {
+          "name": "RSS",
+          "url": "https://www.euronews.com/rss?format=mrss&level=theme&name=news"
+        }
+      ]
+    },
+    {
+      "id": "npr",
+      "name": "NPR",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "مؤسسة إعلامية وإذاعية أميركية",
+      "status": "مرتبط بخلاصة RSS مباشرة وبحث ناشر دولي",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.npr.org/"
+        },
+        {
+          "name": "RSS – الأخبار",
+          "url": "https://feeds.npr.org/1001/rss.xml"
+        }
+      ]
+    },
+    {
+      "id": "cbc",
+      "name": "CBC News",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "مؤسسة إعلامية كندية عامة",
+      "status": "مرتبط بخلاصة RSS مباشرة وبحث ناشر دولي",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.cbc.ca/news"
+        },
+        {
+          "name": "RSS – العالم",
+          "url": "https://www.cbc.ca/webfeed/rss/rss-world"
+        }
+      ]
+    },
+    {
+      "id": "the-conversation",
+      "name": "The Conversation",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "منصة تحليلية دولية تنشر تحليلات خبراء وأكاديميين",
+      "status": "مرتبط بخلاصة RSS مباشرة في قسم المقالات والتحليلات",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://theconversation.com/global"
+        },
+        {
+          "name": "RSS – Global",
+          "url": "https://theconversation.com/global/articles.atom"
+        }
+      ]
+    },
+    {
+      "id": "foreign-policy",
+      "name": "Foreign Policy",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "مجلة دولية متخصصة بالسياسة الخارجية والتحليل",
+      "status": "مرتبط بخلاصة RSS مباشرة في قسم المقالات والتحليلات",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://foreignpolicy.com/"
+        },
+        {
+          "name": "RSS",
+          "url": "https://foreignpolicy.com/feed/"
+        }
+      ]
+    },
+    {
+      "id": "project-syndicate",
+      "name": "Project Syndicate",
+      "group": "المواقع والوكالات الدولية",
+      "kind": "منصة دولية لمقالات الرأي والتحليل",
+      "status": "مرتبط بخلاصة RSS مباشرة في قسم المقالات والتحليلات",
+      "platforms": [
+        {
+          "name": "الموقع",
+          "url": "https://www.project-syndicate.org/"
+        },
+        {
+          "name": "RSS",
+          "url": "https://www.project-syndicate.org/rss"
+        }
+      ]
     }
   ]
 }
