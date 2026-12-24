@@ -20,6 +20,22 @@ const WATCHLIST = [
   { id: 'international', name: 'دولي', query: '(أوكرانيا OR الصين OR أوروبا OR الولايات المتحدة OR الأمم المتحدة OR العالم) AND (سياسة OR حرب OR اقتصاد OR دبلوماسية)' }
 ];
 
+const ECONOMIC_WATCHLIST = [
+  { id: 'syria', name: 'سوريا', query: '(اقتصاد سوريا OR الاقتصاد السوري OR الليرة السورية OR سعر صرف الليرة OR مصرف سورية المركزي OR البنك المركزي السوري OR الموازنة السورية OR الاستثمار في سوريا OR التجارة السورية OR النفط والغاز في سوريا OR الكهرباء في سوريا)' },
+  { id: 'arab', name: 'عربي وإقليمي', query: '(اقتصاد السعودية OR اقتصاد الإمارات OR اقتصاد قطر OR اقتصاد الكويت OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR اقتصاد الخليج OR أسعار النفط OR أوبك OR التجارة والاستثمار في الشرق الأوسط)' },
+  { id: 'turkey', name: 'تركيا', query: '(الاقتصاد التركي OR الليرة التركية OR البنك المركزي التركي OR التضخم في تركيا OR التجارة التركية OR الاستثمار في تركيا OR أسعار الفائدة في تركيا)' },
+  { id: 'international', name: 'دولي', query: '(الاقتصاد العالمي OR الأسواق العالمية OR أسعار الفائدة OR التضخم العالمي OR التجارة العالمية OR أسعار الذهب OR أسعار النفط OR البنوك المركزية OR global economy OR world markets)' },
+  { id: 'europe', name: 'أوروبا وأميركا', query: '(اقتصاد أوروبا OR اقتصاد أميركا OR الاحتياطي الفيدرالي OR البنك المركزي الأوروبي OR وول ستريت OR أسواق الأسهم OR التضخم في أميركا OR الاقتصاد الأوروبي OR اقتصاد بريطانيا)' }
+];
+
+const ECONOMIC_PUBLISHER_SEARCHES = [
+  { id: 'syria-economy', source: 'مصادر اقتصادية سورية', query: '(اقتصاد سوريا OR الليرة السورية OR مصرف سورية المركزي OR أسعار السلع في سوريا OR الاستثمار في سوريا) (site:sana.sy OR site:syria.tv OR site:enabbaladi.net OR site:alaraby.co.uk OR site:almodon.com OR site:syrianobserver.com)', country: 'syria', countryName: 'سوريا' },
+  { id: 'arab-economy', source: 'مصادر اقتصادية عربية', query: '(اقتصاد الخليج OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR أسعار النفط OR أوبك OR الأسواق العربية) (site:alarabiya.net OR site:asharq.com OR site:aawsat.com OR site:aljazeera.net OR site:skynewsarabia.com OR site:alaraby.co.uk OR site:argaam.com)', country: 'arab', countryName: 'عربي وإقليمي' },
+  { id: 'turkey-economy', source: 'مصادر اقتصادية تركية', query: '(الاقتصاد التركي OR الليرة التركية OR البنك المركزي التركي OR التضخم OR أسعار الفائدة) (site:aa.com.tr OR site:trt.net.tr OR site:hurriyetdailynews.com OR site: dailysabah.com)', country: 'turkey', countryName: 'تركيا' },
+  { id: 'world-economy', source: 'وكالات ومؤسسات اقتصادية دولية', query: '(global economy OR world markets OR inflation OR central banks OR oil prices OR gold prices OR trade) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:theguardian.com OR site:dw.com OR site:france24.com)', country: 'international', countryName: 'دولي' },
+  { id: 'europe-us-economy', source: 'اقتصاد أوروبا وأميركا', query: '(اقتصاد أوروبا OR اقتصاد أميركا OR الاحتياطي الفيدرالي OR البنك المركزي الأوروبي OR وول ستريت OR أسواق الأسهم OR التضخم) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:cnbc.com OR site:cnn.com)', country: 'europe', countryName: 'أوروبا وأميركا' }
+];
+
 const DIRECT_FEEDS = [
   { id: 'enab-baladi-direct', source: 'عنب بلدي', url: 'https://www.enabbaladi.net/feed/', country: 'syria', countryName: 'سوريا' },
   { id: 'aawsat-main', source: 'الشرق الأوسط', url: 'https://aawsat.com/feed/news', country: 'arab', countryName: 'عربي وإقليمي' },
@@ -189,7 +205,9 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   const selected = typeof req.query.country === 'string' ? req.query.country : '';
-  const targets = selected ? WATCHLIST.filter(x => x.id === selected) : WATCHLIST;
+  const economicMode = req.query.mode === 'economic';
+  const activeWatchlist = economicMode ? ECONOMIC_WATCHLIST : WATCHLIST;
+  const targets = selected ? activeWatchlist.filter(x => x.id === selected) : activeWatchlist;
   try {
     const resultsPromise = Promise.allSettled(targets.map(async country => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({
@@ -220,7 +238,8 @@ module.exports = async (req, res) => {
     }));
 
     const directTargets = selected ? DIRECT_FEEDS.filter(feed => feed.country === selected) : DIRECT_FEEDS;
-    const publisherTargets = selected ? PUBLISHER_SEARCHES.filter(feed => feed.country === selected) : PUBLISHER_SEARCHES;
+    const activePublisherSearches = economicMode ? ECONOMIC_PUBLISHER_SEARCHES : PUBLISHER_SEARCHES;
+    const publisherTargets = selected ? activePublisherSearches.filter(feed => feed.country === selected) : activePublisherSearches;
     const directResultsPromise = Promise.allSettled(directTargets.map(async feed => {
       const parsed = await parser.parseURL(feed.url);
       const selectedItems = (parsed.items || []).filter(item => isRecent(item) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
@@ -352,7 +371,7 @@ module.exports = async (req, res) => {
         ...directResults.map((r, i) => r.status === 'rejected' ? { name: directTargets[i].source, error: r.reason?.message || 'unknown' } : null),
         ...publisherResults.map((r, i) => r.status === 'rejected' ? { name: publisherTargets[i].source, error: r.reason?.message || 'unknown' } : null)
       ].filter(Boolean),
-      note: 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
+      note: economicMode ? 'رصد اقتصادي مخصص من استعلامات اقتصادية ومصادر متخصصة؛ التصنيف آلي أولي ويحتاج مراجعة تحريرية.' : 'التصنيف والأهمية آليان أوليان، ولا يمثلان تحققاً تحريرياً مستقلاً.'
     });
   } catch (error) {
     return res.status(502).json({ error: 'تعذر جلب الأخبار حالياً', details: error.message });
