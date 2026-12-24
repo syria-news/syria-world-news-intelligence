@@ -415,7 +415,7 @@ module.exports = async (req, res) => {
     ];
     articles.splice(0, articles.length, ...balancedArticles);
     // Enforce Arabic display for every returned item with bounded concurrency.
-    await mapWithConcurrency(articles, 5, async article => {
+    await mapWithConcurrency(articles, 2, async article => {
       const arabic = await arabicFields(article.title, article.description, article.source);
       article.title = arabic.title;
       article.description = arabic.description.slice(0, 420);
