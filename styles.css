@@ -648,3 +648,7 @@ body{background:#071426;color:#eaf1f8}
 .source-filter-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .source-filter-caption{margin-top:9px}
 @media(max-width:720px){.source-filter-bar{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.source-filter{white-space:nowrap;flex:0 0 auto}.source-sort-wrap{flex:0 0 auto}}
+
+/* Compact publication-period selector */
+.toolbar .period-filter{min-width:112px;padding-inline:9px;font-size:11px;border-color:#2a455f;background:#10253b;color:#dce7f0}
+@media(max-width:720px){.toolbar .period-filter{min-width:calc(50% - 5px);flex:1}}
