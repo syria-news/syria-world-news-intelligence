@@ -119,14 +119,15 @@ function authorOf(item) {
 }
 async function translateToArabic(value) {
   const text=String(value||'').trim();
-  if(!text || /[\u0600-\u06FF]/.test(text)) return text;
+  // Translate English or mixed-language text; Arabic-only content passes through unchanged.
+  if(!text || !/[A-Za-z]/.test(text)) return text;
   try {
     const url='https://translate.googleapis.com/translate_a/single?'+new URLSearchParams({client:'gtx',sl:'auto',tl:'ar',dt:'t',q:text.slice(0,1300)}).toString();
-    const response=await fetch(url,{signal:AbortSignal.timeout(6000)});
-    if(!response.ok) return text;
+    const response=await fetch(url,{signal:AbortSignal.timeout(8000)});
+    if(!response.ok) return '';
     const payload=await response.json();
-    return (payload[0]||[]).map(part=>part[0]||'').join('').trim()||text;
-  } catch { return text; }
+    return (payload[0]||[]).map(part=>part[0]||'').join('').trim();
+  } catch { return ''; }
 }
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','s-maxage=600, stale-while-revalidate=1200');
@@ -196,10 +197,15 @@ module.exports = async (req,res) => {
     const results = await Promise.allSettled([...jobs,guardianJob,almodonJob,conversationJob,foreignPolicyJob,projectSyndicateJob]);
     const rawArticles = results.flatMap(result => result.status==='fulfilled'?result.value:[]);
     const articles = await Promise.all(rawArticles.map(async item => {
-      if(/[\u0600-\u06FF]/.test(item.title||'')) return item;
-      const translated = await translateToArabic((item.title||'')+(item.description?'\n\n'+item.description:''));
-      const pieces=translated.split(/\n\s*\n/);
-      return {...item,title:pieces[0]||item.title,description:(pieces.slice(1).join(' ')||item.description||'').slice(0,520)};
+      const [translatedTitle, translatedDescription] = await Promise.all([
+        translateToArabic(item.title || ''),
+        translateToArabic(item.description || '')
+      ]);
+      return {
+        ...item,
+        title: translatedTitle || (/^[^\u0000-\u007F]*$/.test(item.title || '') ? item.title : 'تعذرت ترجمة عنوان المقال حالياً'),
+        description: translatedDescription || (/^[^\u0000-\u007F]*$/.test(item.description || '') ? item.description : 'تعذرت ترجمة ملخص المقال حالياً؛ يمكنك فتح المصدر الأصلي للاطلاع على النص.')
+      };
     }));
     const uniqueItems = [...new Map(articles.filter(a=>a.title).map(a=>[a.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),a])).values()];
     // Do not let the Syria and Arab lanes consume the global-analysis quota.
