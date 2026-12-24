@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', timeRange: '24h', economicTimeRange: '3d', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
+const state = { articles: [], countries: [], selectedCountry: 'all', timeRange: '24h', economicTimeRange: '3d', editorialTimeRange: '7d', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 state.economicArticles = [];
 let economicLoading = false;
 const REFRESH_INTERVAL = 5 * 60 * 1000;
@@ -167,9 +167,9 @@ function render() {
 }
 
 function renderArticles() {
-  // Editorial analysis is a slower-moving reading desk: show the last 7 days by default,
-  // rather than inheriting the general news desk's 24-hour window and hiding useful analysis.
-  const editorialCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  // Articles have their own date range; default to 7 days without inheriting the news desk filter.
+  const durations = { '24h': 24 * 60 * 60 * 1000, '3d': 3 * 24 * 60 * 60 * 1000, '7d': 7 * 24 * 60 * 60 * 1000 };
+  const editorialCutoff = Date.now() - (durations[state.editorialTimeRange] || durations['7d']);
   let items = [...state.editorialItems].filter(item => { const published = new Date(item.publishedAt || '').getTime(); return Number.isFinite(published) && published >= editorialCutoff && published <= Date.now() + 5 * 60 * 1000; });
   if (state.selectedCountry !== 'all') items = items.filter(item => item.country === state.selectedCountry);
   const q = $('search').value.trim().toLowerCase();
@@ -635,13 +635,13 @@ if (newsImageViewer) {
 }
 
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
-  state.view = btn.dataset.view; $('period-filter').value = state.view === 'economic' ? state.economicTimeRange : state.timeRange; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
+  state.view = btn.dataset.view; $('period-filter').value = state.view === 'economic' ? state.economicTimeRange : state.view === 'articles' ? state.editorialTimeRange : state.timeRange; document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
   $('alerts-panel').hidden=state.view!=='alerts';
   $('page-title').textContent = state.view==='urgent'?'عاجل ومهم':state.view==='saved'?'المحفوظات':state.view==='sources'?'دليل المصادر':state.view==='articles'?'مقالات':state.view==='economic'?'اقتصادي':state.view==='trending'?'متداول':state.view==='alerts'?'التنبيهات':state.view==='photos'?'الصور':'موجز الأخبار';
   if (state.view === 'economic') loadEconomicNews(); else if (state.view === 'sources') renderSources(); else if (state.view === 'articles') loadArticles(); else if (state.view === 'trending') { renderTrending(); loadSources(); } else if (state.view === 'photos') { renderPhotos(); loadSources(); } else if (state.view==='alerts') renderAlerts(); else render();
 }));
 ['search','category-filter','importance-filter','sort-filter'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => state.view==='articles'?renderArticles():state.view==='trending'?renderTrending():state.view==='photos'?renderPhotos():state.view==='alerts'?renderAlerts():render()));
-$('period-filter').addEventListener('change', () => { if (state.view === 'economic') state.economicTimeRange = $('period-filter').value; else state.timeRange = $('period-filter').value; state.view === 'articles' ? renderArticles() : render(); });
+$('period-filter').addEventListener('change', () => { if (state.view === 'economic') state.economicTimeRange = $('period-filter').value; else if (state.view === 'articles') state.editorialTimeRange = $('period-filter').value; else state.timeRange = $('period-filter').value; state.view === 'articles' ? renderArticles() : render(); });
 $('refresh').addEventListener('click',() => state.view==='economic'?loadEconomicNews():state.view==='articles'?loadArticles():(state.view==='sources'||state.view==='trending'||state.view==='photos'||state.view==='alerts')?loadSources(true):loadNews());
 if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Service worker registration failed',error));}
 if(notificationEnabled&&'Notification'in window&&Notification.permission==='granted')syncPushSubscription();
