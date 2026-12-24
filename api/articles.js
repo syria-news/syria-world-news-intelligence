@@ -117,6 +117,19 @@ function authorOf(item) {
   const match = title.match(/\s[|–—-]\s([^|–—-]+)$/);
   return match ? clean(match[1]) : 'غير محدد';
 }
+async function mapWithConcurrency(items, limit, mapper) {
+  const output = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({length:Math.min(limit,items.length)}, async () => {
+    while (true) {
+      const index = next++;
+      if (index >= items.length) return;
+      output[index] = await mapper(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return output;
+}
 async function translateToArabic(value) {
   const text=String(value||'').trim();
   // Translate English or mixed-language text; Arabic-only content passes through unchanged.
@@ -196,18 +209,25 @@ module.exports = async (req,res) => {
     const projectSyndicateJob = editorialDirectFeed('https://www.project-syndicate.org/rss','Project Syndicate','رأي');
     const results = await Promise.allSettled([...jobs,guardianJob,almodonJob,conversationJob,foreignPolicyJob,projectSyndicateJob]);
     const rawArticles = results.flatMap(result => result.status==='fulfilled'?result.value:[]);
-    const articles = await Promise.all(rawArticles.map(async item => {
+    // Deduplicate on stable source identity BEFORE translation. Never dedupe on translated titles:
+    // translation failures can otherwise give unrelated articles the same fallback title.
+    const rawUnique = [...new Map(rawArticles.filter(a=>a.title).map(a=>[a.url || a.id || (a.title+'|'+a.source+'|'+a.publishedAt),a])).values()];
+    const articles = await mapWithConcurrency(rawUnique, 8, async item => {
       const [translatedTitle, translatedDescription] = await Promise.all([
         translateToArabic(item.title || ''),
         translateToArabic(item.description || '')
       ]);
+      const titleIsArabic = !/[A-Za-z]/.test(item.title || '');
+      const descriptionIsArabic = !/[A-Za-z]/.test(item.description || '');
       return {
         ...item,
-        title: translatedTitle || (/^[^\u0000-\u007F]*$/.test(item.title || '') ? item.title : 'تعذرت ترجمة عنوان المقال حالياً'),
-        description: translatedDescription || (/^[^\u0000-\u007F]*$/.test(item.description || '') ? item.description : 'تعذرت ترجمة ملخص المقال حالياً؛ يمكنك فتح المصدر الأصلي للاطلاع على النص.')
+        originalTitle: item.title,
+        originalDescription: item.description,
+        title: translatedTitle || (titleIsArabic ? item.title : 'تعذرت ترجمة عنوان المقال حالياً'),
+        description: translatedDescription || (descriptionIsArabic ? item.description : 'تعذرت ترجمة ملخص المقال حالياً؛ يمكنك فتح المصدر الأصلي للاطلاع على النص.')
       };
-    }));
-    const uniqueItems = [...new Map(articles.filter(a=>a.title).map(a=>[a.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),a])).values()];
+    });
+    const uniqueItems = articles;
     // Do not let the Syria and Arab lanes consume the global-analysis quota.
     // Keep a separate editorial quota for each lane, then let the UI sort within it.
     const editorialBuckets = { syria: [], arab: [], international: [] };
