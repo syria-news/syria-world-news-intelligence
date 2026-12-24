@@ -547,27 +547,23 @@ async function loadNews() {
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الأخبار');
     if (state.selectedCountry === 'all') {
       let articles = data.articles || [];
-      // If the combined feed is sparse in a geographic lane, fetch that lane
-      // separately so concurrent feed variability cannot leave it blank.
-      const regionalCount = articles.filter(a => isRegionalNewsCountry(a.country)).length;
-      const internationalCount = articles.filter(a => isInternationalNewsCountry(a.country)).length;
-      const fallbackCountries = [];
-      if (regionalCount < 5) fallbackCountries.push('arab');
-      if (internationalCount < 5) fallbackCountries.push('international', 'usa', 'russia', 'un', 'europe');
-      if (fallbackCountries.length) {
-        const supplemental = await Promise.all(fallbackCountries.map(async country => {
-          try {
-            const response = await fetch(`/api/news?country=${encodeURIComponent(country)}`);
-            if (!response.ok) return [];
-            const payload = await response.json();
-            return payload.articles || [];
-          } catch (_) { return []; }
-        }));
-        const seen = new Set(articles.map(a => String(a.title || '').toLowerCase().replace(/\\s+/g, ' ').trim()));
-        for (const item of supplemental.flat()) {
-          const key = String(item.title || '').toLowerCase().replace(/\\s+/g, ' ').trim();
-          if (key && !seen.has(key)) { articles.push(item); seen.add(key); }
-        }
+      // Load each geographic desk independently so no country disappears behind the combined-feed cap.
+      const supplementalCountries = ['arab','turkey','lebanon','iran','israel','international','usa','russia','un','europe'];
+      const supplemental = await Promise.all(supplementalCountries.map(async country => {
+        try {
+          const response = await fetch('/api/news?country=' + encodeURIComponent(country));
+          if (!response.ok) return [];
+          const payload = await response.json();
+          return payload.articles || [];
+        } catch (_) { return []; }
+      }));
+      const normalizeNewsTitle = value => String(value || '').toLowerCase().normalize('NFKC')
+        .replace(/[\u064B-\u065F\u0670ـ]/g, '')
+        .replace(/[^\p{L}\p{N}]/gu, '');
+      const seen = new Set(articles.map(a => normalizeNewsTitle(a.title)));
+      for (const item of supplemental.flat()) {
+        const key = normalizeNewsTitle(item.title);
+        if (key && !seen.has(key)) { articles.push(item); seen.add(key); }
       }
       state.articles = articles;
       state.countries = data.countries || [];
