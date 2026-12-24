@@ -2,9 +2,19 @@ const Parser = require('rss-parser');
 const crypto = require('crypto');
 const { arabicFields, needsArabic } = require('./_lib/arabic-translation');
 const parser = new Parser({
-  timeout: 9500,
+  timeout: 4500,
   headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+news monitoring)' }
 });
+
+// Bound concurrent upstream requests to avoid RSS-provider throttling.
+let activeFeedRequests = 0;
+const feedRequestQueue = [];
+async function parseFeed(url) {
+  if (activeFeedRequests >= 15) await new Promise(resolve => feedRequestQueue.push(resolve));
+  activeFeedRequests++;
+  try { return await parser.parseURL(url); }
+  finally { activeFeedRequests--; const next = feedRequestQueue.shift(); if (next) next(); }
+}
 
 const WATCHLIST = [
   { id: 'syria', name: 'سوريا', query: 'سوريا OR دمشق OR حلب OR إدلب OR الحسكة' },
