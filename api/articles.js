@@ -134,7 +134,7 @@ module.exports = async (req,res) => {
   try {
     const jobs = SEARCHES.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({q:feed.query,hl:'ar',gl:'TR',ceid:'TR:ar'}).toString();
-      const parsed = await parser.parseURL(url);
+      const parsed = await parseFeed(url);
       return (parsed.items || []).filter(recent).filter(item => {
         const text = (item.title || '')+' '+(item.contentSnippet || '');
         if (feed.country === 'syria') return isSyria(text);
@@ -158,7 +158,7 @@ module.exports = async (req,res) => {
         };
       });
     });
-    const almodonJob = parser.parseURL(ALMODON_RSS).then(feed => (feed.items || [])
+    const almodonJob = parseFeed(ALMODON_RSS).then(feed => (feed.items || [])
       .filter(recent)
       .filter(item => isSyria((item.title || '')+' '+(item.contentSnippet || '')) || isRegional((item.title || '')+' '+(item.contentSnippet || '')))
       .slice(0,45).map(item => {
@@ -174,11 +174,26 @@ module.exports = async (req,res) => {
           importance:important(combined)
         };
       }));
-    const guardianJob = parser.parseURL(GUARDIAN_OPINION).then(feed => (feed.items || []).filter(recent).filter(item => isRegional((item.title || '')+' '+(item.contentSnippet || ''))).slice(0,20).map(item => {
+    const guardianJob = parseFeed(GUARDIAN_OPINION).then(feed => (feed.items || []).filter(recent).slice(0,30).map(item => {
       const title=clean(item.title || ''), description=clean(item.contentSnippet || item.content || '').slice(0,520);
       return { id:crypto.createHash('sha1').update(item.link || title).digest('hex').slice(0,18), title, description, url:item.link || '', source:'The Guardian', author:authorOf(item), publishedAt:item.isoDate || item.pubDate || null, country:'international', countryName:'دولي', kind:'رأي', importance:'مهم' };
     }));
-    const results = await Promise.allSettled([...jobs,guardianJob,almodonJob]);
+    const editorialDirectFeed = (url, source, kind='تحليل/رأي') => parseFeed(url).then(feed => (feed.items || []).filter(recent).slice(0,35).map(item => {
+      const title = clean(item.title || '');
+      const description = clean(item.contentSnippet || item.content || item.summary || '').slice(0,520);
+      const combined = title + ' ' + description;
+      return {
+        id: crypto.createHash('sha1').update(item.link || title).digest('hex').slice(0,18),
+        title, description, url:item.link || '', source, author:authorOf(item),
+        publishedAt:item.isoDate || item.pubDate || null,
+        country:'international', countryName:'دولي', kind,
+        importance:important(combined)
+      };
+    }));
+    const conversationJob = editorialDirectFeed('https://theconversation.com/global/articles.atom','The Conversation','تحليل');
+    const foreignPolicyJob = editorialDirectFeed('https://foreignpolicy.com/feed/','Foreign Policy','تحليل/رأي');
+    const projectSyndicateJob = editorialDirectFeed('https://www.project-syndicate.org/rss','Project Syndicate','رأي');
+    const results = await Promise.allSettled([...jobs,guardianJob,almodonJob,conversationJob,foreignPolicyJob,projectSyndicateJob]);
     const rawArticles = results.flatMap(result => result.status==='fulfilled'?result.value:[]);
     const articles = await Promise.all(rawArticles.map(async item => {
       if(/[\u0600-\u06FF]/.test(item.title||'')) return item;
