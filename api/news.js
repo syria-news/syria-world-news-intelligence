@@ -44,6 +44,8 @@ const ECONOMIC_PUBLISHER_SEARCHES = [
   { id: 'turkey-economy', source: 'مصادر اقتصادية تركية', query: '(الاقتصاد التركي OR الليرة التركية OR البنك المركزي التركي OR التضخم OR أسعار الفائدة) (site:aa.com.tr OR site:trt.net.tr OR site:hurriyetdailynews.com OR site:dailysabah.com)', country: 'turkey', countryName: 'تركيا' },
   { id: 'world-economy', source: 'وكالات ومؤسسات اقتصادية دولية', query: '(global economy OR world markets OR inflation OR central banks OR oil prices OR gold prices OR trade) (site:reuters.com OR site:apnews.com OR site:bbc.com OR site:ft.com OR site:theguardian.com OR site:dw.com OR site:france24.com OR site:bloomberg.com OR site:cnbc.com OR site:imf.org OR site:worldbank.org OR site:opec.org OR site:ecb.europa.eu OR site:federalreserve.gov)', country: 'international', countryName: 'دولي' },
   { id: 'arab-markets-specialist', source: 'مصادر الأسواق والمال العربية', query: '(سوق الأسهم OR البورصة OR نتائج الشركات OR أرباح الشركات OR أسعار الذهب OR أسعار النفط OR العملات OR المصارف OR التمويل OR الاكتتابات OR الصكوك OR السندات) (site:argaam.com OR site:cnbcarabia.com OR site:mubasher.info OR site:aleqt.com OR site:almaal.org OR site:enterprise.news)', country: 'arab', countryName: 'عربي وإقليمي' },
+  { id: 'arab-country-economies', source: 'اقتصادات الدول العربية', query: '(اقتصاد السعودية OR اقتصاد الإمارات OR اقتصاد قطر OR اقتصاد الكويت OR اقتصاد الأردن OR اقتصاد العراق OR اقتصاد لبنان OR اقتصاد مصر OR اقتصاد المغرب OR اقتصاد تونس) (أسواق OR استثمار OR تجارة OR صناعة OR زراعة OR طاقة OR تضخم OR بنوك OR تمويل)', country: 'arab', countryName: 'عربي وإقليمي' },
+  { id: 'arab-business-publishers', source: 'منصات المال والأعمال العربية', query: '(site:argaam.com OR site:aleqt.com OR site:asharqbusiness.com OR site:cnbcarabia.com OR site:mubasher.info OR site:enterprise.news OR site:economyplusme.com OR site:alborsaanews.com) (اقتصاد OR أسواق OR شركات OR استثمار OR بورصة OR طاقة)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'regional-economy-broad', source: 'اقتصاد المنطقة والطاقة', query: '(الاقتصاد OR الأسواق OR الاستثمار OR التجارة OR الطاقة OR النفط OR الغاز OR التضخم OR أسعار الفائدة) (السعودية OR الإمارات OR قطر OR الكويت OR الأردن OR العراق OR لبنان OR مصر OR الخليج)', country: 'arab', countryName: 'عربي وإقليمي' },
   { id: 'syria-livelihood-economy', source: 'الاقتصاد والمعيشة في سوريا', query: '(أسعار OR معيشة OR خبز OR محروقات OR كهرباء OR زراعة OR صناعة OR تجارة OR استيراد OR تصدير OR رواتب OR أجور OR استثمار) سوريا (اقتصاد OR السوق OR الأسعار OR المعيشة)', country: 'syria', countryName: 'سوريا' },
   { id: 'global-markets-specialist', source: 'مصادر الأسواق العالمية', query: '(markets OR stocks OR bonds OR currencies OR inflation OR central bank OR oil OR gold OR trade OR earnings OR economy) (site:reuters.com OR site:bloomberg.com OR site:cnbc.com OR site:ft.com OR site:wsj.com)', country: 'international', countryName: 'دولي' },
@@ -106,6 +108,40 @@ const EXPANDED_PUBLISHER_SEARCHES = [
   { id:'world-global-wire', source:'وكالات دولية', query:'(world OR Europe OR United States OR global) (site:reuters.com OR site:apnews.com OR site:afp.com OR site:france24.com OR site:dw.com)', country:'international', countryName:'دولي' },
   { id:'world-europe-america', source:'أخبار أوروبا وأميركا', query:'(European Union OR Europe OR Brussels OR France OR Germany OR Britain OR United States OR Washington OR Congress OR White House) (politics OR government OR security OR diplomacy)', country:'europe', countryName:'أوروبا وأميركا' }
 ];
+
+
+function isEconomicStory(title = '', description = '') {
+  const text = `${title} ${description}`.toLowerCase();
+  if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\\s+(?:لل|عن)/.test(text)) return false;
+  const military = /صاروخ|صواريخ|مسيرة|مسيّرة|قصف|غارة|هجوم|اشتباك|معارك|مقتل|اغتيال|تفجير|انفجار|حرب|مسلحون|مقاتلون|missile|airstrike|military strike|attack|killed|clashes|bombing/i.test(text);
+  const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
+  const commodityWithContext = /نفط|غاز|كهرباء|طاقة|وقود|محروقات|oil|gas|energy|electricity|fuel/i.test(text) &&
+    /سعر|أسعار|ارتفاع|انخفاض|إنتاج|إمدادات|إمداد|تصدير|استيراد|استثمار|عقد|اتفاق|مشروع|محطة|مصفاة|شبكة|تعرفة|استهلاك|مخزون|سوق|أسواق|price|prices|production|supply|export|import|investment|contract|project|refinery|pipeline|tariff|consumption|stocks|market/i.test(text);
+  const agriculture = /زراعة|زراعي|قمح|محاصيل|ثروة حيوانية|إنتاج زراعي|agriculture|agricultural|crops|livestock/i.test(text) &&
+    /إنتاج|حصاد|أسعار|تصدير|استيراد|مخزون|استثمار|دعم|تمويل|production|harvest|prices|exports|imports|investment|funding/i.test(text);
+  if (military && !/اقتصاد|أسعار|سعر|أسواق|استثمار|إنتاج|صادرات|واردات|تجارة|نفط|غاز|طاقة|oil prices|market|production|trade|investment|economy|economic/i.test(text)) return false;
+  return clearEconomic || commodityWithContext || agriculture;
+}
+
+function inferEconomicDesk(article) {
+  const text = `${article.title || ''} ${article.description || ''}`.toLowerCase();
+  if (/سوريا|سوري|دمشق|حلب|الليرة السورية|syria|syrian|damascus|aleppo/.test(text)) return ['syria', 'سوريا'];
+  if (/تركيا|تركي|أنقرة|إسطنبول|الليرة التركية|turkey|turkish|ankara|istanbul/.test(text)) return ['turkey', 'تركيا'];
+  if (/السعودية|سعودي|الإمارات|إماراتي|قطر|قطري|الكويت|كويتي|البحرين|بحريني|عمان|عُمان|الأردن|أردني|العراق|عراقي|لبنان|لبناني|مصر|مصري|فلسطين|فلسطيني|اليمن|يمني|السودان|سوداني|ليبيا|ليبي|تونس|تونسي|الجزائر|جزائري|المغرب|مغربي|الخليج|الشرق الأوسط|دول عربية|arab world|middle east|saudi|uae|qatar|kuwait|bahrain|oman|jordan|iraq|lebanon|egypt|palestine|yemen|sudan|libya|tunisia|algeria|morocco/.test(text)) return ['arab', 'عربي وإقليمي'];
+  if (/أميركا|أمريكا|الولايات المتحدة|واشنطن|الصين|بريطانيا|فرنسا|ألمانيا|أوروبا|الاتحاد الأوروبي|اليابان|الهند|روسيا|أوكرانيا|صربيا|كوريا|united states|u\\.s\\.|china|britain|france|germany|europe|japan|india|russia|ukraine|serbia|korea/.test(text)) return ['international', 'دولي'];
+  const fallback = article.country || 'international';
+  return fallback === 'europe' ? ['international', 'دولي'] :
+    fallback === 'arab' ? ['arab', 'عربي وإقليمي'] :
+    fallback === 'turkey' ? ['turkey', 'تركيا'] :
+    fallback === 'syria' ? ['syria', 'سوريا'] : ['international', 'دولي'];
+}
+
+async function allSettledWithConcurrency(items, limit, mapper) {
+  return mapWithConcurrency(items, limit, async (item, index) => {
+    try { return { status: 'fulfilled', value: await mapper(item, index) }; }
+    catch (reason) { return { status: 'rejected', reason }; }
+  });
+}
 
 function classify(text) {
   const t = (text || '').toLowerCase();
@@ -245,7 +281,7 @@ module.exports = async (req, res) => {
   const activeWatchlist = economicMode ? ECONOMIC_WATCHLIST : WATCHLIST;
   const targets = selected ? activeWatchlist.filter(x => x.id === selected) : activeWatchlist;
   try {
-    const resultsPromise = Promise.allSettled(targets.map(async country => {
+    const resultsPromise = allSettledWithConcurrency(targets, 2, async country => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
@@ -271,12 +307,23 @@ module.exports = async (req, res) => {
           ...extractArticleMedia(item)
         };
       });
-    }));
+    });
 
-    const directTargets = selected ? DIRECT_FEEDS.filter(feed => feed.country === selected) : DIRECT_FEEDS;
+    const economicDirectFeeds = [
+      { id: 'mubasher-saudi', source: 'مباشر – السوق السعودي', url: 'https://www.mubasher.info/TDWL/rssStoryList.html', country: 'arab', countryName: 'عربي وإقليمي' },
+      { id: 'mubasher-egypt', source: 'مباشر – البورصة المصرية', url: 'https://www.mubasher.info/EGX/rssStoryList.html', country: 'arab', countryName: 'عربي وإقليمي' },
+      { id: 'mubasher-dubai', source: 'مباشر – سوق دبي المالي', url: 'https://www.mubasher.info/DFM/rssStoryList.html', country: 'arab', countryName: 'عربي وإقليمي' },
+      { id: 'mubasher-abu-dhabi', source: 'مباشر – سوق أبوظبي', url: 'https://www.mubasher.info/ADX/rssStoryList.html', country: 'arab', countryName: 'عربي وإقليمي' },
+      { id: 'cnbc-business', source: 'CNBC Business', url: 'https://www.cnbc.com/id/10001147/device/rss/rss.html', country: 'international', countryName: 'دولي' },
+      { id: 'cnbc-economy', source: 'CNBC Economy', url: 'https://www.cnbc.com/id/20910258/device/rss/rss.html', country: 'international', countryName: 'دولي' },
+      { id: 'ft-companies', source: 'Financial Times', url: 'https://www.ft.com/companies?format=rss', country: 'international', countryName: 'دولي' },
+      { id: 'economist-finance', source: 'The Economist', url: 'https://www.economist.com/finance-and-economics/rss.xml', country: 'international', countryName: 'دولي' }
+    ];
+    const economicFeeds = economicMode ? [...DIRECT_FEEDS, ...economicDirectFeeds] : DIRECT_FEEDS;
+    const directTargets = selected ? economicFeeds.filter(feed => feed.country === selected) : economicFeeds;
     const activePublisherSearches = economicMode ? ECONOMIC_PUBLISHER_SEARCHES : [...PUBLISHER_SEARCHES, ...EXPANDED_PUBLISHER_SEARCHES];
     const publisherTargets = selected ? activePublisherSearches.filter(feed => feed.country === selected) : activePublisherSearches;
-    const directResultsPromise = Promise.allSettled(directTargets.map(async feed => {
+    const directResultsPromise = allSettledWithConcurrency(directTargets, 5, async feed => {
       const parsed = await parseFeed(feed.url);
       const selectedItems = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 7) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
       return Promise.all(selectedItems.map(async item => {
@@ -300,8 +347,8 @@ module.exports = async (req, res) => {
           ...extractArticleMedia(item)
         };
       }));
-    }));
-    const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
+    });
+    const publisherResultsPromise = allSettledWithConcurrency(publisherTargets, 2, async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parseFeed(url);
       const items = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 7) : req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 22 : MAX_ITEMS_PER_FEED);
@@ -326,13 +373,20 @@ module.exports = async (req, res) => {
         ...extractArticleMedia(item)
         };
       }));
-    }));
+    });
     const [results, directResults, publisherResults] = await Promise.all([resultsPromise, directResultsPromise, publisherResultsPromise]);
     const extraResults = [...directResults, ...publisherResults];
     const articles = [
       ...results.flatMap(r => r.status === 'fulfilled' ? r.value : []),
       ...extraResults.flatMap(r => r.status === 'fulfilled' ? r.value : [])
-    ].filter(article => article.country !== 'syria' || isSyriaRelated(`${article.title || ''} ${article.description || ''}`));
+    ].filter(article => (article.country !== 'syria' || isSyriaRelated(`${article.title || ''} ${article.description || ''}`)) && (!economicMode || isEconomicStory(article.title, article.description)));
+    if (economicMode) {
+      for (const article of articles) {
+        const [desk, name] = inferEconomicDesk(article);
+        article.country = desk;
+        article.countryName = name;
+      }
+    }
     // Keep every geographic lane represented. A global Syria-first cap used to
     // discard all regional and international stories before the UI could render them.
     const regionGroup = value => value === 'syria' ? 'syria'
