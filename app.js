@@ -103,10 +103,13 @@ function getFiltered() {
   return list;
 }
 function isEconomicNews(item) {
-  // Economic eligibility is decided from the headline, not the full description
-  // or publisher name; broad substring matches previously admitted unrelated stories.
   const title = String(item.title || '').toLowerCase();
-  return /اقتصاد|اقتصادي|اقتصادية|اقتصادياً|اقتصاديا|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|دولار|عملة|عملات|ذهب|أسعار النفط|النفط|الغاز|الكهرباء|الطاقة|الوقود|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|رواتب|أجور|غلاء|أسعار السلع|تكلفة المعيشة|economy|economic|finance|financial|market|markets|oil prices|gold prices|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt|wages/.test(title);
+  // Social-benefit or faction-related salary arrangements are news/political items,
+  // not economic coverage unless the headline is explicitly about the wider economy.
+  if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\s+(?:لل|عن)/.test(title)) return false;
+  const strongEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|دولار|عملة|عملات|ذهب|أسعار النفط|النفط|الغاز|الكهرباء|الطاقة|الوقود|محروقات|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|oil prices|gold prices|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/;
+  const contextualEconomic = /رواتب|أجور|أجور العاملين|معيشة|أسعار|غلاء|تكلفة|معاشات/;
+  return strongEconomic.test(title) || (contextualEconomic.test(title) && /سوريا|السوري|الاقتصاد|الموازنة|الأسعار|التضخم|المعيشة|العملة|السوق|المالية/.test(title));
 }
 function newsCardMarkup(a) {
   const image = (a.media || []).find(item => item.type === 'image' && item.url)?.url;
@@ -501,7 +504,10 @@ async function loadEconomicNews() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الرصد الاقتصادي');
     const seen = new Set();
+    const cutoff24h = Date.now() - 24 * 60 * 60 * 1000;
     state.economicArticles = (data.articles || []).filter(item => {
+      const published = new Date(item.publishedAt || '').getTime();
+      if (!Number.isFinite(published) || published < cutoff24h || published > Date.now() + 5 * 60 * 1000) return false;
       if (!isEconomicNews(item)) return false;
       const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
       if (!key || seen.has(key)) return false;
