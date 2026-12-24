@@ -46,7 +46,32 @@ const SEARCHES = [
   { id:'world-guardian-opinion', query:'site:theguardian.com/commentisfree (world OR Europe OR America) opinion', country:'international', countryName:'دولي' },
   { id:'world-bbc-analysis', query:'site:bbc.com/news (analysis OR explainer OR in-depth) world OR Europe', country:'international', countryName:'دولي' },
   { id:'world-economist', query:'site:economist.com (analysis OR briefing OR leaders) world OR Europe OR America', country:'international', countryName:'دولي' },
-  { id:'world-iiss', query:'site:iiss.org (analysis OR strategic commentary) world OR security OR international', country:'international', countryName:'دولي' }
+  { id:'world-iiss', query:'site:iiss.org (analysis OR strategic commentary) world OR security OR international', country:'international', countryName:'دولي' },
+  // Additional global editorial desks and research institutes.
+  { id:'world-reuters-analysis', query:'site:reuters.com (analysis OR explainer OR special report OR insight) world OR Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-ap-analysis', query:'site:apnews.com (analysis OR explainer OR news analysis) world OR Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-bbc-explainers', query:'site:bbc.com/news (analysis OR explainer OR in-depth) Europe OR United States OR global', country:'international', countryName:'دولي' },
+  { id:'world-guardian-analysis', query:'site:theguardian.com/world (analysis OR opinion OR long read) Europe OR America OR global', country:'international', countryName:'دولي' },
+  { id:'world-ft-analysis-extra', query:'site:ft.com (analysis OR opinion OR big read) Europe OR United States OR global', country:'international', countryName:'دولي' },
+  { id:'world-nyt-analysis', query:'site:nytimes.com (analysis OR opinion OR news analysis) world OR Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-conversation', query:'site:theconversation.com (analysis OR explainer OR expert) international OR Europe OR world', country:'international', countryName:'دولي' },
+  { id:'world-foreignpolicy', query:'site:foreignpolicy.com (analysis OR opinion OR dispatch) global OR Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-foreignaffairs-extra', query:'site:foreignaffairs.com (essay OR analysis OR review) foreign policy OR world', country:'international', countryName:'دولي' },
+  { id:'world-politico-europe', query:'site:politico.eu (analysis OR briefing OR policy) Europe OR Brussels', country:'international', countryName:'دولي' },
+  { id:'world-euronews-analysis', query:'site:euronews.com (analysis OR explainer OR in-depth) Europe OR world', country:'international', countryName:'دولي' },
+  { id:'world-dw-analysis', query:'site:dw.com/en (analysis OR background OR explainer) world OR Europe', country:'international', countryName:'دولي' },
+  { id:'world-france24-analysis', query:'site:france24.com/en (analysis OR explainer OR perspective) world OR Europe', country:'international', countryName:'دولي' },
+  { id:'world-csis-extra', query:'site:csis.org (analysis OR commentary OR report) international OR Europe OR global', country:'international', countryName:'دولي' },
+  { id:'world-brookings-extra', query:'site:brookings.edu (analysis OR policy brief OR commentary) international OR Europe OR global', country:'international', countryName:'دولي' },
+  { id:'world-chatham-extra', query:'site:chathamhouse.org (analysis OR research OR commentary) global OR Europe OR international', country:'international', countryName:'دولي' },
+  { id:'world-ecfr-extra', query:'site:ecfr.eu (analysis OR commentary OR policy) Europe OR global', country:'international', countryName:'دولي' },
+  { id:'world-lowy', query:'site:lowyinstitute.org (analysis OR commentary OR research) Asia Pacific OR global', country:'international', countryName:'دولي' },
+  { id:'world-africa-center', query:'site:africacenter.org (analysis OR research OR commentary) Africa OR security', country:'international', countryName:'دولي' },
+  { id:'world-rand', query:'site:rand.org (research OR analysis OR commentary) international OR global security', country:'international', countryName:'دولي' },
+  { id:'world-atlanticcouncil', query:'site:atlanticcouncil.org (analysis OR commentary OR report) global OR Europe OR United States', country:'international', countryName:'دولي' },
+  { id:'world-wilsoncenter', query:'site:wilsoncenter.org (analysis OR commentary OR research) world OR international', country:'international', countryName:'دولي' },
+  { id:'world-voa-analysis', query:'site:voanews.com (analysis OR explainer OR special report) world OR Africa OR Asia', country:'international', countryName:'دولي' },
+  { id:'world-foreignpolicy-europe', query:'site:politico.com (analysis OR briefing OR policy) Europe OR United States', country:'international', countryName:'دولي' }
 ];
 const GUARDIAN_OPINION = 'https://www.theguardian.com/commentisfree/rss';
 const ALMODON_RSS = 'https://www.almodon.com/rss';
@@ -101,12 +126,15 @@ module.exports = async (req,res) => {
         // International desks may cover the Middle East too; keep them in the global analysis lane unless the item is specifically Syria-focused.
         return !isSyria(text);
       }).slice(0,MAX_ITEMS_PER_SEARCH).map(item => {
-        const title = clean(item.title || '');
+        const rawTitle = clean(item.title || '');
+        const suffix = rawTitle.match(/\\s(?:-|–|—|\\|)\\s*([^|–—-]+)$/);
+        const sourceName = item.source?.name || (suffix ? clean(suffix[1]) : 'مصدر صحفي');
+        const title = !item.source?.name && suffix ? rawTitle.slice(0, suffix.index).trim() : rawTitle;
         const description = clean(item.contentSnippet || item.content || item.summary || '').slice(0,520);
         const combined = title + ' ' + description;
         return {
           id: crypto.createHash('sha1').update(item.link || title).digest('hex').slice(0,18),
-          title, description, url:item.link || '', source:item.source?.name || (String(title).match(/\\s[-–—]\\s([^|]+)$/)?.[1]?.trim()) || 'مصدر صحفي',
+          title, description, url:item.link || '', source:sourceName,
           author:(item.creator || item.author || item['dc:creator']) ? clean(item.creator || item.author || item['dc:creator']) : 'غير محدد', publishedAt:item.isoDate || item.pubDate || null,
           country:countryOf(combined,feed.country), countryName:countryOf(combined,feed.country)==='syria'?'سوريا':feed.countryName,
           kind:/رأي|opinion|commentary/i.test(combined)?'رأي':/تحليل|analysis|قراءة/i.test(combined)?'تحليل':'مقال',
