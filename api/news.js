@@ -304,7 +304,7 @@ module.exports = async (req, res) => {
     const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parseFeed(url);
-      const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 22 : MAX_ITEMS_PER_FEED);
+      const items = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 7) : req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 22 : MAX_ITEMS_PER_FEED);
       return Promise.all(items.map(async item => {
         const rawTitle = cleanHtml(item.title || '');
         const sourceName = item.source?.name || publisherFromTitle(rawTitle, feed.source);
