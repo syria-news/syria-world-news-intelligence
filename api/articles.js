@@ -98,7 +98,8 @@ module.exports = async (req,res) => {
         const text = (item.title || '')+' '+(item.contentSnippet || '');
         if (feed.country === 'syria') return isSyria(text);
         if (feed.country === 'arab') return isRegional(text) && !isSyria(text);
-        return !isSyria(text) && !isRegional(text);
+        // International desks may cover the Middle East too; keep them in the global analysis lane unless the item is specifically Syria-focused.
+        return !isSyria(text);
       }).slice(0,MAX_ITEMS_PER_SEARCH).map(item => {
         const title = clean(item.title || '');
         const description = clean(item.contentSnippet || item.content || item.summary || '').slice(0,520);
