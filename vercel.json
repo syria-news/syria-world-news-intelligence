@@ -5,6 +5,9 @@
     },
     "api/push-dispatch.js": {
       "maxDuration": 30
+    },
+    "api/articles.js": {
+      "maxDuration": 30
     }
   }
 }
