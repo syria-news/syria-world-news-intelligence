@@ -167,7 +167,10 @@ function render() {
 }
 
 function renderArticles() {
-  let items = [...state.editorialItems].filter(isWithinSelectedPeriod);
+  // Editorial analysis is a slower-moving reading desk: show the last 7 days by default,
+  // rather than inheriting the general news desk's 24-hour window and hiding useful analysis.
+  const editorialCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  let items = [...state.editorialItems].filter(item => { const published = new Date(item.publishedAt || '').getTime(); return Number.isFinite(published) && published >= editorialCutoff && published <= Date.now() + 5 * 60 * 1000; });
   if (state.selectedCountry !== 'all') items = items.filter(item => item.country === state.selectedCountry);
   const q = $('search').value.trim().toLowerCase();
   if (q) items = items.filter(item => `${item.title} ${item.description} ${item.source} ${item.author || ''}`.toLowerCase().includes(q));
