@@ -113,12 +113,11 @@ function getFiltered() {
   return list;
 }
 function isEconomicNews(item) {
-  return /^(?:true)$/i.test(String(item.economicVerified || '')) ||
-    (function () {
+  return (function () {
       const text = `${item.title || ''} ${item.description || ''}`.toLowerCase();
-      if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\\s+(?:لل|عن)/.test(text)) return false;
+      if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\s+(?:لل|عن)/.test(text)) return false;
       const military = /صاروخ|صواريخ|مسيرة|مسيّرة|قصف|غارة|هجوم|اشتباك|معارك|مقتل|اغتيال|تفجير|انفجار|حرب|مسلحون|مقاتلون|missile|airstrike|military strike|attack|killed|clashes|bombing/i.test(text);
-      const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
+      const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
       const commodityWithContext = /نفط|غاز|كهرباء|طاقة|وقود|محروقات|oil|gas|energy|electricity|fuel/i.test(text) &&
         /سعر|أسعار|ارتفاع|انخفاض|إنتاج|إمدادات|إمداد|تصدير|استيراد|استثمار|عقد|اتفاق|مشروع|محطة|مصفاة|شبكة|تعرفة|استهلاك|مخزون|سوق|أسواق|price|prices|production|supply|export|import|investment|contract|project|refinery|pipeline|tariff|consumption|stocks|market/i.test(text);
       const agriculture = /زراعة|زراعي|قمح|محاصيل|ثروة حيوانية|إنتاج زراعي|agriculture|agricultural|crops|livestock/i.test(text) &&
@@ -182,7 +181,7 @@ function renderArticles() {
   if (q) items = items.filter(item => `${item.title} ${item.description} ${item.source} ${item.author || ''}`.toLowerCase().includes(q));
   if ($('importance-filter').value !== 'all') items = items.filter(item => item.importance === $('importance-filter').value);
   items.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'مهم':0,'عادي':1}[a.importance] ?? 2) - ({'مهم':0,'عادي':1}[b.importance] ?? 2) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
-  const europeAmerica = item => /أوروبا|أوروبي|بريطانيا|بريطاني|فرنسا|فرنسي|ألمانيا|ألماني|إيطاليا|إيطالي|إسبانيا|إسباني|الاتحاد الأوروبي|واشنطن|الولايات المتحدة|أميركا|أمريكا|كندا|البيت الأبيض|الكونغرس|الناتو|europe|european|britain|british|uk\\b|france|french|germany|german|italy|italian|spain|spanish|european union|washington|united states|u\\.s\\.|america|canada|white house|congress|nato/i.test((item.originalTitle||item.title||'')+' '+(item.originalDescription||item.description||'')+' '+(item.source||''));
+  const europeAmerica = item => /أوروبا|أوروبي|بريطانيا|بريطاني|فرنسا|فرنسي|ألمانيا|ألماني|إيطاليا|إيطالي|إسبانيا|إسباني|الاتحاد الأوروبي|واشنطن|الولايات المتحدة|أميركا|أمريكا|كندا|البيت الأبيض|الكونغرس|الناتو|europe|european|britain|british|uk\\b|france|french|germany|german|italy|italian|spain|spanish|european union|washington|united states|u\.s\.|america|canada|white house|congress|nato/i.test((item.originalTitle||item.title||'')+' '+(item.originalDescription||item.description||'')+' '+(item.source||''));
   const lanes = [
     {id:'syria',title:'سوريا',hint:'مقالات وتحليلات سورية',items:items.filter(item=>item.country==='syria')},
     {id:'arab',title:'الشرق الأوسط',hint:'المنطقة والجوار',items:items.filter(item=>item.country==='arab')},
