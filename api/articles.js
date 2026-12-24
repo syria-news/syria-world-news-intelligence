@@ -1,12 +1,12 @@
 const Parser = require('rss-parser');
 const crypto = require('crypto');
-const parser = new Parser({ timeout: 4500, headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+editorial monitoring)' } });
+const parser = new Parser({ timeout: 6000, headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+editorial monitoring)' } });
 
 // Bound concurrent upstream requests to avoid RSS-provider throttling.
 let activeFeedRequests = 0;
 const feedRequestQueue = [];
 async function parseFeed(url) {
-  if (activeFeedRequests >= 15) await new Promise(resolve => feedRequestQueue.push(resolve));
+  if (activeFeedRequests >= 16) await new Promise(resolve => feedRequestQueue.push(resolve));
   activeFeedRequests++;
   try { return await parser.parseURL(url); }
   finally { activeFeedRequests--; const next = feedRequestQueue.shift(); if (next) next(); }
