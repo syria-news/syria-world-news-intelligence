@@ -173,7 +173,7 @@ function renderArticles() {
   if (q) items = items.filter(item => `${item.title} ${item.description} ${item.source} ${item.author || ''}`.toLowerCase().includes(q));
   if ($('importance-filter').value !== 'all') items = items.filter(item => item.importance === $('importance-filter').value);
   items.sort((a,b) => ({syria:0,arab:1,international:2}[a.country] ?? 3) - ({syria:0,arab:1,international:2}[b.country] ?? 3) || ({'مهم':0,'عادي':1}[a.importance] ?? 2) - ({'مهم':0,'عادي':1}[b.importance] ?? 2) || new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
-  const europeAmerica = item => /أوروبا|أوروبي|بريطانيا|فرنسا|ألمانيا|إيطاليا|إسبانيا|الاتحاد الأوروبي|واشنطن|الولايات المتحدة|أميركا|أمريكا|كندا|البيت الأبيض|الكونغرس|الناتو|europe|european|britain|uk\b|france|germany|italy|spain|european union|washington|united states|u\.s\.|america|canada|white house|congress|nato/i.test((item.title||'')+' '+(item.description||'')+' '+(item.source||''));
+  const europeAmerica = item => /أوروبا|أوروبي|بريطانيا|بريطاني|فرنسا|فرنسي|ألمانيا|ألماني|إيطاليا|إيطالي|إسبانيا|إسباني|الاتحاد الأوروبي|واشنطن|الولايات المتحدة|أميركا|أمريكا|كندا|البيت الأبيض|الكونغرس|الناتو|europe|european|britain|british|uk\\b|france|french|germany|german|italy|italian|spain|spanish|european union|washington|united states|u\\.s\\.|america|canada|white house|congress|nato/i.test((item.originalTitle||item.title||'')+' '+(item.originalDescription||item.description||'')+' '+(item.source||''));
   const lanes = [
     {id:'syria',title:'سوريا',hint:'مقالات وتحليلات سورية',items:items.filter(item=>item.country==='syria')},
     {id:'arab',title:'الشرق الأوسط',hint:'المنطقة والجوار',items:items.filter(item=>item.country==='arab')},
