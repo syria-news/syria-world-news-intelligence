@@ -1,5 +1,6 @@
 const Parser = require('rss-parser');
 const crypto = require('crypto');
+const { arabicFields } = require('./_lib/arabic-translation');
 const parser = new Parser({ timeout: 6000, headers: { 'User-Agent': 'SyriaNewsIntelligence/1.0 (+editorial monitoring)' } });
 
 // Bound concurrent upstream requests to avoid RSS-provider throttling.
@@ -130,18 +131,7 @@ async function mapWithConcurrency(items, limit, mapper) {
   await Promise.all(workers);
   return output;
 }
-async function translateToArabic(value) {
-  const text=String(value||'').trim();
-  // Translate English or mixed-language text; Arabic-only content passes through unchanged.
-  if(!text || !/[A-Za-z]/.test(text)) return text;
-  try {
-    const url='https://translate.googleapis.com/translate_a/single?'+new URLSearchParams({client:'gtx',sl:'auto',tl:'ar',dt:'t',q:text.slice(0,1300)}).toString();
-    const response=await fetch(url,{signal:AbortSignal.timeout(8000)});
-    if(!response.ok) return '';
-    const payload=await response.json();
-    return (payload[0]||[]).map(part=>part[0]||'').join('').trim();
-  } catch { return ''; }
-}
+
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','s-maxage=600, stale-while-revalidate=1200');
   if (req.method !== 'GET') return res.status(405).json({error:'Method not allowed'});
@@ -212,19 +202,15 @@ module.exports = async (req,res) => {
     // Deduplicate on stable source identity BEFORE translation. Never dedupe on translated titles:
     // translation failures can otherwise give unrelated articles the same fallback title.
     const rawUnique = [...new Map(rawArticles.filter(a=>a.title).map(a=>[a.url || a.id || (a.title+'|'+a.source+'|'+a.publishedAt),a])).values()];
-    const articles = await mapWithConcurrency(rawUnique, 8, async item => {
-      const [translatedTitle, translatedDescription] = await Promise.all([
-        translateToArabic(item.title || ''),
-        translateToArabic(item.description || '')
-      ]);
-      const titleIsArabic = !/[A-Za-z]/.test(item.title || '');
-      const descriptionIsArabic = !/[A-Za-z]/.test(item.description || '');
+    const articles = await mapWithConcurrency(rawUnique, 3, async item => {
+      const arabic = await arabicFields(item.title || '', item.description || '', item.source || '');
       return {
         ...item,
         originalTitle: item.title,
         originalDescription: item.description,
-        title: translatedTitle || (titleIsArabic ? item.title : 'تعذرت ترجمة عنوان المقال حالياً'),
-        description: translatedDescription || (descriptionIsArabic ? item.description : 'تعذرت ترجمة ملخص المقال حالياً؛ يمكنك فتح المصدر الأصلي للاطلاع على النص.')
+        title: arabic.title,
+        description: arabic.description,
+        translationFailed: arabic.translationFailed
       };
     });
     const uniqueItems = articles;
