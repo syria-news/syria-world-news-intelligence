@@ -513,19 +513,34 @@ async function loadEconomicNews() {
     const response = await fetch('/api/news?mode=economic');
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الرصد الاقتصادي');
+
+    // Query the Arab regional desk separately so it is not crowded out by the combined Syria/global feed.
+    let regionalArticles = [];
+    try {
+      const regionalResponse = await fetch('/api/news?mode=economic&country=arab');
+      if (regionalResponse.ok) {
+        const regionalData = await regionalResponse.json();
+        regionalArticles = regionalData.articles || [];
+      }
+    } catch (_) {}
+
+    const sourceArticles = [...(data.articles || []), ...regionalArticles];
     const seen = new Set();
     const cutoff7d = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    state.economicArticles = (data.articles || []).filter(item => {
+    state.economicArticles = sourceArticles.filter(item => {
       const published = new Date(item.publishedAt || '').getTime();
       if (!Number.isFinite(published) || published < cutoff7d || published > Date.now() + 5 * 60 * 1000) return false;
       if (!isEconomicNews(item)) return false;
-      const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+      const key = String(item.title || '').toLowerCase().normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670ـ]/g, '').replace(/[^\\p{L}\\p{N}]/gu, '');
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
     }).sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+    const regionalCount = state.economicArticles.filter(item => isRegionalNewsCountry(item.country)).length;
+    const syriaCount = state.economicArticles.filter(item => item.country === 'syria').length;
+    const internationalCount = state.economicArticles.filter(item => isInternationalNewsCountry(item.country)).length;
     $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
-    $('status').textContent = `وصلت ${state.economicArticles.length} مادة اقتصادية ضمن ${periodLabel()} بعد إزالة التكرار. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من مسارات الرصد. ` : ''}${data.note || ''}`;
+    $('status').textContent = `وصلت ${state.economicArticles.length} مادة اقتصادية ضمن ${periodLabel()} بعد إزالة التكرار · سوريا: ${syriaCount} · عربي وإقليمي: ${regionalCount} · دولي: ${internationalCount}. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من مسارات الرصد. ` : ''}${data.note || ''}`;
     render();
   } catch (error) {
     $('status').className = 'status-message error';
