@@ -112,9 +112,9 @@ const EXPANDED_PUBLISHER_SEARCHES = [
 
 function isEconomicStory(title = '', description = '') {
   const text = `${title} ${description}`.toLowerCase();
-  if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\\s+(?:لل|عن)/.test(text)) return false;
+  if (/شهداء|شهيد|جرحى|فصائل|مقاتل|ضحايا|تعويضات\s+(?:لل|عن)/.test(text)) return false;
   const military = /صاروخ|صواريخ|مسيرة|مسيّرة|قصف|غارة|هجوم|اشتباك|معارك|مقتل|اغتيال|تفجير|انفجار|حرب|مسلحون|مقاتلون|missile|airstrike|military strike|attack|killed|clashes|bombing/i.test(text);
-  const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
+  const clearEconomic = /اقتصاد|اقتصادي|اقتصادية|الاقتصاد|مصرف|البنك المركزي|بنك\s|تجارة|تجاري|استثمار|استثماري|ميزانية|موازنة|الليرة|سعر الصرف|صرف العملة|عملة|عملات|ذهب|بورصة|أسهم|سندات|تضخم|فائدة|أسعار الفائدة|نمو اقتصادي|إيرادات|صادرات|واردات|ضرائب|رسوم جمركية|ديون|قروض|غلاء|أسعار السلع|تكلفة المعيشة|أسعار المواد|أسواق المال|سوق الأسهم|الأسواق العالمية|economy|economic|finance|financial|market|markets|currency|currencies|banking|trade|investment|inflation|interest rate|central bank|stock market|exports|imports|budget|debt/i.test(text);
   const commodityWithContext = /نفط|غاز|كهرباء|طاقة|وقود|محروقات|oil|gas|energy|electricity|fuel/i.test(text) &&
     /سعر|أسعار|ارتفاع|انخفاض|إنتاج|إمدادات|إمداد|تصدير|استيراد|استثمار|عقد|اتفاق|مشروع|محطة|مصفاة|شبكة|تعرفة|استهلاك|مخزون|سوق|أسواق|price|prices|production|supply|export|import|investment|contract|project|refinery|pipeline|tariff|consumption|stocks|market/i.test(text);
   const agriculture = /زراعة|زراعي|قمح|محاصيل|ثروة حيوانية|إنتاج زراعي|agriculture|agricultural|crops|livestock/i.test(text) &&
@@ -128,7 +128,7 @@ function inferEconomicDesk(article) {
   if (/سوريا|سوري|دمشق|حلب|الليرة السورية|syria|syrian|damascus|aleppo/.test(text)) return ['syria', 'سوريا'];
   if (/تركيا|تركي|أنقرة|إسطنبول|الليرة التركية|turkey|turkish|ankara|istanbul/.test(text)) return ['turkey', 'تركيا'];
   if (/السعودية|سعودي|الإمارات|إماراتي|قطر|قطري|الكويت|كويتي|البحرين|بحريني|عمان|عُمان|الأردن|أردني|العراق|عراقي|لبنان|لبناني|مصر|مصري|فلسطين|فلسطيني|اليمن|يمني|السودان|سوداني|ليبيا|ليبي|تونس|تونسي|الجزائر|جزائري|المغرب|مغربي|الخليج|الشرق الأوسط|دول عربية|arab world|middle east|saudi|uae|qatar|kuwait|bahrain|oman|jordan|iraq|lebanon|egypt|palestine|yemen|sudan|libya|tunisia|algeria|morocco/.test(text)) return ['arab', 'عربي وإقليمي'];
-  if (/أميركا|أمريكا|الولايات المتحدة|واشنطن|الصين|بريطانيا|فرنسا|ألمانيا|أوروبا|الاتحاد الأوروبي|اليابان|الهند|روسيا|أوكرانيا|صربيا|كوريا|united states|u\\.s\\.|china|britain|france|germany|europe|japan|india|russia|ukraine|serbia|korea/.test(text)) return ['international', 'دولي'];
+  if (/أميركا|أمريكا|الولايات المتحدة|واشنطن|الصين|بريطانيا|فرنسا|ألمانيا|أوروبا|الاتحاد الأوروبي|اليابان|الهند|روسيا|أوكرانيا|صربيا|كوريا|united states|u\.s\.|china|britain|france|germany|europe|japan|india|russia|ukraine|serbia|korea/.test(text)) return ['international', 'دولي'];
   const fallback = article.country || 'international';
   return fallback === 'europe' ? ['international', 'دولي'] :
     fallback === 'arab' ? ['arab', 'عربي وإقليمي'] :
