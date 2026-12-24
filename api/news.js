@@ -249,7 +249,7 @@ module.exports = async (req, res) => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
-      const feed = await parser.parseURL(url);
+      const feed = await parseFeed(url);
       return (feed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, MAX_ITEMS_PER_FEED).map(item => {
         const rawTitle = cleanHtml(item.title || '');
         const sourceName = item.source?.name || item.creator || publisherFromTitle(rawTitle, 'مصدر إخباري');
@@ -277,7 +277,7 @@ module.exports = async (req, res) => {
     const activePublisherSearches = economicMode ? ECONOMIC_PUBLISHER_SEARCHES : [...PUBLISHER_SEARCHES, ...EXPANDED_PUBLISHER_SEARCHES];
     const publisherTargets = selected ? activePublisherSearches.filter(feed => feed.country === selected) : activePublisherSearches;
     const directResultsPromise = Promise.allSettled(directTargets.map(async feed => {
-      const parsed = await parser.parseURL(feed.url);
+      const parsed = await parseFeed(feed.url);
       const selectedItems = (parsed.items || []).filter(item => isRecent(item) && !/^author:/i.test(cleanHtml(item.title || ''))).slice(0, feed.country === 'international' ? 12 : MAX_ITEMS_PER_FEED);
       return Promise.all(selectedItems.map(async item => {
         const originalTitle = cleanHtml(item.title || '');
@@ -303,7 +303,7 @@ module.exports = async (req, res) => {
     }));
     const publisherResultsPromise = Promise.allSettled(publisherTargets.map(async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
-      const parsed = await parser.parseURL(url);
+      const parsed = await parseFeed(url);
       const items = (parsed.items || []).filter(item => (req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 22 : MAX_ITEMS_PER_FEED);
       return Promise.all(items.map(async item => {
         const rawTitle = cleanHtml(item.title || '');
