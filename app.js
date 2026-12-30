@@ -266,7 +266,7 @@ function sourceMonitoringNote(source) {
   }
   if (platforms.some(item => item.name === 'Facebook')) {
     if (fbStat?.status === 'personal-profile-not-supported') notes.push('Facebook: هذا حساب شخصي؛ لا تتيح Graph API رصد منشوراته آلياً دون تفويض صاحبه.');
-    else if (fbStat?.status === 'needs-page-type-confirmation') notes.push('Facebook: لم نتحقق بعد إن كان الرابط صفحة عامة أم حساباً شخصياً' + (state.socialPlatformStatus?.Facebook?.status === 'missing-token' ?، '، ورمز Meta غير مهيأ.' : '؛ لذلك لم يبدأ جلب المنشورات.'));
+    else if (fbStat?.status === 'needs-page-type-confirmation') notes.push('Facebook: لم نتحقق بعد إن كان الرابط صفحة عامة أم حساباً شخصياً' + (state.socialPlatformStatus?.Facebook?.status === 'missing-token' ? '، ورمز Meta غير مهيأ.' : '؛ لذلك لم يبدأ جلب المنشورات.'));
     else if (fbStat?.status === 'missing-token') notes.push('Facebook: الصفحة العامة تحتاج رمز وصول Meta وصلاحية قراءة المحتوى.');
     else if (fbStat?.status === 'permission-denied') notes.push('Facebook: رفضت Meta الوصول؛ راجع صلاحيات التطبيق.');
     else if (fbStat?.status === 'invalid-token') notes.push('Facebook: رمز Meta غير صالح أو منتهي.');
