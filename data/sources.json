@@ -1,6 +1,6 @@
 {
   "title": "المصادر الرسمية",
-  "updatedAt": "2026-12-24T06:53:42.324Z",
+  "updatedAt": "2026-12-30T05:06:38.513Z",
   "groups": [
     "مؤسسات الدولة",
     "المحافظات السورية",
@@ -1201,7 +1201,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/nawar.najmeh"
+          "url": "https://www.facebook.com/nawar.najmeh",
+          "facebookType": "profile"
         },
         {
           "name": "ملف العضو",
@@ -1255,7 +1256,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/beshrhawi"
+          "url": "https://www.facebook.com/beshrhawi",
+          "facebookType": "profile"
         }
       ],
       "group": "أعضاء مجلس الشعب"
@@ -1277,7 +1279,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/moayd.habib"
+          "url": "https://www.facebook.com/moayd.habib",
+          "facebookType": "profile"
         }
       ],
       "group": "أعضاء مجلس الشعب"
