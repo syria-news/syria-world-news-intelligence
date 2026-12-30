@@ -106,7 +106,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/SanaNews"
+          "url": "https://www.facebook.com/SanaNews",
+          "facebookType": "page"
         }
       ]
     },
@@ -432,7 +433,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/asharqnews"
+          "url": "https://www.facebook.com/asharqnews",
+          "facebookType": "page"
         }
       ]
     },
@@ -542,7 +544,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/syrtelevision/"
+          "url": "https://www.facebook.com/syrtelevision/",
+          "facebookType": "page"
         },
         {
           "name": "Instagram",
@@ -735,7 +738,8 @@
         },
         {
           "name": "Facebook",
-          "url": "https://www.facebook.com/syrianmofaex"
+          "url": "https://www.facebook.com/syrianmofaex",
+          "facebookType": "page"
         },
         {
           "name": "Instagram",
