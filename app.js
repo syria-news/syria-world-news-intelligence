@@ -257,23 +257,24 @@ function sourceMonitoringNote(source) {
   const platforms = source.platforms || [];
   const xStat = (state.socialPlatformStatus?.X?.sources || []).find(item => item.sourceId === source.id);
   const fbStat = (state.socialPlatformStatus?.Facebook?.sources || []).find(item => item.sourceId === source.id);
+  const notes = [];
   if (platforms.some(item => item.name === 'X')) {
-    if (xStat?.status === 'missing-token') return 'الرصد الآلي لحساب X غير مفعّل: يلزم إضافة X_BEARER_TOKEN إلى إعدادات Vercel للمعاينة.';
-    if (xStat?.status === 'permission-denied') return 'تعذّر الوصول إلى حساب X: تحقق من صلاحية رمز API.';
-    if (xStat?.status === 'request-failed') return 'فشل جلب منشورات X: ' + (xStat.error || 'خطأ في الاتصال بواجهة X API.');
-    if (xStat?.status === 'no-recent-items') return 'تم فحص حساب X، ولم تظهر منشورات خلال آخر 72 ساعة.';
+    if (xStat?.status === 'missing-token') notes.push('X: الرصد الآلي غير مفعّل؛ يلزم إضافة X_BEARER_TOKEN إلى إعدادات Vercel للمعاينة.');
+    else if (xStat?.status === 'permission-denied') notes.push('X: تعذّر الوصول؛ تحقق من صلاحية رمز API.');
+    else if (xStat?.status === 'request-failed') notes.push('X: فشل الجلب؛ ' + (xStat.error || 'خطأ في الاتصال بواجهة X API.'));
+    else if (xStat?.status === 'no-recent-items') notes.push('X: تم فحص الحساب ولم تظهر منشورات خلال آخر 72 ساعة.');
   }
   if (platforms.some(item => item.name === 'Facebook')) {
-    if (fbStat?.status === 'personal-profile-not-supported') return 'هذا حساب شخصي؛ واجهة Meta لا تتيح رصد منشوراته العامة آلياً دون تفويض صاحبه.';
-    if (fbStat?.status === 'needs-page-type-confirmation') return (state.socialPlatformStatus?.Facebook?.status === 'missing-token' ? 'رابط Facebook مضاف، لكن نوعه لم يُتحقق بعد (صفحة أم حساب شخصي)، كما أن رمز Meta غير مهيأ؛ لذلك لم يبدأ جلب المنشورات.' : 'رابط Facebook مضاف، لكن لم يُتحقق بعد إن كان صفحة عامة أم حساباً شخصياً؛ لذلك لم يبدأ جلب المنشورات.');
-    if (fbStat?.status === 'missing-token') return 'الصفحة العامة تحتاج رمز وصول Meta بصلاحية قراءة المحتوى.';
-    if (fbStat?.status === 'permission-denied') return 'رفضت Meta الوصول إلى الصفحة؛ يلزم مراجعة صلاحيات التطبيق.';
-    if (fbStat?.status === 'invalid-token') return 'رمز وصول Meta غير صالح أو منتهي.';
-    if (fbStat?.status === 'request-failed') return 'تعذر جلب منشورات Facebook: ' + (fbStat.error || 'خطأ في الاتصال.');
-    if (fbStat?.status === 'no-recent-items') return 'تم فحص صفحة Facebook، ولم تظهر منشورات خلال آخر 72 ساعة.';
+    if (fbStat?.status === 'personal-profile-not-supported') notes.push('Facebook: هذا حساب شخصي؛ لا تتيح Graph API رصد منشوراته آلياً دون تفويض صاحبه.');
+    else if (fbStat?.status === 'needs-page-type-confirmation') notes.push('Facebook: لم نتحقق بعد إن كان الرابط صفحة عامة أم حساباً شخصياً' + (state.socialPlatformStatus?.Facebook?.status === 'missing-token' ?، '، ورمز Meta غير مهيأ.' : '؛ لذلك لم يبدأ جلب المنشورات.'));
+    else if (fbStat?.status === 'missing-token') notes.push('Facebook: الصفحة العامة تحتاج رمز وصول Meta وصلاحية قراءة المحتوى.');
+    else if (fbStat?.status === 'permission-denied') notes.push('Facebook: رفضت Meta الوصول؛ راجع صلاحيات التطبيق.');
+    else if (fbStat?.status === 'invalid-token') notes.push('Facebook: رمز Meta غير صالح أو منتهي.');
+    else if (fbStat?.status === 'request-failed') notes.push('Facebook: تعذر الجلب؛ ' + (fbStat.error || 'خطأ في الاتصال.'));
+    else if (fbStat?.status === 'no-recent-items') notes.push('Facebook: تم فحص الصفحة ولم تظهر منشورات خلال آخر 72 ساعة.');
   }
-  if (platforms.some(item => item.name === 'Instagram')) return 'رابط Instagram محفوظ، لكن جلب المنشورات منه غير مفعّل حالياً.';
-  return '';
+  if (platforms.some(item => item.name === 'Instagram')) notes.push('Instagram: الرابط محفوظ، لكن جلب المنشورات غير مفعّل حالياً.');
+  return notes.join(' ');
 }
 function renderSources() {
   const filtered = state.sources.filter(source => (state.sourceFilter === 'all' || sourceHasPlatform(source, state.sourceFilter)) && (state.sourceGroupFilter === 'all' || source.group === state.sourceGroupFilter));
