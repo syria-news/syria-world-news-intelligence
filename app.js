@@ -261,7 +261,7 @@ function renderSources() {
     return Number.isFinite(timestamp) ? timestamp : 0;
   };
   filtered.sort((a,b) => state.sourceSort === 'oldest' ? activityTime(a)-activityTime(b) : state.sourceSort === 'name' ? a.name.localeCompare(b.name,'ar') : activityTime(b)-activityTime(a));
-  const groups = [...new Set(filtered.map(source => source.group))].sort((a,b) => a.localeCompare(b,'ar'));
+  const groups = [...new Set(filtered.map(source => source.group))].sort((a,b) => a === 'ناشطون وصحفيون سوريون' ? -1 : b === 'ناشطون وصحفيون سوريون' ? 1 : a.localeCompare(b,'ar'));
   $('results-title').textContent = 'دليل المصادر';
   $('results-subtitle').textContent = 'آخر المواد الفعلية المنشورة خلال الأسبوع الأخير؛ لا نعرض نتائج قديمة على أنها تحديثات حديثة';
   $('results-count').textContent = filtered.length+' جهة';
@@ -279,12 +279,13 @@ function renderSources() {
   const tabHtml = '<div class="source-workspace"><div class="source-filter-bar">'+
     '<button type="button" class="source-filter '+(state.sourceGroupFilter==='all'?'active':'')+'" data-source-group-filter="all">كل المجموعات</button>'+
     tabs.map(([key,label]) => '<button type="button" class="source-filter '+(state.sourceFilter===key?'active':'')+'" data-source-filter="'+key+'">'+label+'</button>').join('')+
-    '<label class="source-sort-wrap">ترتيب المصادر <select id="source-sort"><option value="latest" '+(state.sourceSort==='latest'?'selected':'')+'>الأحدث نشاطاً</option><option value="oldest" '+(state.sourceSort==='oldest'?'selected':'')+'>الأقدم نشاطاً</option><option value="name" '+(state.sourceSort==='name'?'selected':'')+'>حسب الاسم</option></select></label></div><div class="source-filter-caption">الترتيب حسب أحدث مادة. الناشطون والصحفيون السوريون يظهرون كقسم مستقل عند اختيار الزر.</div></div>';
+    '<label class="source-sort-wrap">ترتيب المصادر <select id="source-sort"><option value="latest" '+(state.sourceSort==='latest'?'selected':'')+'>الأحدث نشاطاً</option><option value="oldest" '+(state.sourceSort==='oldest'?'selected':'')+'>الأقدم نشاطاً</option><option value="name" '+(state.sourceSort==='name'?'selected':'')+'>حسب الاسم</option></select></label></div><div class="source-filter-caption">قسم متابعة الصحفيين والناشطين مثبت في الأعلى ومفتوح دائماً لسهولة الوصول؛ ويمكن طيّه عند الحاجة.</div></div>';
   const groupsHtml = groups.map(group => {
     const items = filtered.filter(source => source.group === group);
     if (!items.length) return '';
-    const expanded = state.sourceGroupFilter === group;
-    return '<section class="source-group '+(expanded?'':'is-collapsed')+'"><div class="source-group-heading"><button type="button" class="source-group-toggle" data-source-group-toggle aria-expanded="'+String(expanded)+'"><span>'+escapeHtml(group)+'</span><span class="source-group-count">'+items.length+' جهة</span><span class="source-group-chevron">⌄</span></button></div><div class="source-grid">'+items.map(source => {
+    const featured = group === 'ناشطون وصحفيون سوريون';
+    const expanded = featured || state.sourceGroupFilter === group;
+    return '<section class="source-group '+(featured?'source-group-featured ':'')+(expanded?'':'is-collapsed')+'"><div class="source-group-heading"><button type="button" class="source-group-toggle" data-source-group-toggle aria-expanded="'+String(expanded)+'"><span>'+escapeHtml(group)+'</span>'+(featured?'<span class="source-featured-label">متابعة خاصة</span>':'')+'<span class="source-group-count">'+items.length+' جهة</span><span class="source-group-chevron">⌄</span></button></div><div class="source-grid">'+items.map(source => {
       const recent = recentForSource(source);
       const postCard = item => '<article class="source-post"><div class="source-post-meta"><span>'+escapeHtml(item.materialType||'مادة مرصودة')+'</span><time>'+escapeHtml(relativeAge(item.publishedAt)||relativeDate(item.publishedAt))+'</time></div><strong>'+escapeHtml(item.title||'منشور دون عنوان')+'</strong>'+(item.description?'<p>'+escapeHtml(item.description.slice(0,240))+'</p>':'')+(item.url?'<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">فتح المادة الأصلية ↗</a>':'')+'</article>';
       const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">لا توجد مواد حديثة مرصودة لهذا المصدر خلال آخر 7 أيام. هذا لا يعني بالضرورة أن المصدر متوقف؛ قد لا تكون له خلاصة قابلة للرصد حالياً.</div>';
