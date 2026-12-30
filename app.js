@@ -235,7 +235,7 @@ function sourceHasPlatform(source, type) {
     : platform.name === type);
 }
 function recentForSource(source) {
-  const telegram = state.sourcePosts.filter(post => post.sourceId === source.id || (post.sourceName && post.sourceName === source.name)).map(post => ({...post, materialType:'Telegram'}));
+  const telegram = state.sourcePosts.filter(post => post.sourceId === source.id || (post.sourceName && post.sourceName === source.name)).map(post => ({...post, materialType:post.platform || 'منشور اجتماعي'}));
   const searched = (state.sourceFeedPosts||[]).filter(post => post.sourceId === source.id).map(post => ({...post,materialType:'خبر من المصدر'}));
   const articles = state.sourceArticles.filter(item => sourceMatchesArticle(source, item)).map(item => ({...item, materialType:'خبر من موجز الرصد'}));
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -264,7 +264,12 @@ function renderSources() {
   $('results-title').textContent = 'دليل المصادر';
   $('results-subtitle').textContent = 'آخر المواد الفعلية المنشورة خلال الأسبوع الأخير؛ لا نعرض نتائج قديمة على أنها تحديثات حديثة';
   $('results-count').textContent = filtered.length+' جهة';
-  $('status').textContent = 'نعرض حتى آخر 5 مواد من كل مصدر خلال آخر 7 أيام فقط. إذا لم ينشر المصدر حديثاً، نوضح ذلك بدلاً من إظهار خبر قديم أو مادة تذكر اسمه فقط. منشورات Telegram تُجلب من القنوات العامة؛ أما X فيظهر كرابط حساب إلى حين تفعيل موصل موثوق.';
+  const socialStatus = state.socialPlatformStatus || {};
+  const xStatus = socialStatus.X || {};
+  const facebookStatus = socialStatus.Facebook || {};
+  const xLabel = xStatus.status === 'active' ? `X: ${xStatus.posts || 0} منشور مرصود` : xStatus.status === 'missing-token' ? 'X: بانتظار إضافة رمز API' : `X: ${xStatus.message || 'تعذر التحقق من حالة الرصد'}`;
+  const facebookLabel = facebookStatus.status === 'active' ? `Facebook: ${facebookStatus.posts || 0} منشور من الصفحات العامة` : 'Facebook: الصفحات العامة فقط؛ الحسابات الشخصية تحتاج صلاحيات أصحابها';
+  $('status').textContent = 'نعرض حتى آخر 5 مواد من كل مصدر خلال آخر 7 أيام فقط. إذا لم ينشر المصدر حديثاً، نوضح ذلك بدلاً من إظهار خبر قديم. Telegram يُجمع من القنوات العامة. ' + xLabel + '. ' + facebookLabel + '.';
   $('status').className = 'status-message';
   $('stat-total').textContent = filtered.length; $('stat-urgent').textContent = '—'; $('stat-important').textContent = '—';
   const tabs = [
