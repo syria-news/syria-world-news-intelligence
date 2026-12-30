@@ -14,6 +14,7 @@ let lastSuccessfulLoad = 0;
 let isLoading = false;
 let sourcesLoadPromise = null;
 let lastSourcesLoad = 0;
+let countryEnrichmentPromise = null;
 
 function escapeHtml(value = '') { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function relativeDate(value) {
@@ -576,33 +577,91 @@ async function loadEconomicNews() {
   }
 }
 
+function mergeCountryArticles(incoming) {
+  const normalizeNewsTitle = value => String(value || '').toLowerCase().normalize('NFKC')
+    .replace(/[\\u064B-\\u065F\\u0670ـ]/g, '')
+    .replace(/[^\\p{L}\\p{N}]/gu, '');
+  const merged = new Map();
+  for (const article of state.articles || []) {
+    const key = normalizeNewsTitle(article.title);
+    if (key) merged.set(key, article);
+  }
+  for (const article of incoming || []) {
+    const key = normalizeNewsTitle(article.title);
+    if (!key) continue;
+    const existing = merged.get(key);
+    if (!existing) merged.set(key, article);
+    else {
+      const links = new Map([...(existing.sourceLinks || []), ...(article.sourceLinks || [])].filter(link => link?.url).map(link => [link.url, link]));
+      existing.sourceLinks = [...links.values()];
+      if (new Date(article.publishedAt || 0) > new Date(existing.publishedAt || 0)) existing.publishedAt = article.publishedAt;
+    }
+  }
+  state.articles = [...merged.values()].sort((a,b) => new Date(b.publishedAt || 0)-new Date(a.publishedAt || 0));
+}
+
+async function loadRemainingCountryNews() {
+  if (countryEnrichmentPromise) return countryEnrichmentPromise;
+  const countries = ['arab','turkey','lebanon','iran','israel','international','usa','russia','un','europe'];
+  countryEnrichmentPromise = (async () => {
+    for (let i = 0; i < countries.length; i += 4) {
+      const batch = countries.slice(i, i + 4);
+      const results = await Promise.allSettled(batch.map(async country => {
+        const response = await fetch('/api/news?country=' + encodeURIComponent(country));
+        if (!response.ok) throw new Error('تعذر تحميل مسار ' + country);
+        return response.json();
+      }));
+      const fresh = [];
+      for (const result of results) if (result.status === 'fulfilled') {
+        fresh.push(...(result.value.articles || []));
+        inspectNewAlerts(result.value.articles || []);
+      }
+      if (fresh.length) {
+        mergeCountryArticles(fresh);
+        if (state.selectedCountry === 'all') {
+          $('status').textContent = `${state.articles.length} مادة جُمعت حتى الآن؛ يجري استكمال بقية المسارات بالتوازي.`;
+          render();
+        }
+      }
+    }
+    if (state.selectedCountry === 'all') {
+      $('status').textContent = `${state.articles.length} مادة جُمعت من مسارات الرصد الجغرافية.`;
+      render();
+    }
+  })().catch(error => {
+    console.warn('Background country enrichment failed', error);
+  }).finally(() => { countryEnrichmentPromise = null; });
+  return countryEnrichmentPromise;
+}
+
 async function loadNews() {
   if (isLoading) return;
   isLoading = true;
   const refresh = $('refresh'); refresh.disabled = true; refresh.innerHTML = '<span>↻</span> جارٍ التحديث';
-  $('status').className = 'status-message'; $('status').textContent = 'جارٍ جلب آخر المواد من مسارات الرصد...';
+  $('status').className = 'status-message'; $('status').textContent = 'جارٍ جلب أخبار سوريا أولاً...';
   try {
-    // /api/news already aggregates every configured geographic lane, direct RSS feed,
-    // and publisher search. Re-requesting each country serially duplicated that work
-    // and kept the whole page waiting without adding a reliable second data source.
-    const url = state.selectedCountry === 'all' ? '/api/news' : `/api/news?country=${encodeURIComponent(state.selectedCountry)}`;
-    const response = await fetch(url);
+    // Prioritize the Syrian desk so the newsroom sees useful headlines quickly.
+    // Other country desks are enriched in small parallel batches after first paint.
+    const selectedCountry = state.selectedCountry;
+    const initialCountry = selectedCountry === 'all' ? 'syria' : selectedCountry;
+    const response = await fetch('/api/news?country=' + encodeURIComponent(initialCountry));
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الأخبار');
-    if (state.selectedCountry === 'all') {
+    if (selectedCountry === 'all') {
       state.articles = data.articles || [];
       state.countries = data.countries || [];
       renderCountries();
     } else {
-      const retained = state.articles.filter(a => a.country !== state.selectedCountry);
+      const retained = state.articles.filter(a => a.country !== selectedCountry);
       state.articles = [...retained, ...(data.articles || [])].sort((a,b)=>new Date(b.publishedAt||0)-new Date(a.publishedAt||0));
     }
     state.updatedAt = data.updatedAt;
     inspectNewAlerts(data.articles || []);
     lastSuccessfulLoad = Date.now();
     $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
-    $('status').textContent = `${state.articles.length} مادة جرى جمعها من مسارات الرصد. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من خلاصات الرصد الأساسية.` : ''} ${data.note || ''}`;
+    $('status').textContent = `${state.articles.length} مادة من مسار ${initialCountry === 'syria' ? 'سوريا' : (data.countries || []).find(x=>x.id===initialCountry)?.name || initialCountry}. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من الخلاصات.` : ''} `;
     render();
+    if (selectedCountry === 'all') loadRemainingCountryNews();
   } catch (error) {
     $('status').className = 'status-message error'; $('status').textContent = `${error.message}. تحقق من اتصال الموقع أو أعد المحاولة.`;
     if (!state.articles.length) $('news-list').innerHTML = '<div class="empty-state">لم تصل الأخبار بعد. تأكد من تشغيل الموقع على Vercel ثم أعد المحاولة.</div>';
