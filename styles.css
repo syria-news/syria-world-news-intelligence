@@ -652,3 +652,14 @@ body{background:#071426;color:#eaf1f8}
 /* Compact publication-period selector */
 .toolbar .period-filter{min-width:112px;padding-inline:9px;font-size:11px;border-color:#2a455f;background:#10253b;color:#dce7f0}
 @media(max-width:720px){.toolbar .period-filter{min-width:calc(50% - 5px);flex:1}}
+
+
+/* إبراز قسم الصحفيين والناشطين كمساحة متابعة رئيسية */
+.source-group-featured{margin:0 0 22px;padding:13px;border:1px solid #3a827d;border-radius:16px;background:linear-gradient(145deg,#142f42,#102638 62%,#173a43);box-shadow:0 12px 30px #0004,inset 0 1px #7ce1d422}
+.source-group-featured .source-group-toggle{padding:16px 18px;border:1px solid #438b85;background:linear-gradient(105deg,#174b50,#183a52);box-shadow:inset 0 0 0 1px #6ed8c51c}
+.source-group-featured .source-group-toggle>span:first-child{font-size:17px;color:#f4fffd}
+.source-group-featured .source-group-count{color:#b5d9d5;font-size:12px}
+.source-featured-label{display:inline-flex;align-items:center;border:1px solid #4d9d91;border-radius:20px;padding:4px 10px;background:#1a5a55;color:#c7fff2;font-size:11px;font-weight:800}
+.source-group-featured .source-grid{padding-top:13px}
+.source-group-featured .source-card{border-color:#356b70;box-shadow:0 7px 18px #0002}
+@media(max-width:720px){.source-group-featured{padding:9px;margin-bottom:16px}.source-group-featured .source-group-toggle{padding:13px 12px;gap:7px}.source-group-featured .source-group-toggle>span:first-child{font-size:15px}.source-featured-label{font-size:10px;padding:3px 7px}}
