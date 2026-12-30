@@ -66,11 +66,12 @@ module.exports = async (req, res) => {
   catch (error) { x = { posts: [], checked: 0, configured: 0, failed: 1, sourceStats: [], status: 'error', message: error.message }; }
   const posts = [...telegramPosts, ...(facebook.posts || []), ...(x.posts || [])].sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
   return res.status(200).json({
-    posts, checked: targets.length + (facebook.checked || 0), available: posts.length,
-    failed: results.filter(result => result.status === 'rejected').length + (facebook.failed || 0),
+    posts, checked: targets.length + (facebook.checked || 0) + (x.checked || 0), available: posts.length,
+    failed: results.filter(result => result.status === 'rejected').length + (facebook.failed || 0) + (x.failed || 0),
     platforms: {
       Telegram: { checked: targets.length, posts: telegramPosts.length, status: 'active' },
-      Facebook: { checked: facebook.checked || 0, configured: facebook.configured || 0, posts: (facebook.posts || []).length, failed: facebook.failed || 0, status: facebook.status, message: facebook.message || '', sources: facebook.sourceStats || [] }
+      Facebook: { checked: facebook.checked || 0, configured: facebook.configured || 0, posts: (facebook.posts || []).length, failed: facebook.failed || 0, status: facebook.status, message: facebook.message || '', sources: facebook.sourceStats || [] },
+      X: { checked: x.checked || 0, configured: x.configured || 0, posts: (x.posts || []).length, failed: x.failed || 0, status: x.status, message: x.message || '', sources: x.sourceStats || [] }
     },
     updatedAt: new Date().toISOString()
   });
