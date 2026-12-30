@@ -261,7 +261,7 @@ function renderSources() {
     return Number.isFinite(timestamp) ? timestamp : 0;
   };
   filtered.sort((a,b) => state.sourceSort === 'oldest' ? activityTime(a)-activityTime(b) : state.sourceSort === 'name' ? a.name.localeCompare(b.name,'ar') : activityTime(b)-activityTime(a));
-  const groups = [...new Set(filtered.map(source => source.group))].sort((a,b) => a === 'ناشطون وصحفيون سوريون' ? -1 : b === 'ناشطون وصحفيون سوريون' ? 1 : a.localeCompare(b,'ar'));
+  const groups = [...new Set(filtered.map(source => source.group))].sort((a,b) => a.localeCompare(b,'ar'));
   $('results-title').textContent = 'دليل المصادر';
   $('results-subtitle').textContent = 'آخر المواد الفعلية المنشورة خلال الأسبوع الأخير؛ لا نعرض نتائج قديمة على أنها تحديثات حديثة';
   $('results-count').textContent = filtered.length+' جهة';
@@ -276,9 +276,7 @@ function renderSources() {
   const tabs = [
     ['all','الجميع'],['Telegram','Telegram'],['X','X / تويتر'],['Facebook','Facebook'],['Instagram','Instagram'],['website','المواقع']
   ];
-  const activistCount = state.sources.filter(source => source.group === 'ناشطون وصحفيون سوريون').length;
   const tabHtml = '<div class="source-workspace"><div class="source-filter-bar">'+
-    '<button type="button" class="source-filter '+(state.sourceGroupFilter==='ناشطون وصحفيون سوريون'?'active':'')+'" data-source-group-filter="activists">الناشطون والصحفيون السوريون ('+activistCount+')</button>'+
     '<button type="button" class="source-filter '+(state.sourceGroupFilter==='all'?'active':'')+'" data-source-group-filter="all">كل المجموعات</button>'+
     tabs.map(([key,label]) => '<button type="button" class="source-filter '+(state.sourceFilter===key?'active':'')+'" data-source-filter="'+key+'">'+label+'</button>').join('')+
     '<label class="source-sort-wrap">ترتيب المصادر <select id="source-sort"><option value="latest" '+(state.sourceSort==='latest'?'selected':'')+'>الأحدث نشاطاً</option><option value="oldest" '+(state.sourceSort==='oldest'?'selected':'')+'>الأقدم نشاطاً</option><option value="name" '+(state.sourceSort==='name'?'selected':'')+'>حسب الاسم</option></select></label></div><div class="source-filter-caption">الترتيب حسب أحدث مادة. الناشطون والصحفيون السوريون يظهرون كقسم مستقل عند اختيار الزر.</div></div>';
@@ -298,10 +296,6 @@ function renderSources() {
   $('news-list').innerHTML = tabHtml + groupsHtml;
   document.querySelectorAll('[data-source-filter]').forEach(button => button.addEventListener('click', () => {
     state.sourceFilter = button.dataset.sourceFilter;
-    renderSources();
-  }));
-  document.querySelectorAll('[data-source-group-filter]').forEach(button => button.addEventListener('click', () => {
-    state.sourceGroupFilter = button.dataset.sourceGroupFilter === 'activists' ? 'ناشطون وصحفيون سوريون' : 'all';
     renderSources();
   }));
   document.querySelectorAll('[data-source-group-toggle]').forEach(button => button.addEventListener('click', () => {
