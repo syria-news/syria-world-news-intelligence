@@ -1,6 +1,6 @@
 const { arabicFields } = require('./arabic-translation');
 const directory = require('../../data/sources.json');
-const DAY = 86400000;
+const DAY = 86400000, WINDOW = 3 * DAY, MAX_PER_SOURCE = 5;
 
 function pageTarget(platform) {
   // A Facebook URL is queried only after the source is explicitly verified as a Page.
@@ -69,7 +69,7 @@ async function collectFacebook() {
       : await graphGet(encodeURIComponent(target.target.value) + '?fields=id,name', token, version);
     if (!page.id) throw new Error('تعذر تحديد معرّف صفحة Facebook');
     const body = await graphGet(encodeURIComponent(page.id) + '/posts?fields=id,message,created_time,permalink_url,full_picture,attachments{media_type,media,url}&limit=25', token, version);
-    const cutoff = Date.now() - 7 * DAY;
+    const cutoff = Date.now() - WINDOW;
     const posts = [];
     for (const item of body.data || []) {
       const published = new Date(item.created_time || '').getTime();
@@ -89,7 +89,7 @@ async function collectFacebook() {
         collectionMethod: 'facebook-graph-api'
       });
     }
-    return { sourceId: target.source.id, posts };
+    return { sourceId: target.source.id, posts: posts.sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, MAX_PER_SOURCE) };
   }));
 
   const posts = [];
