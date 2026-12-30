@@ -1,6 +1,7 @@
 const sources = require('../data/sources.json');
 const { arabicFields } = require('./_lib/arabic-translation');
 const { collectFacebook } = require('./_lib/facebook-collector');
+const { collectX } = require('./_lib/x-collector');
 
 function decodeHtml(value = '') {
   return String(value)
@@ -60,7 +61,10 @@ module.exports = async (req, res) => {
   let facebook = { posts: [], checked: 0, configured: 0, failed: 0, sourceStats: [], status: 'unavailable' };
   try { facebook = await collectFacebook(); }
   catch (error) { facebook = { posts: [], checked: 0, configured: 0, failed: 1, sourceStats: [], status: 'error', message: error.message }; }
-  const posts = [...telegramPosts, ...(facebook.posts || [])].sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+  let x = { posts: [], checked: 0, configured: 0, failed: 0, sourceStats: [], status: 'unavailable', message: 'رصد X غير مهيأ.' };
+  try { x = await collectX(); }
+  catch (error) { x = { posts: [], checked: 0, configured: 0, failed: 1, sourceStats: [], status: 'error', message: error.message }; }
+  const posts = [...telegramPosts, ...(facebook.posts || []), ...(x.posts || [])].sort((a,b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
   return res.status(200).json({
     posts, checked: targets.length + (facebook.checked || 0), available: posts.length,
     failed: results.filter(result => result.status === 'rejected').length + (facebook.failed || 0),
