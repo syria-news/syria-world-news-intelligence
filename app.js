@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { articles: [], countries: [], selectedCountry: 'all', timeRange: '24h', economicTimeRange: '3d', editorialTimeRange: '7d', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
+const state = { articles: [], countries: [], selectedCountry: 'all', timeRange: '24h', economicTimeRange: '3d', editorialTimeRange: '7d', view: 'all', saved: new Set(JSON.parse(localStorage.getItem('syria-saved') || '[]')), updatedAt: null, sources: [], sourceArticles: [], sourcePosts: [], socialPlatformStatus: {}, sourceFeedPosts: [], sourceFilter: 'all', sourceGroupFilter: 'all', sourceSort: 'latest', editorialItems: [], trendingFilter: 'all', trendingRegion: 'all' };
 state.economicArticles = [];
 let economicLoading = false;
 const REFRESH_INTERVAL = 5 * 60 * 1000;
@@ -252,7 +252,7 @@ function recentForSource(source) {
 }
 function latestForSource(source) { return recentForSource(source)[0] || null; }
 function renderSources() {
-  const filtered = state.sources.filter(source => state.sourceFilter === 'all' || sourceHasPlatform(source, state.sourceFilter));
+  const filtered = state.sources.filter(source => (state.sourceFilter === 'all' || sourceHasPlatform(source, state.sourceFilter)) && (state.sourceGroupFilter === 'all' || source.group === state.sourceGroupFilter));
   const activityTime = source => {
     const latest = latestForSource(source);
     const value = latest?.publishedAt || latest?.observedAt;
@@ -260,7 +260,7 @@ function renderSources() {
     return Number.isFinite(timestamp) ? timestamp : 0;
   };
   filtered.sort((a,b) => state.sourceSort === 'oldest' ? activityTime(a)-activityTime(b) : state.sourceSort === 'name' ? a.name.localeCompare(b.name,'ar') : activityTime(b)-activityTime(a));
-  const groups = [...new Set(filtered.map(source => source.group))];
+  const groups = [...new Set(filtered.map(source => source.group))].sort((a,b) => a === 'ناشطون وصحفيون سوريون' ? -1 : b === 'ناشطون وصحفيون سوريون' ? 1 : a.localeCompare(b,'ar'));
   $('results-title').textContent = 'دليل المصادر';
   $('results-subtitle').textContent = 'آخر المواد الفعلية المنشورة خلال الأسبوع الأخير؛ لا نعرض نتائج قديمة على أنها تحديثات حديثة';
   $('results-count').textContent = filtered.length+' جهة';
@@ -275,13 +275,17 @@ function renderSources() {
   const tabs = [
     ['all','الجميع'],['Telegram','Telegram'],['X','X / تويتر'],['Facebook','Facebook'],['Instagram','Instagram'],['website','المواقع']
   ];
-  const tabHtml = '<div class="source-workspace"><div class="source-filter-bar">'+tabs.map(([key,label]) =>
-    '<button type="button" class="source-filter '+(state.sourceFilter===key?'active':'')+'" data-source-filter="'+key+'">'+label+'</button>'
-  ).join('')+'<label class="source-sort-wrap">ترتيب المصادر <select id="source-sort"><option value="latest" '+(state.sourceSort==='latest'?'selected':'')+'>الأحدث نشاطاً</option><option value="oldest" '+(state.sourceSort==='oldest'?'selected':'')+'>الأقدم نشاطاً</option><option value="name" '+(state.sourceSort==='name'?'selected':'')+'>حسب الاسم</option></select></label></div><div class="source-filter-caption">الترتيب حسب أحدث مادة. نعتمد آخر 3 أيام، مع الرجوع إلى أسبوع عند الحاجة.</div></div>';
+  const activistCount = state.sources.filter(source => source.group === 'ناشطون وصحفيون سوريون').length;
+  const tabHtml = '<div class="source-workspace"><div class="source-filter-bar">'+
+    '<button type="button" class="source-filter '+(state.sourceGroupFilter==='ناشطون وصحفيون سوريون'?'active':'')+'" data-source-group-filter="activists">الناشطون والصحفيون السوريون ('+activistCount+')</button>'+
+    '<button type="button" class="source-filter '+(state.sourceGroupFilter==='all'?'active':'')+'" data-source-group-filter="all">كل المجموعات</button>'+
+    tabs.map(([key,label]) => '<button type="button" class="source-filter '+(state.sourceFilter===key?'active':'')+'" data-source-filter="'+key+'">'+label+'</button>').join('')+
+    '<label class="source-sort-wrap">ترتيب المصادر <select id="source-sort"><option value="latest" '+(state.sourceSort==='latest'?'selected':'')+'>الأحدث نشاطاً</option><option value="oldest" '+(state.sourceSort==='oldest'?'selected':'')+'>الأقدم نشاطاً</option><option value="name" '+(state.sourceSort==='name'?'selected':'')+'>حسب الاسم</option></select></label></div><div class="source-filter-caption">الترتيب حسب أحدث مادة. الناشطون والصحفيون السوريون يظهرون كقسم مستقل عند اختيار الزر.</div></div>';
   const groupsHtml = groups.map(group => {
     const items = filtered.filter(source => source.group === group);
     if (!items.length) return '';
-    return '<section class="source-group is-collapsed"><div class="source-group-heading"><button type="button" class="source-group-toggle" data-source-group-toggle aria-expanded="false"><span>'+escapeHtml(group)+'</span><span class="source-group-count">'+items.length+' جهة</span><span class="source-group-chevron">⌄</span></button></div><div class="source-grid">'+items.map(source => {
+    const expanded = state.sourceGroupFilter === group;
+    return '<section class="source-group '+(expanded?'':'is-collapsed')+'"><div class="source-group-heading"><button type="button" class="source-group-toggle" data-source-group-toggle aria-expanded="'+String(expanded)+'"><span>'+escapeHtml(group)+'</span><span class="source-group-count">'+items.length+' جهة</span><span class="source-group-chevron">⌄</span></button></div><div class="source-grid">'+items.map(source => {
       const recent = recentForSource(source);
       const postCard = item => '<article class="source-post"><div class="source-post-meta"><span>'+escapeHtml(item.materialType||'مادة مرصودة')+'</span><time>'+escapeHtml(relativeAge(item.publishedAt)||relativeDate(item.publishedAt))+'</time></div><strong>'+escapeHtml(item.title||'منشور دون عنوان')+'</strong>'+(item.description?'<p>'+escapeHtml(item.description.slice(0,240))+'</p>':'')+(item.url?'<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">فتح المادة الأصلية ↗</a>':'')+'</article>';
       const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">لا توجد مواد حديثة مرصودة لهذا المصدر خلال آخر 7 أيام. هذا لا يعني بالضرورة أن المصدر متوقف؛ قد لا تكون له خلاصة قابلة للرصد حالياً.</div>';
@@ -293,6 +297,10 @@ function renderSources() {
   $('news-list').innerHTML = tabHtml + groupsHtml;
   document.querySelectorAll('[data-source-filter]').forEach(button => button.addEventListener('click', () => {
     state.sourceFilter = button.dataset.sourceFilter;
+    renderSources();
+  }));
+  document.querySelectorAll('[data-source-group-filter]').forEach(button => button.addEventListener('click', () => {
+    state.sourceGroupFilter = button.dataset.sourceGroupFilter === 'activists' ? 'ناشطون وصحفيون سوريون' : 'all';
     renderSources();
   }));
   document.querySelectorAll('[data-source-group-toggle]').forEach(button => button.addEventListener('click', () => {
@@ -572,37 +580,17 @@ async function loadNews() {
   if (isLoading) return;
   isLoading = true;
   const refresh = $('refresh'); refresh.disabled = true; refresh.innerHTML = '<span>↻</span> جارٍ التحديث';
-  $('status').className = 'status-message'; $('status').textContent = 'جارٍ جلب آخر المواد من خلاصات الأخبار...';
+  $('status').className = 'status-message'; $('status').textContent = 'جارٍ جلب آخر المواد من مسارات الرصد...';
   try {
+    // /api/news already aggregates every configured geographic lane, direct RSS feed,
+    // and publisher search. Re-requesting each country serially duplicated that work
+    // and kept the whole page waiting without adding a reliable second data source.
     const url = state.selectedCountry === 'all' ? '/api/news' : `/api/news?country=${encodeURIComponent(state.selectedCountry)}`;
-    const response = await fetch(url); const data = await response.json();
+    const response = await fetch(url);
+    const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'تعذر جلب الأخبار');
     if (state.selectedCountry === 'all') {
-      let articles = data.articles || [];
-      // Load each geographic desk independently so no country disappears behind the combined-feed cap.
-      const supplementalCountries = ['arab','turkey','lebanon','iran','israel','international','usa','russia','un','europe'];
-      const supplemental = [];
-      // Two desks at a time keeps the browser from stampeding upstream RSS providers.
-      for (let i = 0; i < supplementalCountries.length; i += 2) {
-        const batch = await Promise.all(supplementalCountries.slice(i, i + 2).map(async country => {
-          try {
-            const response = await fetch('/api/news?country=' + encodeURIComponent(country));
-            if (!response.ok) return [];
-            const payload = await response.json();
-            return payload.articles || [];
-          } catch (_) { return []; }
-        }));
-        supplemental.push(...batch);
-      }
-      const normalizeNewsTitle = value => String(value || '').toLowerCase().normalize('NFKC')
-        .replace(/[\u064B-\u065F\u0670ـ]/g, '')
-        .replace(/[^\p{L}\p{N}]/gu, '');
-      const seen = new Set(articles.map(a => normalizeNewsTitle(a.title)));
-      for (const item of supplemental.flat()) {
-        const key = normalizeNewsTitle(item.title);
-        if (key && !seen.has(key)) { articles.push(item); seen.add(key); }
-      }
-      state.articles = articles;
+      state.articles = data.articles || [];
       state.countries = data.countries || [];
       renderCountries();
     } else {
@@ -613,12 +601,14 @@ async function loadNews() {
     inspectNewAlerts(data.articles || []);
     lastSuccessfulLoad = Date.now();
     $('updated-label').textContent = `آخر تحديث: ${relativeDate(data.updatedAt)}`;
-    $('status').textContent = `${state.articles.length} مادة جرى جمعها من المسارات المجمّعة. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من خلاصات الرصد الأساسية.` : ''} ${data.note || ''}`;
+    $('status').textContent = `${state.articles.length} مادة جرى جمعها من مسارات الرصد. ${data.failedFeeds ? `تعذر الوصول إلى ${data.failedFeeds} من خلاصات الرصد الأساسية.` : ''} ${data.note || ''}`;
     render();
   } catch (error) {
     $('status').className = 'status-message error'; $('status').textContent = `${error.message}. تحقق من اتصال الموقع أو أعد المحاولة.`;
     if (!state.articles.length) $('news-list').innerHTML = '<div class="empty-state">لم تصل الأخبار بعد. تأكد من تشغيل الموقع على Vercel ثم أعد المحاولة.</div>';
-  } finally { refresh.disabled = false; refresh.innerHTML = '<span>↻</span> تحديث الرصد'; isLoading = false; }
+  } finally {
+    refresh.disabled = false; refresh.innerHTML = '<span>↻</span> تحديث الرصد'; isLoading = false;
+  }
 }
 
 // فتح صور الأخبار في نافذة مكبرة داخل المنصة، مع إبقاء رابط المادة الأصلية متاحاً.
