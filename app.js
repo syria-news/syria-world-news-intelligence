@@ -239,7 +239,8 @@ function recentForSource(source) {
   const telegram = state.sourcePosts.filter(post => post.sourceId === source.id || (post.sourceName && post.sourceName === source.name)).map(post => ({...post, materialType:post.platform || 'منشور اجتماعي'}));
   const searched = (state.sourceFeedPosts||[]).filter(post => post.sourceId === source.id).map(post => ({...post,materialType:'خبر من المصدر'}));
   const articles = state.sourceArticles.filter(item => sourceMatchesArticle(source, item)).map(item => ({...item, materialType:'خبر من موجز الرصد'}));
-  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const isPerson = source.group === 'ناشطون وصحفيون سوريون';
+  const cutoff = Date.now() - (isPerson ? 72 : 7 * 24) * 60 * 60 * 1000;
   const now = Date.now() + 5 * 60 * 1000;
   const seen = new Set();
   return [...telegram,...searched,...articles].filter(item => {
@@ -252,6 +253,28 @@ function recentForSource(source) {
   }).sort((a,b)=>new Date(b.publishedAt||b.observedAt)-new Date(a.publishedAt||a.observedAt)).slice(0,5);
 }
 function latestForSource(source) { return recentForSource(source)[0] || null; }
+function sourceMonitoringNote(source) {
+  const platforms = source.platforms || [];
+  const xStat = (state.socialPlatformStatus?.X?.sources || []).find(item => item.sourceId === source.id);
+  const fbStat = (state.socialPlatformStatus?.Facebook?.sources || []).find(item => item.sourceId === source.id);
+  if (platforms.some(item => item.name === 'X')) {
+    if (xStat?.status === 'missing-token') return 'الرصد الآلي لحساب X غير مفعّل: يلزم إضافة X_BEARER_TOKEN إلى إعدادات Vercel للمعاينة.';
+    if (xStat?.status === 'permission-denied') return 'تعذّر الوصول إلى حساب X: تحقق من صلاحية رمز API.';
+    if (xStat?.status === 'request-failed') return 'فشل جلب منشورات X: ' + (xStat.error || 'خطأ في الاتصال بواجهة X API.');
+    if (xStat?.status === 'no-recent-items') return 'تم فحص حساب X، ولم تظهر منشورات خلال آخر 72 ساعة.';
+  }
+  if (platforms.some(item => item.name === 'Facebook')) {
+    if (fbStat?.status === 'personal-profile-not-supported') return 'هذا حساب شخصي؛ واجهة Meta لا تتيح رصد منشوراته العامة آلياً دون تفويض صاحبه.';
+    if (fbStat?.status === 'needs-page-type-confirmation') return 'رابط Facebook مضاف، لكن لم يُتحقق بعد إن كان صفحة عامة أم حساباً شخصياً؛ لذلك لم يبدأ جلب المنشورات.';
+    if (fbStat?.status === 'missing-token') return 'الصفحة العامة تحتاج رمز وصول Meta بصلاحية قراءة المحتوى.';
+    if (fbStat?.status === 'permission-denied') return 'رفضت Meta الوصول إلى الصفحة؛ يلزم مراجعة صلاحيات التطبيق.';
+    if (fbStat?.status === 'invalid-token') return 'رمز وصول Meta غير صالح أو منتهي.';
+    if (fbStat?.status === 'request-failed') return 'تعذر جلب منشورات Facebook: ' + (fbStat.error || 'خطأ في الاتصال.');
+    if (fbStat?.status === 'no-recent-items') return 'تم فحص صفحة Facebook، ولم تظهر منشورات خلال آخر 72 ساعة.';
+  }
+  if (platforms.some(item => item.name === 'Instagram')) return 'رابط Instagram محفوظ، لكن جلب المنشورات منه غير مفعّل حالياً.';
+  return '';
+}
 function renderSources() {
   const filtered = state.sources.filter(source => (state.sourceFilter === 'all' || sourceHasPlatform(source, state.sourceFilter)) && (state.sourceGroupFilter === 'all' || source.group === state.sourceGroupFilter));
   const activityTime = source => {
@@ -288,7 +311,9 @@ function renderSources() {
     return '<section class="source-group '+(featured?'source-group-featured ':'')+(expanded?'':'is-collapsed')+'"><div class="source-group-heading"><button type="button" class="source-group-toggle" data-source-group-toggle aria-expanded="'+String(expanded)+'"><span>'+escapeHtml(group)+'</span>'+(featured?'<span class="source-featured-label">متابعة خاصة</span>':'')+'<span class="source-group-count">'+items.length+' جهة</span><span class="source-group-chevron">⌄</span></button></div><div class="source-grid">'+items.map(source => {
       const recent = recentForSource(source);
       const postCard = item => '<article class="source-post"><div class="source-post-meta"><span>'+escapeHtml(item.materialType||'مادة مرصودة')+'</span><time>'+escapeHtml(relativeAge(item.publishedAt)||relativeDate(item.publishedAt))+'</time></div><strong>'+escapeHtml(item.title||'منشور دون عنوان')+'</strong>'+(item.description?'<p>'+escapeHtml(item.description.slice(0,240))+'</p>':'')+(item.url?'<a href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">فتح المادة الأصلية ↗</a>':'')+'</article>';
-      const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">لا توجد مواد حديثة مرصودة لهذا المصدر خلال آخر 7 أيام. هذا لا يعني بالضرورة أن المصدر متوقف؛ قد لا تكون له خلاصة قابلة للرصد حالياً.</div>';
+      const monitorNote = sourceMonitoringNote(source);
+       const emptyText = monitorNote || (source.group === 'ناشطون وصحفيون سوريون' ? 'لم نعثر على منشورات منشورة خلال آخر 72 ساعة ضمن مصادر الرصد المتاحة.' : 'لا توجد مواد حديثة مرصودة لهذا المصدر خلال آخر 7 أيام. هذا لا يعني بالضرورة أن المصدر متوقف؛ قد لا تكون له خلاصة قابلة للرصد حالياً.');
+       const postsHtml = recent.length ? '<div class="source-recent"><div class="source-recent-label">آخر '+recent.length+' مواد مرصودة</div><div class="source-recent-list">'+recent.slice(0,5).map(postCard).join('')+'</div></div>' : '<div class="source-latest-empty">'+escapeHtml(emptyText)+'</div>';
       const subsection = source.subsection ? '<div class="source-subsection"><strong>'+escapeHtml(source.subsection.name)+'</strong><span>'+escapeHtml(source.subsection.description)+'</span></div>' : '';
       const platforms = source.platforms.length ? source.platforms.map(platform => '<a href="'+escapeHtml(platform.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(platform.name)+' ↗</a>').join('') : '<span class="source-pending">روابط الحسابات قيد التحقق</span>';
       return '<article class="source-card source-card-compact"><div class="source-card-top"><span class="source-kind">'+escapeHtml(source.kind)+'</span><span class="source-status">'+escapeHtml(source.status)+'</span></div><h4>'+escapeHtml(source.name)+'</h4><div class="source-platforms">'+platforms+'</div>'+postsHtml+subsection+'</article>';
