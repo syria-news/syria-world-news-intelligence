@@ -1,6 +1,6 @@
 const directory = require('../../data/sources.json');
 const { arabicFields } = require('./arabic-translation');
-const DAY = 86400000;
+const DAY = 86400000, WINDOW = 3 * DAY, MAX_PER_SOURCE = 5;
 
 function handleFromUrl(value = '') {
   try {
@@ -53,7 +53,7 @@ async function collectX() {
     const mediaByKey = new Map((body.includes?.media || []).map(media => [media.media_key, media]));
     const targetByHandle = new Map(targets.map(item => [item.username.toLowerCase(), item]));
     const posts = [];
-    const now = Date.now(), cutoff = now - 7 * DAY;
+    const now = Date.now(), cutoff = now - WINDOW;
     for (const item of body.data || []) {
       const user = userById.get(item.author_id);
       const username = String(user?.username || '').toLowerCase();
@@ -81,10 +81,24 @@ async function collectX() {
       const stat = sourceStats.find(entry => entry.sourceId === target.source.id);
       if (stat) { stat.count++; stat.latestAt = !stat.latestAt || published > new Date(stat.latestAt).getTime() ? item.created_at : stat.latestAt; stat.status = 'active'; }
     }
+    const limitedPosts = [];
+    const perSource = new Map();
+    for (const post of posts.sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt))) {
+      const count = perSource.get(post.sourceId) || 0;
+      if (count >= MAX_PER_SOURCE) continue;
+      perSource.set(post.sourceId, count + 1);
+      limitedPosts.push(post);
+    }
+    for (const stat of sourceStats) {
+      const own = limitedPosts.filter(post => post.sourceId === stat.sourceId);
+      stat.count = own.length;
+      stat.latestAt = own[0]?.publishedAt || null;
+      stat.status = own.length ? 'active' : 'no-recent-items';
+    }
     return {
-      posts: posts.sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt)),
+      posts: limitedPosts,
       checked: targets.length, configured: targets.length, failed: 0, sourceStats,
-      status: 'active', message: 'تم جمع المنشورات العامة من X عبر واجهة X API خلال آخر 7 أيام.'
+      status: 'active', message: 'تم فحص الحسابات وجمع حتى 5 منشورات لكل حساب خلال آخر 72 ساعة عبر X API.'
     };
   } catch (error) {
     for (const stat of sourceStats) stat.status = error.code === 401 || error.code === 403 ? 'permission-denied' : 'request-failed';
