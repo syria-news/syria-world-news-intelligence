@@ -101,7 +101,7 @@ async function collectX() {
       status: 'active', message: 'تم فحص الحسابات وجمع حتى 5 منشورات لكل حساب خلال آخر 72 ساعة عبر X API.'
     };
   } catch (error) {
-    for (const stat of sourceStats) stat.status = error.code === 401 || error.code === 403 ? 'permission-denied' : 'request-failed';
+    for (const stat of sourceStats) { stat.status = error.code === 401 || error.code === 403 ? 'permission-denied' : 'request-failed'; stat.error = String(error.message || error).slice(0, 220); }
     return {
       posts: [], checked: targets.length, configured: targets.length, failed: 1, sourceStats,
       status: 'error', message: String(error.message || error).slice(0, 220)
