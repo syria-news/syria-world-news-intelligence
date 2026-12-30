@@ -1,7 +1,8 @@
 {
   "title": "المصادر الرسمية",
-  "updatedAt": "2026-12-30T05:18:24.521Z",
+  "updatedAt": "2026-12-30T05:27:24.087Z",
   "groups": [
+    "ناشطون وصحفيون سوريون",
     "مؤسسات الدولة",
     "المحافظات السورية",
     "الوزارات والهيئات",
@@ -12,8 +13,7 @@
     "المصادر العربية والإقليمية",
     "المصادر التركية",
     "أعضاء مجلس الشعب",
-    "مصادر اقتصادية",
-    "ناشطون وصحفيون سوريون"
+    "مصادر اقتصادية"
   ],
   "sources": [
     {
@@ -1695,6 +1695,74 @@
           "name": "Facebook",
           "url": "https://www.facebook.com/humam.daas",
           "facebookType": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "yaman-al-sayed",
+      "name": "يمان السيد",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفي وصانع محتوى",
+      "description": "متابعة منشوراته العامة وتصريحاته المتعلقة بالشأن السوري.",
+      "status": "حسابات عامة محددة؛ الرصد الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/YamanAlSayed"
+        },
+        {
+          "name": "Instagram",
+          "url": "https://www.instagram.com/yaman._alsayed/"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/yamanalsayed"
+        }
+      ]
+    },
+    {
+      "id": "thaaer-wali",
+      "name": "ثائر والي",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "إعلامي ومنتج محتوى",
+      "description": "متابعة صفحة سلبينا ومحتواه العام.",
+      "status": "رابط صفحة سلبينا مرشح من الإحالات المنشورة؛ يلزم تثبيت ملكية الصفحة",
+      "platforms": [
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/salabina"
+        }
+      ]
+    },
+    {
+      "id": "tamer-turkmane",
+      "name": "تامر تركماني",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفي وموثق",
+      "description": "مؤسس أرشيف الثورة السورية؛ متابعة منشوراته العامة.",
+      "status": "حسابا Facebook وX محددان؛ الرصد الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/tamer.turkmane"
+        },
+        {
+          "name": "X",
+          "url": "https://x.com/Tamer_Turkmane"
+        }
+      ]
+    },
+    {
+      "id": "majed-abdelnour",
+      "name": "ماجد عبد النور",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "ناشط إعلامي",
+      "description": "متابعة منشوراته العامة المتعلقة بالشأن السوري.",
+      "status": "حساب X محدد؛ رابط Facebook يحتاج تثبيتاً قبل اعتماده",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/Magedabdelnour1"
         }
       ]
     }
