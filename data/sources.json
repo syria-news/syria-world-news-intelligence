@@ -12,7 +12,8 @@
     "المصادر العربية والإقليمية",
     "المصادر التركية",
     "أعضاء مجلس الشعب",
-    "مصادر اقتصادية"
+    "مصادر اقتصادية",
+    "ناشطون وصحفيون سوريون"
   ],
   "sources": [
     {
@@ -1591,6 +1592,109 @@
         {
           "name": "RSS – الاقتصاد والمال",
           "url": "https://www.economist.com/finance-and-economics/rss.xml"
+        }
+      ]
+    },
+    {
+      "id": "journalist-omar-alhariri",
+      "name": "عمر الحريري",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفي مستقل",
+      "description": "متابعة منشوراته العامة المتعلقة بسوريا والشأن الإقليمي.",
+      "status": "حساب X محدد؛ جلب المنشورات الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/omar_alharir"
+        }
+      ]
+    },
+    {
+      "id": "journalist-fared-almahloul",
+      "name": "فريد المحلول",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفي ومصور صحفي",
+      "description": "متابعة تغطيته الصحفية ومحتواه المتعلق بسوريا والمنطقة.",
+      "status": "حساب X محدد؛ جلب المنشورات الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/FARED_ALHOR"
+        }
+      ]
+    },
+    {
+      "id": "journalist-noor-alhassan",
+      "name": "نور الحسن",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفية ومراسلة ميدانية",
+      "description": "متابعة المنشورات والتغطيات المتعلقة بسوريا، ولا سيما الجنوب السوري.",
+      "status": "حساب X محدد؛ جلب المنشورات الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/Nuorgolan"
+        }
+      ]
+    },
+    {
+      "id": "journalist-ahmad-rahhal",
+      "name": "أحمد رحال",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفي",
+      "description": "متابعة منشوراته الصحفية المتعلقة بالشأن السوري.",
+      "status": "حساب الصحفي محدد؛ جلب المنشورات الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/pressrahhal"
+        }
+      ]
+    },
+    {
+      "id": "journalist-malik-abu-obeida",
+      "name": "مالك أبو عبيدة",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "صحفي ومراسل ميداني",
+      "description": "متابعة التغطيات الميدانية والمنشورات المتعلقة بسوريا.",
+      "status": "حساب X محدد؛ جلب المنشورات الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/malikaboobida"
+        }
+      ]
+    },
+    {
+      "id": "journalist-ahmad-ameen",
+      "name": "أحمد أمين",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "مراسل تلفزيون سوريا",
+      "description": "متابعة منشوراته وتغطياته الصحفية المتعلقة بسوريا.",
+      "status": "حساب X محدد؛ جلب المنشورات الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "X",
+          "url": "https://x.com/ahmad_amen_sy"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/ahmad22ameen22"
+        }
+      ]
+    },
+    {
+      "id": "journalist-humam-daas",
+      "name": "همام دعاس",
+      "group": "ناشطون وصحفيون سوريون",
+      "kind": "حساب صحفي/ناشط بانتظار التحقق",
+      "description": "رابط Facebook زوّدنا به المستخدم؛ يلزم التحقق من هوية الحساب وإمكانية جلب منشوراته.",
+      "status": "رابط Facebook مضاف؛ هوية الحساب وإتاحة الرصد الآلي قيد التحقق",
+      "platforms": [
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/humam.daas",
+          "facebookType": "unknown"
         }
       ]
     }
