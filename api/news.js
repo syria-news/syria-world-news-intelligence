@@ -284,7 +284,7 @@ module.exports = async (req, res) => {
   const activeWatchlist = economicMode ? ECONOMIC_WATCHLIST : WATCHLIST;
   const targets = selected ? activeWatchlist.filter(x => x.id === selected) : activeWatchlist;
   try {
-    const resultsPromise = allSettledWithConcurrency(targets, 2, async country => {
+    const resultsPromise = allSettledWithConcurrency(targets, 5, async country => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({
         q: country.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar'
       }).toString();
@@ -355,7 +355,7 @@ module.exports = async (req, res) => {
         };
       }));
     });
-    const publisherResultsPromise = allSettledWithConcurrency(publisherTargets, 2, async feed => {
+    const publisherResultsPromise = allSettledWithConcurrency(publisherTargets, 4, async feed => {
       const url = 'https://news.google.com/rss/search?' + new URLSearchParams({ q: feed.query, hl: 'ar', gl: 'TR', ceid: 'TR:ar' }).toString();
       const parsed = await parseFeed(url);
       const items = (parsed.items || []).filter(item => (economicMode ? isWithinDays(item, 7) : req.query.mode === 'sources' ? isRecentSourceItem(item) : isRecent(item)) && !/^author:/i.test(cleanHtml(item.title || ''))).filter(item => feed.country !== 'syria' || isSyriaRelated(`${item.title || ''} ${item.contentSnippet || ''}`)).slice(0, economicMode ? 22 : MAX_ITEMS_PER_FEED);
